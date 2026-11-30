@@ -180,6 +180,49 @@ trait HasAutoTranslations
     }
 
     /**
+     * Memeriksa apakah model memiliki terjemahan selesai/manual untuk seluruh field wajib pada locale tertentu.
+     *
+     * @param  list<string>  $requiredFields
+     */
+    public function hasCompleteTranslation(string $locale, array $requiredFields): bool
+    {
+        $sourceLocale = (string) config('translation.source_locale', 'id');
+        if ($locale === $sourceLocale) {
+            return true;
+        }
+
+        $translations = $this->relationLoaded('translations')
+            ? $this->getRelation('translations')
+                ->where('locale', $locale)
+                ->whereIn('status', [
+                    ContentTranslation::STATUS_DONE,
+                    ContentTranslation::STATUS_MANUAL,
+                ])
+            : $this->translations()
+                ->where('locale', $locale)
+                ->whereIn('status', [
+                    ContentTranslation::STATUS_DONE,
+                    ContentTranslation::STATUS_MANUAL,
+                ])
+                ->get();
+
+        foreach ($requiredFields as $field) {
+            $original = $this->getAttribute($field);
+            if (! is_string($original) || trim($original) === '') {
+                continue;
+            }
+
+            /** @var ContentTranslation|null $match */
+            $match = $translations->firstWhere('field', $field);
+            if (! $match || ! is_string($match->value) || trim($match->value) === '') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Membaca field sesuai bahasa aktif dengan fallback aman ke nilai asli (Indonesia).
      */
     public function tr(string $field, ?string $locale = null): mixed

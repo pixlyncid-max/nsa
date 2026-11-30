@@ -203,7 +203,6 @@ export default function Show({
             />
             <Head title={`${post.title} | ${typeLabel} NSA`}>
                 <meta name="description" content={post.excerpt || post.title} />
-                <link rel="canonical" href={currentUrl} />
 
                 <meta property="og:type" content="article" />
                 <meta

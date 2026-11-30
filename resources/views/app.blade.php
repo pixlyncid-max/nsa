@@ -4,19 +4,36 @@
     $htmlLang = $localeMeta['html_lang'] ?? $currentLocale;
     $ogLocale = $localeMeta['og_locale'] ?? 'id_ID';
     $alternateOgLocale = $currentLocale === 'en' ? 'id_ID' : 'en_US';
-    $isAdminArea = request()->is('admin') || request()->is('admin/*');
-    $seoAlternates = ! $isAdminArea && \App\Support\LocaleUrl::isLocalizedRoute(request())
+    $isNonIndexableArea = request()->is(
+        'admin', 'admin/*',
+        'akun', 'akun/*',
+        'anggota', 'anggota/*',
+        'keranjang', 'keranjang/*',
+        'checkout', 'checkout/*',
+        'login', 'register', 'forgot-password', 'reset-password', 'reset-password/*',
+        'verify-email', 'verify-email/*', 'confirm-password',
+        'en/keranjang', 'en/keranjang/*',
+        'en/checkout', 'en/checkout/*'
+    );
+    $seoData = is_array($seo ?? null) ? $seo : [];
+    $hasEnTranslation = array_key_exists('has_en_translation', $seoData)
+        ? (bool) $seoData['has_en_translation']
+        : true;
+    $isUntranslatedEnPage = ! $isNonIndexableArea && $currentLocale === 'en' && ! $hasEnTranslation;
+    $seoCanonical = ! $isNonIndexableArea
+        ? \App\Support\LocaleUrl::canonical(request(), $isUntranslatedEnPage ? 'id' : null)
+        : null;
+    $seoAlternates = ! $isNonIndexableArea && $hasEnTranslation && \App\Support\LocaleUrl::isLocalizedRoute(request())
         ? \App\Support\LocaleUrl::alternates(request())
         : null;
-    $seoCanonical = ! $isAdminArea ? \App\Support\LocaleUrl::canonical(request()) : null;
-    $seoData = is_array($seo ?? null) ? $seo : [];
     $seoSiteName = \App\Support\Brand::shortName();
     $seoTitle = (string) ($seoData['title'] ?? \App\Support\Brand::name());
     $seoDescription = (string) ($seoData['description'] ?? \App\Support\Brand::tagline());
     $seoType = (string) ($seoData['type'] ?? 'website');
-    $seoUrl = (string) ($seoData['url'] ?? ($seoCanonical ?? url()->current()));
+    $siteOrigin = \App\Support\LocaleUrl::canonicalOrigin(request());
+    $seoUrl = (string) ($seoData['url'] ?? ($seoCanonical ?? \App\Support\LocaleUrl::toCanonicalUrl(request()->url(), request())));
     $rawSeoImage = $seoData['image'] ?? null;
-    if (! $rawSeoImage && ! $isAdminArea) {
+    if (! $rawSeoImage && ! $isNonIndexableArea) {
         $rawSeoImage = app(\App\Services\SiteMediaService::class)->uploadedUrl('hero_desktop')
             ?? (file_exists(public_path('images/brand/logo-navbar@3x.png')) ? '/images/brand/logo-navbar@3x.png' : null);
     }
@@ -30,13 +47,12 @@
             $imgUrl = $preparedOg['url'];
             $seoImage = preg_match('/^https?:\/\//i', $imgUrl)
                 ? $imgUrl
-                : rtrim(request()->getSchemeAndHttpHost(), '/').'/'.ltrim($imgUrl, '/');
+                : $siteOrigin.'/'.ltrim($imgUrl, '/');
             $seoImageWidth = $preparedOg['width'];
             $seoImageHeight = $preparedOg['height'];
             $seoImageType = $preparedOg['type'];
         }
     }
-    $siteOrigin = rtrim(request()->getSchemeAndHttpHost(), '/');
     $orgSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'Organization',
@@ -48,6 +64,9 @@
     $pageSchema = is_array($seoData['schema'] ?? null) ? $seoData['schema'] : null;
     $noscriptArticle = is_array($seoData['noscript'] ?? null) ? $seoData['noscript'] : null;
     $googleSiteVerification = (string) env('GOOGLE_SITE_VERIFICATION', '');
+    $robotsDirective = $isNonIndexableArea
+        ? 'noindex, nofollow'
+        : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}">
@@ -57,11 +76,12 @@
 
         <title inertia>{{ $seoTitle }}</title>
 
-        @if (! $isAdminArea)
-            @if ($googleSiteVerification !== '')
-                <meta name="google-site-verification" content="{{ $googleSiteVerification }}">
-            @endif
-            <meta name="robots" content="index, follow">
+        @if ($googleSiteVerification !== '' && ! $isNonIndexableArea)
+            <meta name="google-site-verification" content="{{ $googleSiteVerification }}">
+        @endif
+        <meta name="robots" content="{{ $robotsDirective }}">
+
+        @if (! $isNonIndexableArea)
             <meta name="description" content="{{ $seoDescription }}">
             <meta property="og:site_name" content="{{ $seoSiteName }}">
             <meta property="og:type" content="{{ $seoType }}">
@@ -86,10 +106,12 @@
             @endif
         @endif
 
-        @if (! $isAdminArea && $seoCanonical)
+        @if (! $isNonIndexableArea && $seoCanonical)
             <link rel="canonical" href="{{ $seoCanonical }}">
             <meta property="og:locale" content="{{ $ogLocale }}">
-            <meta property="og:locale:alternate" content="{{ $alternateOgLocale }}">
+            @if ($hasEnTranslation)
+                <meta property="og:locale:alternate" content="{{ $alternateOgLocale }}">
+            @endif
         @endif
 
         @if ($seoAlternates)
@@ -98,7 +120,7 @@
             <link rel="alternate" hreflang="x-default" href="{{ strtok($seoAlternates['id'], '?') ?: $seoAlternates['id'] }}">
         @endif
 
-        @if (! $isAdminArea)
+        @if (! $isNonIndexableArea)
             <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
             @if ($pageSchema)
                 <script type="application/ld+json">{!! json_encode($pageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

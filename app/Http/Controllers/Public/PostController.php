@@ -8,6 +8,7 @@ use App\Models\ContentTranslation;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Support\Brand;
+use App\Support\LocaleUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -185,14 +186,20 @@ class PostController extends Controller
             160
         );
 
+        $hasEnTranslation = $post->hasCompleteTranslation('en', ['title', 'body']);
+        $siteOrigin = LocaleUrl::canonicalOrigin($request);
+        $canonicalUrl = LocaleUrl::canonical(
+            $request,
+            ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
+        );
+
         $plainArticleBody = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($localizedBody), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         $absoluteCover = $post->coverUrl()
             ? (preg_match('/^https?:\/\//i', (string) $post->coverUrl())
                 ? $post->coverUrl()
-                : rtrim(request()->getSchemeAndHttpHost(), '/').'/'.ltrim((string) $post->coverUrl(), '/'))
+                : $siteOrigin.'/'.ltrim((string) $post->coverUrl(), '/'))
             : null;
         $brandName = Brand::name();
-        $siteOrigin = rtrim(request()->getSchemeAndHttpHost(), '/');
         $authorName = $post->publisher_name ?: $brandName;
 
         $articleSchema = array_filter([
@@ -218,7 +225,7 @@ class PostController extends Controller
             ],
             'mainEntityOfPage' => [
                 '@type' => 'WebPage',
-                '@id' => url()->current(),
+                '@id' => $canonicalUrl,
             ],
             'articleBody' => Str::limit($plainArticleBody, 5000),
         ], fn ($v) => $v !== null);
@@ -253,7 +260,8 @@ class PostController extends Controller
             'title' => $localizedTitle.' | '.Brand::shortName(),
             'description' => $seoDescription,
             'image' => $post->coverUrl(),
-            'url' => url()->current(),
+            'url' => $canonicalUrl,
+            'has_en_translation' => $hasEnTranslation,
             'schema' => $articleSchema,
             'noscript' => [
                 'title' => $localizedTitle,

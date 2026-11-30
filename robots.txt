@@ -5,6 +5,10 @@ Disallow: /akun/
 Disallow: /anggota/
 Disallow: /checkout/
 Disallow: /keranjang/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
 
 Sitemap: https://nsa.or.id/sitemap_index.xml
 Sitemap: https://nsa.or.id/sitemap.xml

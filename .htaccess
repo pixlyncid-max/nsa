@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Redirect permanen HTTP 301 ke domain kanonik https://nsa.or.id (single-hop, tidak mengganggu localhost)
+    RewriteCond %{HTTP_HOST} ^www\.nsa\.or\.id$ [NC]
+    RewriteRule ^ https://nsa.or.id%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^nsa\.or\.id$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://nsa.or.id%{REQUEST_URI} [R=301,L]
+
     # Blokir akses langsung ke berkas & folder sensitif Laravel (penting saat index.php di root)
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml) - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|lang|node_modules|resources|routes|scripts|tests|vendor)(/|$) - [F,L,NC]

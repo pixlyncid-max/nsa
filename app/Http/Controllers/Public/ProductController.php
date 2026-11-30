@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\LocaleUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -213,6 +214,12 @@ class ProductController extends Controller
                 ];
             });
 
+        $hasEnTranslation = $product->hasCompleteTranslation('en', ['name']);
+        $canonicalUrl = LocaleUrl::canonical(
+            $request,
+            ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
+        );
+
         return Inertia::render('Public/Product/Show', [
             'product' => $productData,
             'relatedProducts' => $relatedProducts,
@@ -224,7 +231,8 @@ class ProductController extends Controller
                 160
             ),
             'image' => $product->images->first()?->url(),
-            'url' => url()->current(),
+            'url' => $canonicalUrl,
+            'has_en_translation' => $hasEnTranslation,
         ]);
     }
 }

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 class LocaleUrl
 {
+    private const PRODUCTION_HOST = 'nsa.or.id';
+
     /**
      * Menghasilkan URL route sesuai bahasa aktif (atau locale tertentu).
      */
@@ -20,6 +22,40 @@ class LocaleUrl
         }
 
         return route($baseName, $parameters, $absolute);
+    }
+
+    /**
+     * Mengembalikan origin kanonik: selalu https://nsa.or.id untuk domain production (www/non-www),
+     * dan tetap mempertahankan host lokal pada lingkungan development/testing.
+     */
+    public static function canonicalOrigin(?Request $request = null): string
+    {
+        $req = $request ?? request();
+        $host = strtolower((string) $req->getHost());
+
+        if ($host === self::PRODUCTION_HOST || $host === 'www.'.self::PRODUCTION_HOST) {
+            return 'https://'.self::PRODUCTION_HOST;
+        }
+
+        $schemeAndHost = $req->getSchemeAndHttpHost();
+
+        return is_string($schemeAndHost) && $schemeAndHost !== ''
+            ? rtrim($schemeAndHost, '/')
+            : rtrim((string) config('app.url', 'https://'.self::PRODUCTION_HOST), '/');
+    }
+
+    /**
+     * Menormalisasi URL absolut ke origin kanonik (HTTPS + non-www di production).
+     */
+    public static function toCanonicalUrl(string $url, ?Request $request = null): string
+    {
+        $origin = self::canonicalOrigin($request);
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?? '/');
+        $query = parse_url($url, PHP_URL_QUERY);
+
+        $normalized = $origin.($path === '' ? '/' : $path);
+
+        return is_string($query) && $query !== '' ? $normalized.'?'.$query : $normalized;
     }
 
     /**
@@ -37,17 +73,22 @@ class LocaleUrl
 
         if (is_string($routeName) && $routeName !== '') {
             $baseName = str_starts_with($routeName, 'en.') ? substr($routeName, 3) : $routeName;
+            // Normalisasi alias rute produk (/produk/{slug} -> /produk/detail/{slug})
+            if ($baseName === 'product.show.slug') {
+                $baseName = 'product.show';
+            }
+
             $params = $route->parameters();
 
             if (Route::has($baseName) && Route::has('en.'.$baseName)) {
                 return [
-                    'id' => route($baseName, $params, true).$suffix,
-                    'en' => route('en.'.$baseName, $params, true).$suffix,
+                    'id' => self::toCanonicalUrl(route($baseName, $params, true).$suffix, $request),
+                    'en' => self::toCanonicalUrl(route('en.'.$baseName, $params, true).$suffix, $request),
                 ];
             }
         }
 
-        $current = $request->fullUrl();
+        $current = self::toCanonicalUrl($request->fullUrl(), $request);
 
         return [
             'id' => $current,
@@ -66,15 +107,21 @@ class LocaleUrl
         }
 
         $baseName = str_starts_with($routeName, 'en.') ? substr($routeName, 3) : $routeName;
+        if ($baseName === 'product.show.slug') {
+            $baseName = 'product.show';
+        }
 
         return Route::has($baseName) && Route::has('en.'.$baseName);
     }
 
-    public static function canonical(Request $request): string
+    /**
+     * Mengembalikan URL canonical bersih (HTTPS, non-www di production, bebas parameter tracking).
+     */
+    public static function canonical(Request $request, ?string $forceLocale = null): string
     {
-        $locale = self::normalizeLocale(app()->getLocale());
+        $locale = self::normalizeLocale($forceLocale ?? app()->getLocale());
         $alternates = self::alternates($request);
-        $url = $alternates[$locale] ?? $request->url();
+        $url = $alternates[$locale] ?? self::toCanonicalUrl($request->url(), $request);
 
         return strtok($url, '?') ?: $url;
     }

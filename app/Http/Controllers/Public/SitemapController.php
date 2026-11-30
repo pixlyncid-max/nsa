@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\LocaleUrl;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 
@@ -56,7 +57,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * Hasilkan XML sitemap gabungan untuk mesin pencari (memuat bahasa id & en).
+     * Hasilkan XML sitemap gabungan untuk mesin pencari (hanya mencantumkan URL /en yang benar-benar diterjemahkan).
      */
     public function index(): Response
     {
@@ -64,13 +65,15 @@ class SitemapController extends Controller
 
         $posts = Post::query()
             ->visiblePublicly()
+            ->withLocale('en')
             ->latest('updated_at')
-            ->get(['slug', 'type', 'updated_at']);
+            ->get(['id', 'slug', 'type', 'title', 'body', 'updated_at']);
 
         $products = Product::query()
             ->where('is_active', true)
+            ->withLocale('en')
             ->latest('updated_at')
-            ->get(['slug', 'updated_at']);
+            ->get(['id', 'slug', 'name', 'updated_at']);
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
@@ -87,23 +90,21 @@ class SitemapController extends Controller
 
         foreach ($posts as $post) {
             $prefix = $post->type === PostType::News ? '/berita/' : '/artikel/';
-            $xml .= $this->renderLocalizedPair(
-                $baseUrl,
-                $prefix.$post->slug,
-                $post->updated_at?->toAtomString(),
-                'weekly',
-                '0.8'
-            );
+            $path = $prefix.$post->slug;
+            $lastmod = $post->updated_at?->toAtomString();
+
+            $xml .= $post->hasCompleteTranslation('en', ['title', 'body'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8')
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8');
         }
 
         foreach ($products as $prod) {
-            $xml .= $this->renderLocalizedPair(
-                $baseUrl,
-                '/produk/detail/'.$prod->slug,
-                $prod->updated_at?->toAtomString(),
-                'weekly',
-                '0.7'
-            );
+            $path = '/produk/detail/'.$prod->slug;
+            $lastmod = $prod->updated_at?->toAtomString();
+
+            $xml .= $prod->hasCompleteTranslation('en', ['name'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7')
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7');
         }
 
         $xml .= '</urlset>';
@@ -149,21 +150,21 @@ class SitemapController extends Controller
 
         $posts = Post::query()
             ->visiblePublicly()
+            ->withLocale('en')
             ->latest('updated_at')
-            ->get(['slug', 'type', 'updated_at']);
+            ->get(['id', 'slug', 'type', 'title', 'body', 'updated_at']);
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
         foreach ($posts as $post) {
             $prefix = $post->type === PostType::News ? '/berita/' : '/artikel/';
-            $xml .= $this->renderLocalizedPair(
-                $baseUrl,
-                $prefix.$post->slug,
-                $post->updated_at?->toAtomString(),
-                'weekly',
-                '0.8'
-            );
+            $path = $prefix.$post->slug;
+            $lastmod = $post->updated_at?->toAtomString();
+
+            $xml .= $post->hasCompleteTranslation('en', ['title', 'body'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8')
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8');
         }
 
         $xml .= '</urlset>';
@@ -182,20 +183,20 @@ class SitemapController extends Controller
 
         $products = Product::query()
             ->where('is_active', true)
+            ->withLocale('en')
             ->latest('updated_at')
-            ->get(['slug', 'updated_at']);
+            ->get(['id', 'slug', 'name', 'updated_at']);
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
         foreach ($products as $prod) {
-            $xml .= $this->renderLocalizedPair(
-                $baseUrl,
-                '/produk/detail/'.$prod->slug,
-                $prod->updated_at?->toAtomString(),
-                'weekly',
-                '0.7'
-            );
+            $path = '/produk/detail/'.$prod->slug;
+            $lastmod = $prod->updated_at?->toAtomString();
+
+            $xml .= $prod->hasCompleteTranslation('en', ['name'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7')
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7');
         }
 
         $xml .= '</urlset>';
@@ -228,12 +229,25 @@ class SitemapController extends Controller
 
     private function resolveBaseUrl(): string
     {
-        $hostUrl = request()->getSchemeAndHttpHost();
-        if (is_string($hostUrl) && $hostUrl !== '' && ! str_contains($hostUrl, 'localhost')) {
-            return rtrim($hostUrl, '/');
-        }
+        return LocaleUrl::canonicalOrigin();
+    }
 
-        return rtrim((string) config('app.url', url('/')), '/');
+    private function renderSingleLocale(
+        string $baseUrl,
+        string $path,
+        ?string $lastmod,
+        string $changefreq,
+        string $priority
+    ): string {
+        $idUrl = $path === '/' ? $baseUrl.'/' : $baseUrl.$path;
+        $lastmodTag = $lastmod ? '<lastmod>'.$lastmod.'</lastmod>' : '';
+
+        return '<url>'
+            .'<loc>'.htmlspecialchars($idUrl, ENT_XML1).'</loc>'
+            .$lastmodTag
+            .'<changefreq>'.$changefreq.'</changefreq>'
+            .'<priority>'.$priority.'</priority>'
+            .'</url>';
     }
 
     private function renderLocalizedPair(
