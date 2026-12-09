@@ -49,6 +49,22 @@ return [
         'max' => 240,
         'placeholders' => [],
     ],
+    'organization.dpp.hq_phone' => [
+        'label' => 'Nomor Telepon Sekretariat DPP',
+        'hint' => 'Organisasi → Tombol nomor telepon di bagian Kantor Sekretariat DPP',
+        'type' => 'text',
+        'default' => '+62 21 8765 4321',
+        'max' => 40,
+        'placeholders' => [],
+    ],
+    'organization.dpp.hq_email' => [
+        'label' => 'Email Sekretariat DPP',
+        'hint' => 'Organisasi → Tombol alamat email di bagian Kantor Sekretariat DPP',
+        'type' => 'text',
+        'default' => 'sekretariat@nsa.or.id',
+        'max' => 80,
+        'placeholders' => [],
+    ],
     'organization.dpw.empty' => [
         'label' => 'Pesan DPW Belum Terbentuk',
         'hint' => 'Organisasi → DPW saat provinsi belum memiliki pengurus',

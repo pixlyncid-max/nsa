@@ -448,25 +448,25 @@ export default function Dpp({ members }: DppProps) {
                             </button>
 
                             <a
-                                href="tel:+622187654321"
+                                href={`tel:${t('organization.dpp.hq_phone').replace(/[^+\d]/g, '')}`}
                                 className={cx(
                                     'inline-flex min-h-[42px] items-center gap-2 rounded-control border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-ocean hover:text-ocean',
                                     focusRing
                                 )}
                             >
                                 <Phone className="h-3.5 w-3.5 text-ocean" />
-                                +62 21 8765 4321
+                                {t('organization.dpp.hq_phone')}
                             </a>
 
                             <a
-                                href="mailto:sekretariat@nsa.test"
+                                href={`mailto:${t('organization.dpp.hq_email')}`}
                                 className={cx(
                                     'inline-flex min-h-[42px] items-center gap-2 rounded-control border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-ocean hover:text-ocean',
                                     focusRing
                                 )}
                             >
                                 <Mail className="h-3.5 w-3.5 text-ocean" />
-                                sekretariat@nsa.test
+                                {t('organization.dpp.hq_email')}
                             </a>
                         </div>
                     </div>

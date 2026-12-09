@@ -743,10 +743,10 @@ export default function ProductIndex({
                                                     : 'Kelompok'}
                                             </span>
                                             <h2 className="mt-2 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                                                {portal.label}
+                                                {t(`products.group.${portal.value}.title`)}
                                             </h2>
                                             <p className="mt-1 max-w-md text-xs leading-relaxed text-mist/85">
-                                                {portal.subtitle}
+                                                {t(`products.group.${portal.value}.subtitle`)}
                                             </p>
                                         </button>
 
