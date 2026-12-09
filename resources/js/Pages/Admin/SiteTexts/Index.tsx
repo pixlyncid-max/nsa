@@ -1,3 +1,6 @@
+import AboutMilestonesEditor, {
+    type AboutMilestoneAdminItem,
+} from '@/Components/admin/site-texts/AboutMilestonesEditor';
 import ImportSiteTextsModal from '@/Components/admin/site-texts/ImportSiteTextsModal';
 import RevisionDrawer from '@/Components/admin/site-texts/RevisionDrawer';
 import SiteTextField from '@/Components/admin/site-texts/SiteTextField';
@@ -28,6 +31,7 @@ type SiteTextsIndexProps = PageProps<{
     groups: SiteTextGroupSummary[];
     activeGroup: string;
     items: SiteTextItem[];
+    aboutMilestones?: AboutMilestoneAdminItem[];
     totalKeys: number;
     filters: {
         search: string;
@@ -88,10 +92,12 @@ export default function Index({
     groups,
     activeGroup,
     items,
+    aboutMilestones = [],
     filters,
 }: SiteTextsIndexProps) {
     const [searchInput, setSearchInput] = useState(filters.search);
     const [activeFilter, setActiveFilter] = useState<'all' | 'changed'>(filters.filter);
+    const [showAdvancedTools, setShowAdvancedTools] = useState(false);
     const [isNavigating, setIsNavigating] = useState(false);
 
     const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -458,6 +464,33 @@ export default function Index({
     return (
         <AdminLayout title="Teks Website">
             <div className="space-y-6">
+                {/* Panduan Singkat Ramah Pengguna */}
+                <div className="rounded-card border border-ocean/25 bg-sky-50/70 p-4 sm:p-5">
+                    <h2 className="font-display text-base font-bold text-navy">
+                        Panduan Singkat Mengubah Teks Website
+                    </h2>
+                    <div className="mt-2 grid grid-cols-1 gap-2.5 text-sm text-ink sm:grid-cols-3">
+                        <div className="rounded-lg bg-white/85 px-3.5 py-2.5 border border-line/70">
+                            <span className="font-bold text-ocean">1. Pilih Halaman</span>
+                            <p className="mt-0.5 text-xs text-slate">
+                                Klik nama halaman di daftar sebelah kiri (misal: Tentang Kami, Beranda).
+                            </p>
+                        </div>
+                        <div className="rounded-lg bg-white/85 px-3.5 py-2.5 border border-line/70">
+                            <span className="font-bold text-ocean">2. Ubah Teks</span>
+                            <p className="mt-0.5 text-xs text-slate">
+                                Ketik langsung perubahan pada kotak teks yang ingin diganti.
+                            </p>
+                        </div>
+                        <div className="rounded-lg bg-white/85 px-3.5 py-2.5 border border-line/70">
+                            <span className="font-bold text-ocean">3. Simpan Otomatis</span>
+                            <p className="mt-0.5 text-xs text-slate">
+                                Klik di luar kotak atau tekan tombol hijau <strong>Simpan Perubahan</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Bar Atas: Pencarian Global, Filter, & Simpan Semua */}
                 <div className="rounded-card border border-line bg-white p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -468,10 +501,10 @@ export default function Index({
                                 type="search"
                                 value={searchInput}
                                 onChange={(e) => handleSearchChange(e.target.value)}
-                                placeholder="Cari key, label, atau isi teks di seluruh website..."
+                                placeholder="Ketik kata yang dicari (contoh: Sejarah, Visi, Alamat, Telepon)..."
                                 aria-label="Cari teks website"
                                 className={cx(
-                                    'block h-10 w-full rounded-control border border-line bg-white pl-10 pr-9 text-sm text-ink placeholder:text-slate focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/15'
+                                    'block h-11 w-full rounded-control border border-line bg-white pl-10 pr-9 text-sm text-ink placeholder:text-slate focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/15'
                                 )}
                             />
                             {searchInput ? (
@@ -497,49 +530,34 @@ export default function Index({
                                     type="button"
                                     onClick={() => handleFilterChange('all')}
                                     className={cx(
-                                        'rounded px-3 py-1.5 text-xs font-semibold transition-colors',
+                                        'rounded px-3.5 py-1.5 text-xs font-semibold transition-colors',
                                         activeFilter === 'all'
                                             ? 'bg-navy text-white'
                                             : 'text-slate hover:text-navy'
                                     )}
                                 >
-                                    Semua
+                                    Semua Teks
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => handleFilterChange('changed')}
                                     className={cx(
-                                        'rounded px-3 py-1.5 text-xs font-semibold transition-colors',
+                                        'rounded px-3.5 py-1.5 text-xs font-semibold transition-colors',
                                         activeFilter === 'changed'
                                             ? 'bg-navy text-white'
                                             : 'text-slate hover:text-navy'
                                     )}
                                 >
-                                    Hanya yang diubah
+                                    Sudah Diubah
                                 </button>
                             </div>
 
-                            <a
-                                href="/admin/teks-website/ekspor"
-                                className={cx(
-                                    'inline-flex h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 text-xs font-semibold text-navy transition-colors hover:border-ocean hover:bg-mist',
-                                    focusRing
-                                )}
-                            >
-                                <Download className="h-3.5 w-3.5 text-ocean" />
-                                <span>Ekspor</span>
-                            </a>
-
                             <button
                                 type="button"
-                                onClick={() => setImportOpen(true)}
-                                className={cx(
-                                    'inline-flex h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 text-xs font-semibold text-navy transition-colors hover:border-ocean hover:bg-mist',
-                                    focusRing
-                                )}
+                                onClick={() => setShowAdvancedTools((prev) => !prev)}
+                                className="inline-flex h-10 items-center rounded-control border border-line bg-white px-3 text-xs font-medium text-slate transition-colors hover:border-ocean hover:text-navy"
                             >
-                                <Upload className="h-3.5 w-3.5 text-ocean" />
-                                <span>Impor</span>
+                                {showAdvancedTools ? 'Tutup Opsi Lanjutan' : 'Opsi Lanjutan'}
                             </button>
 
                             <button
@@ -547,7 +565,7 @@ export default function Index({
                                 disabled={!hasUnsavedChanges || isBulkSaving}
                                 onClick={() => void handleSaveAll()}
                                 className={cx(
-                                    'inline-flex h-10 items-center gap-2 rounded-control bg-ocean px-4 text-xs font-bold text-white transition-colors hover:bg-navy disabled:cursor-not-allowed disabled:opacity-45',
+                                    'inline-flex h-11 items-center gap-2 rounded-control bg-emerald-600 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45',
                                     focusRing
                                 )}
                             >
@@ -557,12 +575,44 @@ export default function Index({
                                     <Save className="h-4 w-4" />
                                 )}
                                 <span>
-                                    Simpan Semua
+                                    Simpan Perubahan
                                     {hasUnsavedChanges ? ` (${dirtyItems.length})` : ''}
                                 </span>
                             </button>
                         </div>
                     </div>
+
+                    {showAdvancedTools && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-mist/40 px-4 py-2.5">
+                            <span className="text-xs text-slate">
+                                Fitur cadangan &amp; pemindahan data teks (JSON):
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <a
+                                    href="/admin/teks-website/ekspor"
+                                    className={cx(
+                                        'inline-flex h-9 items-center gap-1.5 rounded-control border border-line bg-white px-3 text-xs font-semibold text-navy transition-colors hover:border-ocean hover:bg-mist',
+                                        focusRing
+                                    )}
+                                >
+                                    <Download className="h-3.5 w-3.5 text-ocean" />
+                                    <span>Ekspor Cadangan</span>
+                                </a>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setImportOpen(true)}
+                                    className={cx(
+                                        'inline-flex h-9 items-center gap-1.5 rounded-control border border-line bg-white px-3 text-xs font-semibold text-navy transition-colors hover:border-ocean hover:bg-mist',
+                                        focusRing
+                                    )}
+                                >
+                                    <Upload className="h-3.5 w-3.5 text-ocean" />
+                                    <span>Impor Cadangan</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Dropdown Kelompok untuk Mobile */}
                     <div className="lg:hidden">
@@ -732,7 +782,20 @@ export default function Index({
                         ) : (
                             /* Daftar Bagian & Kolom Teks */
                             <div className="space-y-8">
-                                {groupedSections.map((section) => (
+                                {activeGroup === 'about' && searchInput.trim() === '' && (
+                                    <AboutMilestonesEditor initialItems={aboutMilestones} />
+                                )}
+
+                                {groupedSections
+                                    .filter(
+                                        (section) =>
+                                            !(
+                                                activeGroup === 'about' &&
+                                                searchInput.trim() === '' &&
+                                                section.id === 'milestone'
+                                            )
+                                    )
+                                    .map((section) => (
                                     <section key={section.id} className="space-y-3.5">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">

@@ -239,26 +239,22 @@ export default function SiteTextField({
                     <div className="flex flex-wrap items-center gap-2">
                         <label
                             htmlFor={activeTab === 'id' ? inputId : enInputId}
-                            className="text-sm font-bold text-navy"
+                            className="text-base font-bold text-navy"
                         >
                             {item.label}
                         </label>
                         {item.isChanged ? (
-                            <span className="inline-flex items-center rounded-full bg-ocean/10 px-2 py-0.5 text-[11px] font-semibold text-ocean">
+                            <span className="inline-flex items-center rounded-full bg-ocean/10 px-2.5 py-0.5 text-xs font-semibold text-ocean">
                                 Diubah
                             </span>
                         ) : null}
                         <EnStatusBadge status={item.enStatus} />
-                        <span className="rounded bg-mist px-1.5 py-0.5 font-mono text-[11px] text-slate">
-                            {item.type}
-                        </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate">
-                        {item.hint || item.key}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-slate/75">
-                        {item.key}
-                    </p>
+                    {item.hint ? (
+                        <p className="mt-1 text-sm text-slate">
+                            {item.hint}
+                        </p>
+                    ) : null}
                 </div>
 
                 {/* Tab Bahasa ID | EN + Indikator Simpan */}
@@ -274,14 +270,14 @@ export default function SiteTextField({
                             aria-selected={activeTab === 'id'}
                             onClick={() => setActiveTab('id')}
                             className={cx(
-                                'rounded px-2.5 py-1 text-[11px] font-bold transition-colors',
+                                'rounded px-3 py-1.5 text-xs font-bold transition-colors',
                                 focusRing,
                                 activeTab === 'id'
                                     ? 'bg-navy text-white'
                                     : 'text-slate hover:text-navy'
                             )}
                         >
-                            ID
+                            Bahasa Indonesia
                         </button>
                         <button
                             type="button"
@@ -289,14 +285,14 @@ export default function SiteTextField({
                             aria-selected={activeTab === 'en'}
                             onClick={() => setActiveTab('en')}
                             className={cx(
-                                'rounded px-2.5 py-1 text-[11px] font-bold transition-colors',
+                                'rounded px-3 py-1.5 text-xs font-bold transition-colors',
                                 focusRing,
                                 activeTab === 'en'
                                     ? 'bg-navy text-white'
                                     : 'text-slate hover:text-navy'
                             )}
                         >
-                            EN
+                            Bahasa Inggris
                         </button>
                     </div>
 
@@ -345,7 +341,7 @@ export default function SiteTextField({
                                 onBlur={handleBlur}
                                 onKeyDown={handleKeyDown}
                                 className={cx(
-                                    'block w-full rounded-control border bg-white px-3.5 py-2.5 text-sm text-ink transition-colors focus:outline-none focus:ring-2',
+                                    'block w-full rounded-control border bg-white px-3.5 py-3 text-[15px] leading-relaxed text-ink transition-colors focus:outline-none focus:ring-2',
                                     validationError
                                         ? 'border-danger focus:border-danger focus:ring-danger/20'
                                         : 'border-line focus:border-ocean focus:ring-ocean/15'
@@ -361,7 +357,7 @@ export default function SiteTextField({
                                 onBlur={handleBlur}
                                 onKeyDown={handleKeyDown}
                                 className={cx(
-                                    'block w-full rounded-control border bg-white px-3.5 py-2.5 text-sm text-ink transition-colors focus:outline-none focus:ring-2',
+                                    'block w-full rounded-control border bg-white px-3.5 py-2.5 text-[15px] text-ink transition-colors focus:outline-none focus:ring-2',
                                     validationError
                                         ? 'border-danger focus:border-danger focus:ring-danger/20'
                                         : 'border-line focus:border-ocean focus:ring-ocean/15'

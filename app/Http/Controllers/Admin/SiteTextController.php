@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\BulkUpdateSiteTextRequest;
 use App\Http\Requests\Admin\UpdateSiteTextRequest;
 use App\Models\SiteText;
 use App\Models\SiteTextRevision;
+use App\Services\AboutMilestoneService;
 use App\Services\CopyService;
 use App\Support\Copy\CopyRegistry;
 use Illuminate\Http\JsonResponse;
@@ -167,12 +168,44 @@ class SiteTextController extends Controller
             'groups' => $groups,
             'activeGroup' => $activeGroup,
             'items' => $items,
+            'aboutMilestones' => $activeGroup === 'about'
+                ? app(AboutMilestoneService::class)->all()
+                : [],
             'totalKeys' => count($this->registry->all()),
             'filters' => [
                 'search' => $search,
                 'filter' => $filter,
             ],
         ]);
+    }
+
+    public function updateMilestones(Request $request, AboutMilestoneService $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'milestones' => ['required', 'array', 'min:1', 'max:20'],
+            'milestones.*.id' => ['nullable', 'string', 'max:40'],
+            'milestones.*.year' => ['required', 'string', 'max:20'],
+            'milestones.*.title_id' => ['required', 'string', 'max:150'],
+            'milestones.*.desc_id' => ['required', 'string', 'max:1000'],
+            'milestones.*.title_en' => ['nullable', 'string', 'max:180'],
+            'milestones.*.desc_en' => ['nullable', 'string', 'max:1300'],
+            'milestones.*.image' => ['nullable', 'string', 'max:500'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ], [
+            'milestones.required' => 'Minimal harus ada 1 kartu sejarah.',
+            'milestones.min' => 'Minimal harus ada 1 kartu sejarah.',
+            'milestones.*.year.required' => 'Tahun pada kartu sejarah wajib diisi.',
+            'milestones.*.title_id.required' => 'Judul (Bahasa Indonesia) wajib diisi.',
+            'milestones.*.desc_id.required' => 'Keterangan (Bahasa Indonesia) wajib diisi.',
+            'images.*.image' => 'File yang diunggah harus berupa gambar.',
+            'images.*.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        $uploadedImages = $request->file('images', []);
+        $service->save($validated['milestones'], is_array($uploadedImages) ? $uploadedImages : [], $request->user());
+
+        return back()->with('success', 'Kartu sejarah Tentang Kami berhasil disimpan.');
     }
 
     public function update(UpdateSiteTextRequest $request, string $key): RedirectResponse|JsonResponse
