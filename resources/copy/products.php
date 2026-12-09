@@ -1,20 +1,44 @@
 <?php
 
 return [
-    'products.header.title' => [
-        'label' => 'Judul Halaman Produk',
-        'hint' => 'Produk → PageHeader daftar katalog',
+    'products.header.eyebrow' => [
+        'label' => 'Eyebrow Halaman Produk',
+        'hint' => 'Produk → Label kecil di atas judul katalog',
         'type' => 'text',
-        'default' => 'Katalog Produk & Layanan NSA',
+        'default' => 'Rantai Pasok & Kemitraan',
+        'max' => 60,
+        'placeholders' => [],
+    ],
+    'products.header.title' => [
+        'label' => 'Headline Halaman Produk',
+        'hint' => 'Produk → Judul utama katalog produk',
+        'type' => 'text',
+        'default' => 'Katalog Produk & Layanan Bahari',
         'max' => 80,
         'placeholders' => [],
     ],
     'products.header.subtitle' => [
-        'label' => 'Subjudul Halaman Produk',
-        'hint' => 'Produk → Deskripsi singkat di bawah judul',
+        'label' => 'Sub-headline Halaman Produk',
+        'hint' => 'Produk → Deskripsi singkat di bawah judul katalog',
         'type' => 'textarea',
-        'default' => 'Temukan sarana budidaya air tawar, air laut, sewa fasilitas, hingga akses komunitas pembudidaya terverifikasi.',
-        'max' => 220,
+        'default' => 'Bibit unggul bersertifikat, pakan budidaya, sewa kolam, spot pemancingan, serta kemitraan komunitas resmi anggota NSA.',
+        'max' => 240,
+        'placeholders' => [],
+    ],
+    'products.groups.heading' => [
+        'label' => 'Judul Pilihan Kelompok Produk',
+        'hint' => 'Produk → Teks di atas tab Air Tawar / Air Laut / Lain-lain',
+        'type' => 'text',
+        'default' => 'Pilih Kelompok Perairan',
+        'max' => 60,
+        'placeholders' => [],
+    ],
+    'products.search.placeholder' => [
+        'label' => 'Placeholder Kolom Cari Produk',
+        'hint' => 'Produk → Teks contoh di dalam kotak pencarian produk',
+        'type' => 'text',
+        'default' => 'Cari bibit nila, pakan apung, sewa tambak...',
+        'max' => 80,
         'placeholders' => [],
     ],
     'products.card.add_to_cart' => [

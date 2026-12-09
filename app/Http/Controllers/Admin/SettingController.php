@@ -37,6 +37,8 @@ class SettingController extends Controller
             'contact_email' => Brand::supportEmail(),
             'contact_phone' => Brand::supportPhone(),
             'contact_address' => Brand::address(),
+            'contact_map_lat' => Setting::get('contact_map_lat', '-6.175392'),
+            'contact_map_lng' => Setting::get('contact_map_lng', '106.827153'),
             'bank_name' => Setting::get('bank_name', 'Bank Central Asia (BCA)'),
             'bank_account_number' => Setting::get('bank_account_number', '8830-1234-5678'),
             'bank_account_holder' => Setting::get('bank_account_holder', 'Perkumpulan Akuakultur NSA'),
@@ -75,6 +77,8 @@ class SettingController extends Controller
             'contact_email' => ['required', 'email', 'max:100'],
             'contact_phone' => ['required', 'string', 'max:50'],
             'contact_address' => ['required', 'string', 'max:500'],
+            'contact_map_lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'contact_map_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'bank_name' => ['required', 'string', 'max:100'],
             'bank_account_number' => ['required', 'string', 'max:50'],
             'bank_account_holder' => ['required', 'string', 'max:100'],
@@ -109,6 +113,12 @@ class SettingController extends Controller
         Setting::set('brand_support_phone', $validated['contact_phone']);
         Setting::set('contact_address', $validated['contact_address']);
         Setting::set('brand_address', $validated['contact_address']);
+        if (isset($validated['contact_map_lat']) && $validated['contact_map_lat'] !== '') {
+            Setting::set('contact_map_lat', (string) $validated['contact_map_lat']);
+        }
+        if (isset($validated['contact_map_lng']) && $validated['contact_map_lng'] !== '') {
+            Setting::set('contact_map_lng', (string) $validated['contact_map_lng']);
+        }
 
         Setting::set('bank_name', $validated['bank_name']);
         Setting::set('bank_account_number', $validated['bank_account_number']);

@@ -35,6 +35,8 @@ interface SettingsProps {
         contact_email: string;
         contact_phone: string;
         contact_address: string;
+        contact_map_lat?: string;
+        contact_map_lng?: string;
         bank_name: string;
         bank_account_number: string;
         bank_account_holder: string;
@@ -78,6 +80,8 @@ export default function SettingsIndex({
     const [contactEmail, setContactEmail] = useState(settings.contact_email || '');
     const [contactPhone, setContactPhone] = useState(settings.contact_phone || '');
     const [contactAddress, setContactAddress] = useState(settings.contact_address || '');
+    const [contactMapLat, setContactMapLat] = useState(settings.contact_map_lat || '-6.175392');
+    const [contactMapLng, setContactMapLng] = useState(settings.contact_map_lng || '106.827153');
     const [bankName, setBankName] = useState(settings.bank_name || '');
     const [bankAccountNumber, setBankAccountNumber] = useState(settings.bank_account_number || '');
     const [bankAccountHolder, setBankAccountHolder] = useState(settings.bank_account_holder || '');
@@ -146,6 +150,8 @@ export default function SettingsIndex({
         formData.append('contact_email', contactEmail);
         formData.append('contact_phone', contactPhone);
         formData.append('contact_address', contactAddress);
+        formData.append('contact_map_lat', contactMapLat);
+        formData.append('contact_map_lng', contactMapLng);
         formData.append('bank_name', bankName);
         formData.append('bank_account_number', bankAccountNumber);
         formData.append('bank_account_holder', bankAccountHolder);
@@ -377,6 +383,31 @@ export default function SettingsIndex({
                             rows={3}
                             required
                         />
+
+                        <div className="rounded-lg border border-line bg-mist/40 p-4 space-y-3">
+                            <div>
+                                <div className="text-sm font-semibold text-navy">
+                                    Koordinat Peta Lokasi (Halaman Kontak)
+                                </div>
+                                <p className="text-xs text-slate">
+                                    Untuk menentukan pin peta di halaman Kontak. Buka Google Maps, klik kanan pada lokasi kantor, lalu salin angka pertama ke Latitude dan angka kedua ke Longitude.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <Input
+                                    label="Latitude (Garis Lintang)"
+                                    placeholder="-0.502106"
+                                    value={contactMapLat}
+                                    onChange={(e) => setContactMapLat(e.target.value)}
+                                />
+                                <Input
+                                    label="Longitude (Garis Bujur)"
+                                    placeholder="117.153709"
+                                    value={contactMapLng}
+                                    onChange={(e) => setContactMapLng(e.target.value)}
+                                />
+                            </div>
+                        </div>
                     </Card>
 
                     {/* Rekening Bank Toko */}

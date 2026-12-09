@@ -1,6 +1,7 @@
 import Marquee from '@/Components/layout/Marquee';
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { useLocale } from '@/lib/lroute';
 import { memberStories, type MemberStory } from '@/lib/memberStories';
@@ -24,6 +25,7 @@ export default function StoriesPartnersSection({
     partners = [],
 }: StoriesPartnersProps) {
     const { isEn } = useLocale();
+    const { t } = useCopy();
     const [activeIndex, setActiveIndex] = useState(0);
     const reducedMotion = usePrefersReducedMotion();
 
@@ -219,9 +221,7 @@ export default function StoriesPartnersSection({
             <div className="mt-16 pt-10 border-t border-line">
                 <div className="text-center mb-6">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate">
-                        {isEn
-                            ? 'Supported by Regulatory, Research & Maritime Industry Partners'
-                            : 'Didukung oleh Lembaga Pembina, Riset & Industri Bahari'}
+                        {t('home.partners.heading')}
                     </span>
                 </div>
 

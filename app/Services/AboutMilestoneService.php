@@ -213,33 +213,59 @@ class AboutMilestoneService
      */
     private function defaults(): array
     {
-        $idCopy = $this->copyService->forGroups(['about'], 'id');
-        $enCopy = $this->copyService->forGroups(['about'], 'en');
         $media = $this->siteMediaService->allUrls();
 
-        $slots = [
-            1 => $media['about_history_1'] ?? '/images/hero/tambak_udang.jpg',
-            2 => $media['about_history_2'] ?? '/images/hero/kolam_terpal.jpg',
-            3 => $media['about_history_3'] ?? '/images/hero/panen_ikan.jpg',
-            4 => $media['explore_freshwater'] ?? '/images/hero/kolam_ikan.jpg',
-            5 => $media['explore_saltwater'] ?? '/images/hero/tambak_garam.jpg',
+        $presets = [
+            [
+                'id' => 'm-1',
+                'year' => '2018',
+                'title_id' => 'Inisiasi dari Pematang Kolam Bogor',
+                'desc_id' => 'Didirikan pada tahun 2018 di Bogor dari keresahan bersama para pelaku budidaya air tawar dan petambak pesisir terhadap biaya pakan dan fluktuasi harga panen.',
+                'title_en' => 'Initiation from the Pond Banks of Bogor',
+                'desc_en' => 'Founded in 2018 in Bogor from the shared concerns of freshwater fish farmers and coastal pond operators over feed costs and harvest price volatility.',
+                'image' => $media['about_history_1'] ?? '/images/hero/tambak_udang.jpg',
+            ],
+            [
+                'id' => 'm-2',
+                'year' => '2019',
+                'title_id' => 'Pengesahan Akta & Badan Hukum Nasional',
+                'desc_id' => 'Resmi berbadan hukum perkumpulan melalui Akta Notaris dan pengesahan SK Kementerian Hukum dan HAM RI sebagai wadah profesi perikanan.',
+                'title_en' => 'Notarial Deed & National Legal Entity Approval',
+                'desc_en' => 'Officially incorporated as an association through a Notarial Deed and Decree of the Ministry of Law and Human Rights of the Republic of Indonesia.',
+                'image' => $media['about_history_2'] ?? '/images/hero/kolam_terpal.jpg',
+            ],
+            [
+                'id' => 'm-3',
+                'year' => '2021',
+                'title_id' => 'Jejaring Pakan Mandiri & Standardisasi Benih',
+                'desc_id' => 'Membentuk simpul pengadaan pakan kolektif dan kemitraan balai pembenihan bersertifikat di sentra Jawa, Sumatera, dan Sulawesi.',
+                'title_en' => 'Independent Feed Network & Seed Standardization',
+                'desc_en' => 'Established collective feed procurement hubs and certified hatchery partnerships across Java, Sumatra, and Sulawesi.',
+                'image' => $media['about_history_3'] ?? '/images/hero/panen_ikan.jpg',
+            ],
+            [
+                'id' => 'm-4',
+                'year' => '2023',
+                'title_id' => 'Perluasan 38 Provinsi & KTA Digital',
+                'desc_id' => 'Transformasi pendataan pembudidaya berbasis komoditas dan penerbitan Kartu Tanda Anggota (KTA) digital terverifikasi QR.',
+                'title_en' => 'Expansion to 38 Provinces & Digital Member Card',
+                'desc_en' => 'Transformed commodity-based farmer registration and launched QR-verified Digital Membership Cards (KTA).',
+                'image' => $media['explore_freshwater'] ?? '/images/hero/kolam_ikan.jpg',
+            ],
+            [
+                'id' => 'm-5',
+                'year' => '2025',
+                'title_id' => 'Inkubasi Ekspor & Pasar Horeka Terpadu',
+                'desc_id' => 'Pendampingan sertifikasi CPIB mandiri dan pembukaan jalur distribusi langsung ke jaringan hotel, restoran, katering, serta pasar ekspor.',
+                'title_en' => 'Export Incubation & Integrated Horeca Market',
+                'desc_en' => 'Guided independent CBIB certification and opened direct distribution channels to hotel, restaurant, catering, and export markets.',
+                'image' => $media['explore_saltwater'] ?? '/images/hero/tambak_garam.jpg',
+            ],
         ];
 
-        $result = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $img = $slots[$i];
-            $result[] = [
-                'id' => "m-{$i}",
-                'year' => (string) ($idCopy["about.milestone.{$i}.year"] ?? ''),
-                'title_id' => (string) ($idCopy["about.milestone.{$i}.title"] ?? ''),
-                'desc_id' => (string) ($idCopy["about.milestone.{$i}.desc"] ?? ''),
-                'title_en' => (string) ($enCopy["about.milestone.{$i}.title"] ?? ''),
-                'desc_en' => (string) ($enCopy["about.milestone.{$i}.desc"] ?? ''),
-                'image' => $img,
-                'image_url' => PublicMediaUrl::resolve($img),
-            ];
-        }
-
-        return $result;
+        return array_map(fn (array $item): array => [
+            ...$item,
+            'image_url' => PublicMediaUrl::resolve($item['image']),
+        ], $presets);
     }
 }

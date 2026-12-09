@@ -224,39 +224,11 @@ export default function About({
               }))
             : [
                   {
-                      year: t('about.milestone.1.year'),
-                      title: t('about.milestone.1.title'),
-                      desc: t('about.milestone.1.desc') || content.history,
+                      year: '2018',
+                      title: 'Inisiasi dari Pematang Kolam Bogor',
+                      desc: content.history,
                       image: media('about_history_1', homeMedia.hero[0]?.src),
-                      alt: t('about.milestone.1.title'),
-                  },
-                  {
-                      year: t('about.milestone.2.year'),
-                      title: t('about.milestone.2.title'),
-                      desc: t('about.milestone.2.desc'),
-                      image: media('about_history_2', homeMedia.hero[1]?.src),
-                      alt: t('about.milestone.2.title'),
-                  },
-                  {
-                      year: t('about.milestone.3.year'),
-                      title: t('about.milestone.3.title'),
-                      desc: t('about.milestone.3.desc'),
-                      image: media('about_history_3', homeMedia.hero[2]?.src),
-                      alt: t('about.milestone.3.title'),
-                  },
-                  {
-                      year: t('about.milestone.4.year'),
-                      title: t('about.milestone.4.title'),
-                      desc: t('about.milestone.4.desc'),
-                      image: media('explore_freshwater', homeMedia.products['air-tawar']),
-                      alt: t('about.milestone.4.title'),
-                  },
-                  {
-                      year: t('about.milestone.5.year'),
-                      title: t('about.milestone.5.title'),
-                      desc: t('about.milestone.5.desc'),
-                      image: media('explore_saltwater', homeMedia.products['air-laut']),
-                      alt: t('about.milestone.5.title'),
+                      alt: 'Inisiasi dari Pematang Kolam Bogor',
                   },
               ];
 

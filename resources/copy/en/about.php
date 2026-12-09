@@ -17,21 +17,6 @@ return [
     // Chapter 01: History & Timeline
     'about.history.heading' => 'Answering the Concerns of Smallholder Fish Farmers',
     'about.history.summary' => 'Founded in 2018 in Bogor, NSA (Nusantara Sustainable Aquatic) was born from the shared concerns of freshwater fish farmers and coastal pond operators facing high feed costs and volatile harvest prices.',
-    'about.milestone.1.year' => '2018',
-    'about.milestone.1.title' => 'Initiation from the Pond Banks of Bogor',
-    'about.milestone.1.desc' => 'Founded in 2018 in Bogor from the shared concerns of freshwater fish farmers and coastal pond operators over feed costs and harvest price volatility.',
-    'about.milestone.2.year' => '2019',
-    'about.milestone.2.title' => 'Notarial Deed & National Legal Entity Approval',
-    'about.milestone.2.desc' => 'Officially incorporated as an association through a Notarial Deed and Decree of the Ministry of Law and Human Rights of the Republic of Indonesia.',
-    'about.milestone.3.year' => '2021',
-    'about.milestone.3.title' => 'Independent Feed Network & Seed Standardization',
-    'about.milestone.3.desc' => 'Established collective feed procurement hubs and certified hatchery partnerships across Java, Sumatra, and Sulawesi.',
-    'about.milestone.4.year' => '2023',
-    'about.milestone.4.title' => 'Expansion to 38 Provinces & Digital Member Card',
-    'about.milestone.4.desc' => 'Transformed commodity-based farmer registration and launched QR-verified Digital Membership Cards (KTA).',
-    'about.milestone.5.year' => '2025',
-    'about.milestone.5.title' => 'Export Incubation & Integrated Horeca Market',
-    'about.milestone.5.desc' => 'Guided independent CBIB certification and opened direct distribution channels to hotel, restaurant, catering, and export markets.',
 
     // Chapter 02: Vision & Mission
     'about.vision.eyebrow' => 'Core Vision',

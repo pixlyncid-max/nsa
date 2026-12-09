@@ -4,6 +4,7 @@ import Container from '@/Components/layout/Container';
 import PageHeader from '@/Components/layout/PageHeader';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
@@ -73,6 +74,7 @@ export default function Index({
     categories = [],
     filters,
 }: PostIndexProps) {
+    const { t } = useCopy();
     const reduced = usePrefersReducedMotion();
     const [searchKeyword, setSearchKeyword] = useState(filters.q || '');
     const currentCategory = filters.category || '';
@@ -130,9 +132,17 @@ export default function Index({
                     { label: 'Beranda', href: '/' },
                     { label: typeLabel },
                 ]}
-                eyebrow="Warta & Literasi Akuakultur"
-                title={`${typeLabel} & Analisis Industri Bahari`}
-                description="Panduan teknis budidaya, pembaruan regulasi nasional, serta dinamika pasar perikanan langsung dari lapangan."
+                eyebrow={t('articles.header.eyebrow')}
+                title={
+                    type === 'news'
+                        ? t('articles.news.title')
+                        : t('articles.header.title')
+                }
+                description={
+                    type === 'news'
+                        ? t('articles.news.subtitle')
+                        : t('articles.header.subtitle')
+                }
             >
                 {/* Switcher Artikel / Berita */}
                 <div className="flex flex-wrap items-center gap-2">

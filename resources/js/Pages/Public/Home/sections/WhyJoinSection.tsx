@@ -3,6 +3,7 @@ import ContourPattern from '@/Components/motion/ContourPattern';
 import Button from '@/Components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
+import { useSiteMedia } from '@/hooks/useSiteMedia';
 import { useLocale } from '@/lib/lroute';
 import { resolveMembershipCta } from '@/lib/membershipCta';
 import type { PageProps } from '@/types';
@@ -17,54 +18,34 @@ export default function WhyJoinSection() {
     const promoData = props.membershipPromo;
     const brandShort = props.brand?.short_name || 'NSA';
     const reducedMotion = usePrefersReducedMotion();
+    const { media } = useSiteMedia();
+    const sectionBg = media('home_why_bg');
+    const ktaBg = media('home_why_kta_bg');
 
     const cta = resolveMembershipCta(user, promoData, brandShort, t);
 
-    const benefits = isEn
-        ? [
-              {
-                  num: '01',
-                  title: 'Guaranteed Market & Distribution Access',
-                  desc: 'Connect directly with catering, hotel, fillet factory, and inter-island buyers through stable pricing contracts without complex middlemen.',
-              },
-              {
-                  num: '02',
-                  title: 'Legality & CBIB Quality Assistance',
-                  desc: 'End-to-end support for aquaculture NIB licensing, Good Aquaculture Practices (CBIB) certification, and official seed origin certificates.',
-              },
-              {
-                  num: '03',
-                  title: 'Member Pricing on Production Inputs',
-                  desc: 'Collective sourcing of factory feed, probiotic vitamins, and certified seeds at exclusive member rates to cut pond operating costs.',
-              },
-              {
-                  num: '04',
-                  title: 'Advocacy & Business Protection',
-                  desc: 'Institutional support when facing aquatic environmental challenges, coastal zoning permits, or regional pond governance disputes.',
-              },
-          ]
-        : [
-              {
-                  num: '01',
-                  title: 'Kepastian Akses Pasar & Distribusi',
-                  desc: 'Terhubung langsung dengan jaringan buyer katering, hotel, pabrik fillet, dan pasar antar-pulau dengan kontrak harga stabil tanpa rantai perantara berbelit.',
-              },
-              {
-                  num: '02',
-                  title: 'Pendampingan Legalitas & Mutu CPIB',
-                  desc: 'Bantuan tuntas penerbitan NIB perikanan budidaya, standardisasi Cara Budidaya Ikan yang Baik (CPIB), dan surat keterangan asal benih resmi KKP.',
-              },
-              {
-                  num: '03',
-                  title: 'Harga Khusus Sarana Produksi',
-                  desc: 'Konsolidasi pasokan pakan pabrikan, vitamin probiotik, dan bibit bersertifikat dengan harga khusus anggota yang memangkas biaya operasional kolam.',
-              },
-              {
-                  num: '04',
-                  title: 'Advokasi & Perlindungan Usaha',
-                  desc: 'Dukungan kelembagaan bila menghadapi kendala lingkungan perairan, izin zonasi ruang pesisir, atau sengketa tata kelola tambak di daerah.',
-              },
-          ];
+    const benefits = [
+        {
+            num: '01',
+            title: t('home.why.b1.title'),
+            desc: t('home.why.b1.desc'),
+        },
+        {
+            num: '02',
+            title: t('home.why.b2.title'),
+            desc: t('home.why.b2.desc'),
+        },
+        {
+            num: '03',
+            title: t('home.why.b3.title'),
+            desc: t('home.why.b3.desc'),
+        },
+        {
+            num: '04',
+            title: t('home.why.b4.title'),
+            desc: t('home.why.b4.desc'),
+        },
+    ];
 
     return (
         <Section
@@ -75,6 +56,13 @@ export default function WhyJoinSection() {
             bleed={false}
             className="relative overflow-hidden"
         >
+            {sectionBg ? (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20"
+                    style={{ backgroundImage: `url(${sectionBg})` }}
+                />
+            ) : null}
             {/* Tekstur Kontur Air Aqua Lembut di Latar Navy */}
             <div
                 aria-hidden="true"
@@ -95,14 +83,10 @@ export default function WhyJoinSection() {
                     {/* Left Column (7 cols): Manfaat Bernomor Besar */}
                     <div className="lg:col-span-7">
                         <h2 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.12]">
-                            {isEn
-                                ? `Why Thousands of Fish Farmers Join ${brandShort}`
-                                : `Mengapa Ribuan Petambak Bergabung Bersama ${brandShort}?`}
+                            {t('home.why.title', { brand: brandShort })}
                         </h2>
                         <p className="measure mt-4 text-base text-mist/90 leading-relaxed">
-                            {isEn
-                                ? 'We solve real challenges at the pondside: high feed costs, inconsistent seed quality, and weak bargaining power during peak harvest.'
-                                : 'Kami hadir menyelesaikan kendala nyata di pematang kolam: pakan mahal, benih tidak seragam, dan posisi tawar yang lemah saat panen raya tiba.'}
+                            {t('home.why.subtitle')}
                         </p>
 
                         {/* 4 Poin Manfaat Bernomor Besar */}
@@ -138,7 +122,10 @@ export default function WhyJoinSection() {
                     <div className="lg:col-span-5 flex justify-center">
                         <div className="relative w-full max-w-sm">
                             {/* Kartu Digital Sedikit Miring */}
-                            <div className="relative transform rotate-2 hover:rotate-0 transition-transform duration-300 ease-out rounded-2xl border-2 border-white/30 bg-[#012954] p-6 text-white shadow-lift">
+                            <div
+                                className="relative overflow-hidden transform rotate-2 hover:rotate-0 transition-transform duration-300 ease-out rounded-2xl border-2 border-white/30 bg-[#012954] bg-cover bg-center p-6 text-white shadow-lift"
+                                style={ktaBg ? { backgroundImage: `linear-gradient(160deg, rgba(1,41,84,0.78), rgba(1,41,84,0.92)), url(${ktaBg})` } : undefined}
+                            >
                                 {/* Header Kartu */}
                                 <div className="flex items-start justify-between border-b border-white/15 pb-4">
                                     <div>
@@ -151,7 +138,7 @@ export default function WhyJoinSection() {
                                                     Nusantara Aquatic
                                                 </div>
                                                 <div className="text-[9px] text-aqua tracking-widest uppercase">
-                                                    {isEn ? 'Digital Member Card' : 'Kartu Tanda Anggota Digital'}
+                                                    {t('home.why.kta_subtitle')}
                                                 </div>
                                             </div>
                                         </div>
@@ -175,7 +162,7 @@ export default function WhyJoinSection() {
                                 {/* Nomor KTA & Info Anggota */}
                                 <div className="mt-5">
                                     <div className="font-mono text-lg font-bold tracking-widest text-aqua">
-                                        NSA-3271-2025-0892
+                                        {t('home.why.kta_sample_number')}
                                     </div>
 
                                     <div className="mt-3 flex items-end justify-between">
@@ -184,10 +171,10 @@ export default function WhyJoinSection() {
                                                 {isEn ? 'Member Name' : 'Nama Anggota'}
                                             </div>
                                             <div className="font-display text-sm font-bold text-white uppercase tracking-wide">
-                                                Hendra Wijaya
+                                                {t('home.why.kta_sample_name')}
                                             </div>
                                             <div className="text-[11px] text-aqua/90">
-                                                Mina Samudra Barokah
+                                                {t('home.why.kta_sample_business')}
                                             </div>
                                         </div>
 

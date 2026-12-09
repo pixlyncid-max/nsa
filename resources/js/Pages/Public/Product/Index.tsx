@@ -8,6 +8,7 @@ import EmptyState from '@/Components/ui/EmptyState';
 import Input from '@/Components/ui/Input';
 import Pagination from '@/Components/ui/Pagination';
 import Select from '@/Components/ui/Select';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { useSiteMedia } from '@/hooks/useSiteMedia';
 import PublicLayout from '@/Layouts/PublicLayout';
@@ -179,6 +180,7 @@ export default function ProductIndex({
     locations,
     activeGroup,
 }: IndexProps) {
+    const { t } = useCopy();
     const reduced = usePrefersReducedMotion();
     const { media } = useSiteMedia();
     const [search, setSearch] = useState(filters.search || '');
@@ -599,13 +601,13 @@ export default function ProductIndex({
                     { label: 'Produk', href: '/produk' },
                     ...(activePortal ? [{ label: activePortal.label }] : []),
                 ]}
-                eyebrow="Rantai Pasok & Kemitraan"
+                eyebrow={t('products.header.eyebrow')}
                 title={
                     activePortal
                         ? `Sentra Produk ${activePortal.label}`
-                        : 'Katalog Produk & Layanan Bahari'
+                        : t('products.header.title')
                 }
-                description="Bibit unggul bersertifikat, pakan budidaya, sewa kolam, spot pemancingan, serta kemitraan komunitas resmi anggota NSA."
+                description={t('products.header.subtitle')}
             >
                 {/* Pencarian Cepat */}
                 <form
@@ -618,7 +620,7 @@ export default function ProductIndex({
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari bibit nila, pakan apung, sewa tambak..."
+                            placeholder={t('products.search.placeholder')}
                             aria-label="Cari produk"
                             className={cx(
                                 'h-11 w-full rounded-control border border-line bg-white pl-10 pr-4 text-sm text-ink placeholder:text-slate focus:border-ocean',
@@ -640,7 +642,7 @@ export default function ProductIndex({
                 <Container>
                     <div className="mb-3 flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-slate">
-                            Pilih Kelompok Perairan
+                            {t('products.groups.heading')}
                         </span>
                         {activeGroup ? (
                             <button

@@ -2,6 +2,7 @@ import ArchImage from '@/Components/layout/ArchImage';
 import Section from '@/Components/layout/Section';
 import type { OrgMemberItem } from '@/Components/sections/organization/MemberCard';
 import OrganizationLayout from '@/Components/sections/organization/OrganizationLayout';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { cx } from '@/lib/cx';
 import { focusRing } from '@/lib/ui';
@@ -64,12 +65,12 @@ function AvatarCircle({
 }
 
 export default function Dpp({ members }: DppProps) {
+    const { t } = useCopy();
     const reduced = usePrefersReducedMotion();
     const chartRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
 
-    const hqAddress =
-        'Gedung Mina Bahari Nusantara Lt. 4, Jl. Medan Merdeka Timur No. 16, Jakarta Pusat';
+    const hqAddress = t('organization.dpp.hq_address');
 
     const leader =
         members.find(
@@ -161,8 +162,8 @@ export default function Dpp({ members }: DppProps) {
     return (
         <OrganizationLayout
             current="dpp"
-            title={`Dewan Pengurus Pusat (DPP) ${period}`}
-            description="Pimpinan tertinggi kelembagaan asosiasi yang menetapkan arah strategis perikanan budidaya, advokasi regulasi, dan konsolidasi nasional."
+            title={`${t('organization.dpp.title')} ${period}`}
+            description={t('organization.dpp.subtitle')}
             barMeta={
                 <span className="font-semibold text-navy">
                     Masa Bakti {period} · {members.length} Pengurus Inti
@@ -413,10 +414,10 @@ export default function Dpp({ members }: DppProps) {
                     <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
                         <div>
                             <span className="text-xs font-bold uppercase tracking-wider text-ocean">
-                                Kantor Sekretariat Jenderal DPP
+                                {t('organization.dpp.hq_heading')}
                             </span>
                             <h3 className="mt-1 font-display text-xl font-bold text-navy">
-                                Sekretariat Nasional NSA
+                                {t('organization.dpp.hq_name')}
                             </h3>
                             <p className="mt-2 flex items-start gap-2 text-sm text-slate">
                                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ocean" />

@@ -1,12 +1,44 @@
 <?php
 
 return [
-    'articles.header.title' => [
-        'label' => 'Judul Halaman Artikel',
-        'hint' => 'Artikel → PageHeader daftar artikel',
+    'articles.header.eyebrow' => [
+        'label' => 'Eyebrow Halaman Artikel & Berita',
+        'hint' => 'Artikel → Label kecil di atas judul halaman',
         'type' => 'text',
-        'default' => 'Artikel & Wawasan Akuakultur',
-        'max' => 80,
+        'default' => 'Warta & Literasi Akuakultur',
+        'max' => 60,
+        'placeholders' => [],
+    ],
+    'articles.header.title' => [
+        'label' => 'Headline Halaman Artikel',
+        'hint' => 'Artikel → Judul utama daftar Artikel & Panduan',
+        'type' => 'text',
+        'default' => 'Artikel & Panduan & Analisis Industri Bahari',
+        'max' => 100,
+        'placeholders' => [],
+    ],
+    'articles.header.subtitle' => [
+        'label' => 'Sub-headline Halaman Artikel',
+        'hint' => 'Artikel → Penjelasan singkat di bawah judul Artikel',
+        'type' => 'textarea',
+        'default' => 'Panduan teknis budidaya, pembaruan regulasi nasional, serta dinamika pasar perikanan langsung dari lapangan.',
+        'max' => 240,
+        'placeholders' => [],
+    ],
+    'articles.news.title' => [
+        'label' => 'Headline Halaman Berita Organisasi',
+        'hint' => 'Artikel → Judul utama saat membuka tab Berita Organisasi',
+        'type' => 'text',
+        'default' => 'Berita Organisasi & Analisis Industri Bahari',
+        'max' => 100,
+        'placeholders' => [],
+    ],
+    'articles.news.subtitle' => [
+        'label' => 'Sub-headline Halaman Berita Organisasi',
+        'hint' => 'Artikel → Penjelasan singkat di bawah judul Berita Organisasi',
+        'type' => 'textarea',
+        'default' => 'Kabar kegiatan resmi, audiensi kemitraan, dan perkembangan organisasi NSA di seluruh Indonesia.',
+        'max' => 240,
         'placeholders' => [],
     ],
     'articles.search.placeholder' => [

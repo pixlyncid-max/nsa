@@ -9,6 +9,7 @@ return [
     'groups' => [
         'brand' => 'Logo & Identitas',
         'hero' => 'Hero Beranda',
+        'why_join' => 'Beranda: Mengapa Bergabung & Kartu KTA',
         'join_strip' => 'Strip Ajakan Footer',
         'explore' => 'Navbar & Jelajah Komoditas',
         'about' => 'Halaman Tentang Kami',
@@ -51,6 +52,26 @@ return [
             'hint' => 'Banner utama Beranda pada layar ponsel.',
             'recommended' => '1080 × 1440 px (WebP / JPG, potret)',
             'aspect' => 'aspect-[3/4]',
+            'default' => null,
+        ],
+
+        // 2b. Beranda: Mengapa Bergabung & Kartu KTA
+        'home_why_bg' => [
+            'group' => 'why_join',
+            'label' => 'Latar Bagian "Mengapa Ribuan Petambak Bergabung"',
+            'hint' => 'Gambar latar opsional untuk bagian biru tua Mengapa Bergabung di Beranda.',
+            'recommended' => '1920 × 1080 px (WebP / JPG)',
+            'aspect' => 'aspect-[16/9]',
+            'dark_preview' => true,
+            'default' => null,
+        ],
+        'home_why_kta_bg' => [
+            'group' => 'why_join',
+            'label' => 'Latar Kartu KTA Digital (Beranda)',
+            'hint' => 'Gambar latar opsional untuk Kartu Tanda Anggota Digital di Beranda.',
+            'recommended' => '1000 × 640 px (WebP / JPG)',
+            'aspect' => 'aspect-[16/10]',
+            'dark_preview' => true,
             'default' => null,
         ],
 

@@ -1,5 +1,6 @@
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
+import { useCopy } from '@/hooks/useCopy';
 import { useLocale } from '@/lib/lroute';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Award, Calendar, ChevronRight, Layers, TrendingUp } from 'lucide-react';
@@ -16,72 +17,37 @@ interface ProgramTeaserItem {
 
 export default function ProgramsTeaserSection() {
     const { isEn, lp } = useLocale();
+    const { t } = useCopy();
 
-    const defaultPrograms: ProgramTeaserItem[] = isEn
-        ? [
-              {
-                  id: 1,
-                  index: '01',
-                  title: 'Quality Certification & Independent CBIB Standardization',
-                  category: 'Standardization & Certification',
-                  summary:
-                      'Intensive technical coaching and pre-assessment audits for Good Aquaculture Practices (CBIB) so member ponds meet formal market quality standards.',
-                  schedule: 'Continuous Cycle 2025/2026',
-                  icon: Award,
-              },
-              {
-                  id: 2,
-                  index: '02',
-                  title: 'Collective Feed & Certified Seed Procurement',
-                  category: 'Input Efficiency',
-                  summary:
-                      'Collective purchasing directly from feed manufacturers and certified hatcheries to cut middleman margins by double digits each harvest cycle.',
-                  schedule: 'Monthly Collective Orders',
-                  icon: Layers,
-              },
-              {
-                  id: 3,
-                  index: '03',
-                  title: 'Fisheries Export Incubation & National Horeca Contracts',
-                  category: 'Market Development',
-                  summary:
-                      'Facilitating recurring supply contracts with major hotel, restaurant, and catering (Horeca) networks along with export documentation support.',
-                  schedule: 'Quarterly Business Matching',
-                  icon: TrendingUp,
-              },
-          ]
-        : [
-              {
-                  id: 1,
-                  index: '01',
-                  title: 'Sertifikasi Mutu & Standardisasi CPIB Mandiri',
-                  category: 'Standardisasi & Sertifikasi',
-                  summary:
-                      'Bimbingan teknis intensif dan audit pra-penilaian Cara Budidaya Ikan yang Baik (CPIB) bagi kolam dan tambak anggota agar memenuhi kualifikasi mutu pasar resmi.',
-                  schedule: 'Siklus Berkelanjutan 2025/2026',
-                  icon: Award,
-              },
-              {
-                  id: 2,
-                  index: '02',
-                  title: 'Konsolidasi Pasokan Pakan Pabrikan & Benih Unggul',
-                  category: 'Efisiensi Sarana Produksi',
-                  summary:
-                      'Pengadaan kolektif langsung dari produsen pakan dan balai pembenihan bersertifikat untuk memangkas margin perantara hingga belasan persen per siklus panen.',
-                  schedule: 'Pemesanan Kolektif Tiap Awal Bulan',
-                  icon: Layers,
-              },
-              {
-                  id: 3,
-                  index: '03',
-                  title: 'Inkubasi Ekspor Perikanan & Kontrak Horeka Nasional',
-                  category: 'Pengembangan Pasar',
-                  summary:
-                      'Fasilitasi kontrak pasokan rutin dengan jaringan hotel, restoran, dan katering (Horeka) kota besar serta pendampingan kelengkapan dokumen ekspor komoditas laut.',
-                  schedule: 'Temu Bisnis Triwulanan',
-                  icon: TrendingUp,
-              },
-          ];
+    const defaultPrograms: ProgramTeaserItem[] = [
+        {
+            id: 1,
+            index: '01',
+            title: t('home.programs.p1.title'),
+            category: t('home.programs.p1.category'),
+            summary: t('home.programs.p1.summary'),
+            schedule: t('home.programs.p1.schedule'),
+            icon: Award,
+        },
+        {
+            id: 2,
+            index: '02',
+            title: t('home.programs.p2.title'),
+            category: t('home.programs.p2.category'),
+            summary: t('home.programs.p2.summary'),
+            schedule: t('home.programs.p2.schedule'),
+            icon: Layers,
+        },
+        {
+            id: 3,
+            index: '03',
+            title: t('home.programs.p3.title'),
+            category: t('home.programs.p3.category'),
+            summary: t('home.programs.p3.summary'),
+            schedule: t('home.programs.p3.schedule'),
+            icon: TrendingUp,
+        },
+    ];
 
     return (
         <Section
@@ -93,20 +59,16 @@ export default function ProgramsTeaserSection() {
             className="border-b border-line"
         >
             <SectionHeading
-                eyebrow={isEn ? 'Association Action Agenda' : 'Agenda Nyata Asosiasi'}
-                title={isEn ? 'Flagship Work Programs' : 'Program Kerja Unggulan'}
-                description={
-                    isEn
-                        ? 'Strategic initiatives to strengthen seed quality standards, feed operational efficiency, and farmers\' bargaining power in open markets.'
-                        : 'Inisiatif strategis asosiasi untuk memperkuat standardisasi mutu benih, efisiensi operasional pakan, dan daya tawar petambak di pasar terbuka.'
-                }
+                eyebrow={t('home.programs.eyebrow')}
+                title={t('home.programs.title')}
+                description={t('home.programs.subtitle')}
                 align="split"
                 actions={
                     <Link
                         href={lp('/tentang-kami#program-kerja')}
                         className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
                     >
-                        {isEn ? 'View All Programs' : 'Lihat Semua Program Kerja'}
+                        {t('home.programs.cta')}
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                 }

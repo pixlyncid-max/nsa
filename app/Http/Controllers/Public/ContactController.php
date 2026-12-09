@@ -64,8 +64,8 @@ class ContactController extends Controller
             'email' => Brand::supportEmail(),
             'hours' => 'Senin - Jumat: 08.30 - 17.00 WIB',
             'coordinates' => [
-                'lat' => -6.175392,
-                'lng' => 106.827153,
+                'lat' => (float) Setting::get('contact_map_lat', '-6.175392'),
+                'lng' => (float) Setting::get('contact_map_lng', '106.827153'),
             ],
             'social_media' => [
                 ['platform' => 'Instagram', 'handle' => '@nsa.indonesia', 'url' => Setting::get('social_instagram', config('brand.social.instagram'))],
