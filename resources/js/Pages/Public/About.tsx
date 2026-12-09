@@ -9,11 +9,13 @@ import StickyIndex, {
 import ContourPattern from '@/Components/motion/ContourPattern';
 import CountUp from '@/Components/motion/CountUp';
 import Button from '@/Components/ui/Button';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { useSiteMedia } from '@/hooks/useSiteMedia';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
 import { homeMedia } from '@/lib/homeMedia';
+import { useLocale } from '@/lib/lroute';
 import { resolveMembershipCta } from '@/lib/membershipCta';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
@@ -91,6 +93,15 @@ const CHAPTERS: StickyIndexItem[] = [
     { id: 'tim', index: '06', label: 'Tim' },
 ];
 
+function parseStatValue(raw: string): { num: number; suffix: string } | null {
+    const match = raw.trim().match(/^(\d+)(.*)$/);
+    if (!match) return null;
+    return {
+        num: Number(match[1]),
+        suffix: match[2] ?? '',
+    };
+}
+
 export default function About({
     title,
     content,
@@ -98,6 +109,8 @@ export default function About({
     programs = [],
 }: AboutProps) {
     const { props } = usePage<PageProps>();
+    const { t } = useCopy();
+    const { isEn, lp } = useLocale();
     const user = props.auth?.user;
     const promo = props.membershipPromo;
     const brandShort = props.brand?.short_name || 'NSA';
@@ -105,13 +118,66 @@ export default function About({
     const reduced = usePrefersReducedMotion();
     const { media } = useSiteMedia();
 
-    const cta = resolveMembershipCta(user, promo, brandShort);
+    const cta = resolveMembershipCta(user, promo, brandShort, t);
 
-    const missions = Array.isArray(content?.missions) ? content.missions : [];
-    const values = Array.isArray(content?.values) ? content.values : [];
-    const legalities = Array.isArray(content?.legalities)
-        ? content.legalities
-        : [];
+    const chapters: StickyIndexItem[] = isEn
+        ? [
+              { id: 'sejarah', index: '01', label: 'History' },
+              { id: 'visi-misi', index: '02', label: 'Vision & Mission' },
+              { id: 'program-kerja', index: '03', label: 'Programs' },
+              { id: 'nilai', index: '04', label: 'Values' },
+              { id: 'legalitas', index: '05', label: 'Legalities' },
+              { id: 'tim', index: '06', label: 'Leadership' },
+          ]
+        : CHAPTERS;
+
+    const missions = [
+        t('about.mission.1'),
+        t('about.mission.2'),
+        t('about.mission.3'),
+        t('about.mission.4'),
+    ].filter((m) => m.trim() !== '');
+
+    const values = [
+        { title: t('about.value.1.title'), desc: t('about.value.1.desc') },
+        { title: t('about.value.2.title'), desc: t('about.value.2.desc') },
+        { title: t('about.value.3.title'), desc: t('about.value.3.desc') },
+        { title: t('about.value.4.title'), desc: t('about.value.4.desc') },
+    ].filter((v) => v.title.trim() !== '');
+
+    const legalities: LegalityItem[] = [
+        { label: t('about.legal.1.label'), value: t('about.legal.1.value') },
+        { label: t('about.legal.2.label'), value: t('about.legal.2.value') },
+        { label: t('about.legal.3.label'), value: t('about.legal.3.value') },
+        { label: t('about.legal.4.label'), value: t('about.legal.4.value') },
+    ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
+
+    const stats = [
+        {
+            raw: t('about.stats.1.value') || '2018',
+            label: t('about.stats.1.label'),
+            color: 'text-navy',
+            from: 2000,
+        },
+        {
+            raw: t('about.stats.2.value') || '38',
+            label: t('about.stats.2.label'),
+            color: 'text-ocean',
+            from: 0,
+        },
+        {
+            raw: t('about.stats.3.value') || '12000+',
+            label: t('about.stats.3.label'),
+            color: 'text-navy',
+            from: 0,
+        },
+        {
+            raw: t('about.stats.4.value') || '100%',
+            label: t('about.stats.4.label'),
+            color: 'text-ocean',
+            from: 0,
+        },
+    ];
 
     // Swiper untuk garis waktu sejarah horizontal
     const [historySwiper, setHistorySwiper] = useState<SwiperType | null>(null);
@@ -139,41 +205,39 @@ export default function About({
 
     const milestones = [
         {
-            year: '2018',
-            title: 'Inisiasi dari Pematang Kolam Bogor',
-            desc:
-                content.history ||
-                'Didirikan pada tahun 2018 di Bogor dari keresahan bersama para pelaku budidaya air tawar dan petambak pesisir terhadap biaya pakan dan fluktuasi harga panen.',
+            year: t('about.milestone.1.year'),
+            title: t('about.milestone.1.title'),
+            desc: t('about.milestone.1.desc') || content.history,
             image: media('about_history_1', homeMedia.hero[0]?.src),
-            alt: 'Pertemuan awal pembudidaya kolam air tawar',
+            alt: t('about.milestone.1.title'),
         },
         {
-            year: '2019',
-            title: 'Pengesahan Akta & Badan Hukum Nasional',
-            desc: 'Resmi berbadan hukum perkumpulan melalui Akta Notaris dan pengesahan SK Kementerian Hukum dan HAM RI sebagai wadah profesi perikanan.',
+            year: t('about.milestone.2.year'),
+            title: t('about.milestone.2.title'),
+            desc: t('about.milestone.2.desc'),
             image: media('about_history_2', homeMedia.hero[1]?.src),
-            alt: 'Konsolidasi pengurus pusat dan wilayah',
+            alt: t('about.milestone.2.title'),
         },
         {
-            year: '2021',
-            title: 'Jejaring Pakan Mandiri & Standardisasi Benih',
-            desc: 'Membentuk simpul pengadaan pakan kolektif dan kemitraan balai pembenihan bersertifikat di sentra Jawa, Sumatera, dan Sulawesi.',
+            year: t('about.milestone.3.year'),
+            title: t('about.milestone.3.title'),
+            desc: t('about.milestone.3.desc'),
             image: media('about_history_3', homeMedia.hero[2]?.src),
-            alt: 'Panen komoditas budidaya anggota',
+            alt: t('about.milestone.3.title'),
         },
         {
-            year: '2023',
-            title: 'Perluasan 38 Provinsi & KTA Digital',
-            desc: 'Transformasi pendataan pembudidaya berbasis komoditas dan penerbitan Kartu Tanda Anggota (KTA) digital terverifikasi QR.',
+            year: t('about.milestone.4.year'),
+            title: t('about.milestone.4.title'),
+            desc: t('about.milestone.4.desc'),
             image: media('explore_freshwater', homeMedia.products['air-tawar']),
-            alt: 'Sentra budidaya air tawar modern',
+            alt: t('about.milestone.4.title'),
         },
         {
-            year: '2025',
-            title: 'Inkubasi Ekspor & Pasar Horeka Terpadu',
-            desc: 'Pendampingan sertifikasi CPIB mandiri dan pembukaan jalur distribusi langsung ke jaringan hotel, restoran, katering, serta pasar ekspor.',
+            year: t('about.milestone.5.year'),
+            title: t('about.milestone.5.title'),
+            desc: t('about.milestone.5.desc'),
             image: media('explore_saltwater', homeMedia.products['air-laut']),
-            alt: 'Komoditas marikultur dan tambak pesisir',
+            alt: t('about.milestone.5.title'),
         },
     ];
 
@@ -216,57 +280,44 @@ export default function About({
             {/* PageHeader Berfoto Lebar dengan Judul Besar */}
             <PageHeader
                 breadcrumbs={[
-                    { label: 'Beranda', href: '/' },
-                    { label: 'Tentang Kami' },
+                    { label: t('global.nav.home'), href: lp('/') },
+                    { label: t('global.nav.about') },
                 ]}
-                eyebrow="Profil & Integritas Organisasi"
-                title="Berakar dari Kolam, Bergerak untuk Nusantara."
-                description={
-                    content.subtitle ||
-                    'Wadah profesi dan pelaku usaha perikanan budidaya independen yang mengadvokasi kemandirian petambak dari hulu ke hilir.'
-                }
+                eyebrow={t('about.header.eyebrow')}
+                title={t('about.header.title')}
+                description={t('about.header.description') || content.subtitle}
                 variant="with-image"
                 imageSrc={media('about_banner', homeMedia.hero[0]?.src)}
                 imageAlt="Pembudidaya Nusantara Sustainable Aquatic"
             >
                 <div className="grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
-                    <div>
-                        <div className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-                            <CountUp from={2000} to={2018} locale="en-US" />
-                        </div>
-                        <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate">
-                            Tahun Berdiri
-                        </div>
-                    </div>
-                    <div>
-                        <div className="font-display text-2xl font-extrabold text-ocean sm:text-3xl">
-                            <CountUp to={38} />
-                        </div>
-                        <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate">
-                            Provinsi
-                        </div>
-                    </div>
-                    <div>
-                        <div className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-                            <CountUp to={12000} suffix="+" />
-                        </div>
-                        <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate">
-                            Pembudidaya
-                        </div>
-                    </div>
-                    <div>
-                        <div className="font-display text-2xl font-extrabold text-ocean sm:text-3xl">
-                            <CountUp to={100} suffix="%" />
-                        </div>
-                        <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate">
-                            Resmi Kemenkumham
-                        </div>
-                    </div>
+                    {stats.map((st, idx) => {
+                        const parsed = parseStatValue(st.raw);
+                        return (
+                            <div key={idx}>
+                                <div className={cx('font-display text-2xl font-extrabold sm:text-3xl', st.color)}>
+                                    {parsed ? (
+                                        <CountUp
+                                            from={st.from}
+                                            to={parsed.num}
+                                            suffix={parsed.suffix}
+                                            locale={parsed.num >= 1900 && parsed.num <= 2100 ? 'en-US' : undefined}
+                                        />
+                                    ) : (
+                                        st.raw
+                                    )}
+                                </div>
+                                <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate">
+                                    {st.label}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </PageHeader>
 
             {/* Mobile: Indeks Menjadi Baris Tab yang Bisa Digeser di Bawah Header */}
-            <StickyIndex items={CHAPTERS} variant="mobile-bar" />
+            <StickyIndex items={chapters} variant="mobile-bar" />
 
             {/* Tata Letak Bab Panjang: StickyIndex Kiri (Desktop) + 6 Bab di Kanan */}
             <Container className="py-12 lg:py-16">
@@ -274,8 +325,8 @@ export default function About({
                     {/* Kolom Kiri (3 kolom): StickyIndex Scrollspy Desktop */}
                     <aside className="hidden lg:col-span-3 lg:block">
                         <StickyIndex
-                            items={CHAPTERS}
-                            title="Indeks Tentang Kami"
+                            items={chapters}
+                            title={isEn ? 'About Us Index' : 'Indeks Tentang Kami'}
                         />
                     </aside>
 
@@ -295,7 +346,7 @@ export default function About({
                                         id="heading-sejarah"
                                         className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
                                     >
-                                        Menjawab Kegelisahan Petambak Rakyat
+                                        {t('about.history.heading')}
                                     </h2>
                                 </div>
 
@@ -330,7 +381,7 @@ export default function About({
                             </div>
 
                             <p className="measure mt-4 text-base leading-relaxed text-ink">
-                                {content.history}
+                                {t('about.history.summary') || content.history}
                             </p>
 
                             {/* Garis Waktu Horizontal yang Bisa Digeser (Swiper/Drag) */}
@@ -378,17 +429,20 @@ export default function About({
                                         id="heading-visi-misi"
                                         className="t-eyebrow text-aqua"
                                     >
-                                        Visi Utama
+                                        {t('about.vision.eyebrow')}
                                     </p>
+                                    <h2 className="mt-2 font-display text-lg font-bold text-white/80">
+                                        {t('about.vision.heading')}
+                                    </h2>
                                     <blockquote className="mt-3 font-display text-2xl font-extrabold leading-[1.16] tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
-                                        &ldquo;{content.vision}&rdquo;
+                                        &ldquo;{t('about.vision.body') || content.vision}&rdquo;
                                     </blockquote>
                                 </div>
 
                                 {/* Misi sebagai Daftar Bernomor */}
                                 <div className="mt-12 border-t border-white/15 pt-8">
                                     <p className="t-eyebrow text-aqua mb-4">
-                                        Mandat &amp; Misi Perjuangan
+                                        {t('about.mission.eyebrow')}
                                     </p>
                                     <ol className="divide-y divide-white/15">
                                         {missions.map((mission, idx) => (
@@ -421,9 +475,9 @@ export default function About({
                             className="scroll-mt-32"
                         >
                             <SectionHeading
-                                eyebrow="Inisiatif & Aksi Nyata"
-                                title="Program Kerja Unggulan"
-                                description="Daftar program kerja publik resmi NSA. Pilih atau tekan Enter pada baris program untuk membaca penjelasan lengkap dan membuka halaman rincian."
+                                eyebrow={t('about.programs.eyebrow')}
+                                title={t('about.programs.heading')}
+                                description={t('about.programs.description')}
                             />
 
                             {programs.length > 0 ? (
@@ -655,9 +709,9 @@ export default function About({
                             className="scroll-mt-32"
                         >
                             <SectionHeading
-                                eyebrow="Prinsip Gerakan"
-                                title="Nilai yang Kami Junjung"
-                                description="Empat landasan etika kerja seluruh pembudidaya, pengurus wilayah, dan mitra rantai pasok di bawah naungan asosiasi."
+                                eyebrow={t('about.values.eyebrow')}
+                                title={t('about.values.heading')}
+                                description={t('about.values.description')}
                             />
 
                             <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
@@ -667,7 +721,7 @@ export default function About({
                                         className="border-l-2 border-ocean pl-6"
                                     >
                                         <span className="font-mono text-xs font-bold uppercase tracking-widest text-ocean">
-                                            Prinsip 0{i + 1}
+                                            {isEn ? `Principle 0${i + 1}` : `Prinsip 0${i + 1}`}
                                         </span>
                                         <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl leading-tight">
                                             {v.title}
@@ -689,14 +743,14 @@ export default function About({
                             className="scroll-mt-32"
                         >
                             <SectionHeading
-                                eyebrow="Badan Hukum Resmi"
-                                title="Legalitas & Ketetapan Organisasi"
-                                description="NSA terdaftar secara sah dan beroperasi sesuai peraturan perundang-undangan Republik Indonesia."
+                                eyebrow={t('about.legal.eyebrow')}
+                                title={t('about.legal.heading')}
+                                description={t('about.legal.description')}
                                 align="split"
                                 actions={
                                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
                                         <ShieldCheck className="h-4 w-4" />
-                                        Aktif &amp; Terverifikasi
+                                        {t('about.legal.badge')}
                                     </span>
                                 }
                             />
@@ -751,16 +805,16 @@ export default function About({
                             className="scroll-mt-32"
                         >
                             <SectionHeading
-                                eyebrow="Pengurus Nasional"
-                                title="Dewan Pengurus Pusat (DPP)"
-                                description="Para praktisi budidaya, akademisi kelautan, dan penggerak rantai pasok yang memimpin jalannya roda organisasi."
+                                eyebrow={t('about.team.eyebrow')}
+                                title={t('about.team.heading')}
+                                description={t('about.team.description')}
                                 align="split"
                                 actions={
                                     <Link
-                                        href="/organisasi/dpp"
+                                        href={lp('/organisasi/dpp')}
                                         className="group inline-flex items-center gap-1.5 text-sm font-bold text-ocean hover:text-navy"
                                     >
-                                        Lihat Bagan Lengkap DPP
+                                        {t('about.team.cta_link')}
                                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                                     </Link>
                                 }
@@ -913,11 +967,7 @@ export default function About({
                                 </div>
 
                                 <p className="text-xs leading-relaxed text-slate">
-                                    Dokumen asli tersimpan di Sekretariat
-                                    Jenderal DPP Nusantara Sustainable Aquatic
-                                    (Jakarta Pusat). Salinan fisik terlegalisasi
-                                    dapat diajukan melalui halaman Kontak untuk
-                                    keperluan kemitraan kelembagaan.
+                                    {t('about.legal.archive_note')}
                                 </p>
                             </div>
 

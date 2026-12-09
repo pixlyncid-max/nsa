@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Public\AboutController;
 use App\Models\ActivityLog;
 use App\Models\Page;
 use Illuminate\Http\RedirectResponse;
@@ -13,27 +13,13 @@ use Inertia\Response;
 
 class PageController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): RedirectResponse
     {
-        // Pastikan default page 'tentang-kami' ada dengan skema lengkap
-        Page::firstOrCreate(
-            ['slug' => 'tentang-kami'],
-            [
-                'title' => 'Tentang Kami',
-                'body' => AboutController::defaultAboutContent(),
-            ]
-        );
+        if ($request->user()?->role === Role::Superadmin) {
+            return redirect()->route('admin.site-texts.index', ['group' => 'about']);
+        }
 
-        $pages = Page::all()->map(fn ($p) => [
-            'id' => $p->id,
-            'title' => $p->title,
-            'slug' => $p->slug,
-            'updated_at' => $p->updated_at?->format('d/m/Y H:i'),
-        ]);
-
-        return Inertia::render('Admin/Pages/Index', [
-            'pages' => $pages,
-        ]);
+        return redirect()->route('admin.index');
     }
 
     public function edit(Page $page): Response

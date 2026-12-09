@@ -8,7 +8,6 @@ import {
     Calendar,
     ChartColumn,
     CreditCard,
-    FileText,
     Fish,
     FolderTree,
     Handshake,
@@ -102,11 +101,6 @@ const mainSections: SidebarSection[] = [
                 label: 'Kategori Ikan',
                 href: '/admin/kategori-ikan',
                 icon: Fish,
-            },
-            {
-                label: 'Halaman Statis',
-                href: '/admin/halaman',
-                icon: FileText,
             },
             {
                 label: 'Gambar Website',
