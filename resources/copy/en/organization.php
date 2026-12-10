@@ -3,6 +3,7 @@
 return [
     'organization.header.title' => 'NSA Organizational Structure',
     'organization.dpp.title' => 'Central Executive Board (DPP)',
+    'organization.dpp.period' => '2024–2029',
     'organization.dpp.subtitle' => 'The highest institutional leadership of the association, setting strategic aquaculture direction, regulatory advocacy, and national consolidation.',
     'organization.dpp.hq_heading' => 'DPP General Secretariat Office',
     'organization.dpp.hq_name' => 'NSA National Secretariat',

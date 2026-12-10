@@ -89,7 +89,7 @@ export default function Dpp({ members }: DppProps) {
     const executiveIds = new Set(executives.map((m) => m.id));
     const departments = nonLeaders.filter((m) => !executiveIds.has(m.id));
 
-    const period = leader?.period || '2024–2029';
+    const period = t('organization.dpp.period') || leader?.period || '2024–2029';
 
     // Gambar garis penghubung bagan struktur dengan anime.js saat masuk viewport
     useEffect(() => {

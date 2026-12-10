@@ -17,6 +17,14 @@ return [
         'max' => 80,
         'placeholders' => [],
     ],
+    'organization.dpp.period' => [
+        'label' => 'Tahun / Periode DPP',
+        'hint' => 'Organisasi → Tahun masa bakti di samping judul DPP (contoh: 2024–2029)',
+        'type' => 'text',
+        'default' => '2024–2029',
+        'max' => 30,
+        'placeholders' => [],
+    ],
     'organization.dpp.subtitle' => [
         'label' => 'Sub-headline DPP',
         'hint' => 'Organisasi → Penjelasan singkat di bawah judul DPP',
