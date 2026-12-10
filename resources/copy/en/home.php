@@ -43,6 +43,8 @@ return [
     'home.why.kta_sample_number' => 'NSA-3271-2025-0892',
     'home.why.kta_sample_name' => 'Hendra Wijaya',
     'home.why.kta_sample_business' => 'Mina Samudra Barokah',
+    'home.why.kta_sample_valid' => '12/2026',
+    'home.why.kta_sample_region' => 'DPW JAWA BARAT · DPC BOGOR',
     'home.programs.eyebrow' => 'Association Action Agenda',
     'home.programs.title' => 'Flagship Work Programs',
     'home.programs.subtitle' => 'Strategic initiatives to strengthen seed quality standards, feed operational efficiency, and farmers\' bargaining power in open markets.',

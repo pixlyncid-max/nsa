@@ -16,6 +16,8 @@ import { router } from '@inertiajs/react';
 import axios from 'axios';
 import {
     AlertCircle,
+    ChevronDown,
+    ChevronRight,
     Download,
     ExternalLink,
     Loader2,
@@ -50,9 +52,11 @@ const SECTION_LABELS: Record<string, string> = {
     cta: 'Ajakan Keanggotaan Dinamis',
     footer: 'Footer',
     toast: 'Notifikasi Toast',
-    hero: 'Hero',
-    map: 'Peta Sebaran',
-    news: 'Berita Terkini',
+    hero: '1. Banner Utama (Paling Atas)',
+    map: '2. Peta Sebaran Pembudidaya',
+    news: '3. Warta & Berita Terkini',
+    explore: '4. Sentra Produk & Komoditas',
+    why: '5. Mengapa Bergabung & Kartu KTA',
     header: 'Header Halaman',
     dpp: 'DPP',
     dpw: 'DPW',
@@ -63,6 +67,7 @@ const SECTION_LABELS: Record<string, string> = {
     checkout: 'Checkout',
     vision: 'Visi & Misi',
     programs: 'Program Kerja',
+    partners: '7. Lembaga Pendukung',
     form: 'Formulir',
     search: 'Pencarian',
     detail: 'Detail Artikel',
@@ -79,7 +84,26 @@ const SECTION_LABELS: Record<string, string> = {
     welcome: 'Email Selamat Datang',
 };
 
-function formatSectionLabel(section: string): string {
+const HOME_SECTION_LABELS: Record<string, string> = {
+    hero: '1. Banner Utama (Paling Atas)',
+    map: '2. Peta Sebaran Pembudidaya',
+    news: '3. Warta & Berita Terkini',
+    explore: '4. Sentra Produk & Komoditas',
+    why: '5. Mengapa Bergabung & Kartu KTA',
+    programs: '6. Program Kerja Unggulan',
+    partners: '7. Lembaga Pendukung',
+};
+
+const LEGACY_HIDDEN_KEYS = new Set([
+    'home.hero.title',
+    'home.hero.primary_cta',
+    'home.hero.secondary_cta',
+]);
+
+function formatSectionLabel(section: string, group?: string): string {
+    if (group === 'home' && HOME_SECTION_LABELS[section]) {
+        return HOME_SECTION_LABELS[section];
+    }
     if (SECTION_LABELS[section]) {
         return SECTION_LABELS[section];
     }
@@ -433,24 +457,34 @@ export default function Index({
         [groups, activeGroup]
     );
 
-    // Kelompokkan item per bagian (mis. Beranda -> Hero, Peta, Berita)
+    // Kelompokkan item per bagian (mis. Beranda -> 1. Banner Utama, 2. Peta, ...)
     const groupedSections = useMemo(() => {
         const map = new Map<
             string,
             {
                 id: string;
                 title: string;
+                shortTitle: string;
                 publicUrl: string | null;
                 items: SiteTextItem[];
             }
         >();
 
+        const isSearching = searchInput.trim() !== '';
+
         for (const item of items) {
+            if (!isSearching && activeFilter === 'all' && LEGACY_HIDDEN_KEYS.has(item.key)) {
+                continue;
+            }
             const sectionId = `${item.group}.${item.section}`;
             if (!map.has(sectionId)) {
+                const shortTitle = formatSectionLabel(item.section, item.group);
                 map.set(sectionId, {
                     id: sectionId,
-                    title: `${item.groupLabel} → ${formatSectionLabel(item.section)}`,
+                    title: item.group === 'home' && !isSearching
+                        ? shortTitle
+                        : `${item.groupLabel} → ${shortTitle}`,
+                    shortTitle,
                     publicUrl: item.publicUrl,
                     items: [],
                 });
@@ -459,7 +493,36 @@ export default function Index({
         }
 
         return Array.from(map.values());
-    }, [items]);
+    }, [items, searchInput, activeFilter]);
+
+    const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+    useEffect(() => {
+        // Pada halaman Beranda, tampilkan daftar bagian dengan mudah (buka bagian pertama saja agar tidak membingungkan)
+        if (activeGroup === 'home' && searchInput.trim() === '' && activeFilter === 'all') {
+            const next: Record<string, boolean> = {};
+            groupedSections.forEach((sec, idx) => {
+                next[sec.id] = idx > 0;
+            });
+            setCollapsedSections(next);
+        } else {
+            setCollapsedSections({});
+        }
+    }, [activeGroup, searchInput, activeFilter, groupedSections.length]);
+
+    const toggleSection = (id: string) => {
+        setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
+
+    const jumpToSection = (id: string) => {
+        setCollapsedSections((prev) => ({ ...prev, [id]: false }));
+        window.setTimeout(() => {
+            document.getElementById(`section-${id}`)?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+            });
+        }, 50);
+    };
 
     return (
         <AdminLayout title="Teks Website">
@@ -781,9 +844,70 @@ export default function Index({
                             </div>
                         ) : (
                             /* Daftar Bagian & Kolom Teks */
-                            <div className="space-y-8">
+                            <div className="space-y-6">
                                 {activeGroup === 'about' && searchInput.trim() === '' && (
                                     <AboutMilestonesEditor initialItems={aboutMilestones} />
+                                )}
+
+                                {groupedSections.length > 1 && searchInput.trim() === '' && (
+                                    <div className="rounded-xl border border-line bg-white p-4 shadow-xs">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                            <span className="text-sm font-bold text-navy">
+                                                Pilih Bagian yang Ingin Diubah:
+                                            </span>
+                                            <div className="flex items-center gap-2 text-xs">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setCollapsedSections({})}
+                                                    className="font-semibold text-ocean hover:underline"
+                                                >
+                                                    Buka Semua
+                                                </button>
+                                                <span className="text-line">|</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const allClosed: Record<string, boolean> = {};
+                                                        groupedSections.forEach((s) => {
+                                                            allClosed[s.id] = true;
+                                                        });
+                                                        setCollapsedSections(allClosed);
+                                                    }}
+                                                    className="font-semibold text-slate hover:underline"
+                                                >
+                                                    Tutup Semua
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {groupedSections
+                                                .filter(
+                                                    (section) =>
+                                                        !(
+                                                            activeGroup === 'about' &&
+                                                            section.id === 'about.milestone'
+                                                        )
+                                                )
+                                                .map((section) => {
+                                                    const isOpen = !collapsedSections[section.id];
+                                                    return (
+                                                        <button
+                                                            key={section.id}
+                                                            type="button"
+                                                            onClick={() => jumpToSection(section.id)}
+                                                            className={cx(
+                                                                'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+                                                                isOpen
+                                                                    ? 'border-ocean bg-ocean text-white'
+                                                                    : 'border-line bg-mist/60 text-navy hover:border-ocean hover:bg-white'
+                                                            )}
+                                                        >
+                                                            {section.shortTitle}
+                                                        </button>
+                                                    );
+                                                })}
+                                        </div>
+                                    </div>
                                 )}
 
                                 {groupedSections
@@ -792,41 +916,64 @@ export default function Index({
                                             !(
                                                 activeGroup === 'about' &&
                                                 searchInput.trim() === '' &&
-                                                section.id === 'milestone'
+                                                section.id === 'about.milestone'
                                             )
                                     )
-                                    .map((section) => (
-                                    <section key={section.id} className="space-y-3.5">
+                                    .map((section) => {
+                                        const isCollapsed = Boolean(collapsedSections[section.id]);
+                                        return (
+                                    <section
+                                        key={section.id}
+                                        id={`section-${section.id}`}
+                                        className="rounded-xl border border-line bg-mist/25 p-4 space-y-4 scroll-mt-24"
+                                    >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <span
-                                                    className="h-4 w-1 rounded-full bg-aqua"
-                                                    aria-hidden="true"
-                                                />
-                                                <h3 className="font-display text-sm font-bold text-navy">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSection(section.id)}
+                                                className="flex items-center gap-2.5 text-left group"
+                                            >
+                                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-line text-navy group-hover:border-ocean group-hover:text-ocean">
+                                                    {isCollapsed ? (
+                                                        <ChevronRight className="h-4 w-4" />
+                                                    ) : (
+                                                        <ChevronDown className="h-4 w-4" />
+                                                    )}
+                                                </span>
+                                                <h3 className="font-display text-base font-bold text-navy group-hover:text-ocean">
                                                     {section.title}
                                                 </h3>
-                                                <span className="rounded-full bg-mist px-2 py-0.5 font-mono text-[11px] text-slate">
-                                                    {section.items.length}
+                                                <span className="rounded-full bg-white border border-line px-2.5 py-0.5 text-xs font-semibold text-slate">
+                                                    {section.items.length} teks
                                                 </span>
-                                            </div>
+                                            </button>
 
-                                            {section.publicUrl ? (
-                                                <a
-                                                    href={section.publicUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className={cx(
-                                                        'inline-flex items-center gap-1 text-xs font-semibold text-ocean hover:text-navy',
-                                                        focusRing
-                                                    )}
+                                            <div className="flex items-center gap-3">
+                                                {section.publicUrl ? (
+                                                    <a
+                                                        href={section.publicUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className={cx(
+                                                            'inline-flex items-center gap-1 text-xs font-semibold text-ocean hover:text-navy',
+                                                            focusRing
+                                                        )}
+                                                    >
+                                                        <span>Lihat di Website</span>
+                                                        <ExternalLink className="h-3 w-3" />
+                                                    </a>
+                                                ) : null}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleSection(section.id)}
+                                                    className="rounded-lg border border-line bg-white px-3 py-1 text-xs font-semibold text-navy hover:border-ocean hover:text-ocean"
                                                 >
-                                                    <span>Buka Halaman</span>
-                                                    <ExternalLink className="h-3 w-3" />
-                                                </a>
-                                            ) : null}
+                                                    {isCollapsed ? 'Buka' : 'Tutup'}
+                                                </button>
+                                            </div>
                                         </div>
 
+                                        {!isCollapsed && (
                                         <div className="space-y-3.5">
                                             {section.items.map((item) => {
                                                 const draftValue =
@@ -874,8 +1021,10 @@ export default function Index({
                                                 );
                                             })}
                                         </div>
+                                        )}
                                     </section>
-                                ))}
+                                        );
+                                    })}
                             </div>
                         )}
                     </div>

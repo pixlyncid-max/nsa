@@ -341,6 +341,22 @@ return [
         'max' => 80,
         'placeholders' => [],
     ],
+    'home.why.kta_sample_valid' => [
+        'label' => 'Contoh Masa Berlaku KTA',
+        'hint' => 'Beranda → Tanggal berlaku di pojok kanan bawah Kartu KTA (misal: 12/2026)',
+        'type' => 'text',
+        'default' => '12/2026',
+        'max' => 20,
+        'placeholders' => [],
+    ],
+    'home.why.kta_sample_region' => [
+        'label' => 'Teks DPW & DPC pada Kartu KTA',
+        'hint' => 'Beranda → Teks wilayah di kiri bawah Kartu KTA (misal: DPW JAWA BARAT · DPC BOGOR)',
+        'type' => 'text',
+        'default' => 'DPW JAWA BARAT · DPC BOGOR',
+        'max' => 80,
+        'placeholders' => [],
+    ],
 
     // Bab 06: Program Kerja Unggulan
     'home.programs.eyebrow' => [

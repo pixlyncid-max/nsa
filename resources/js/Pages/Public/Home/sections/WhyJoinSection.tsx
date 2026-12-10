@@ -183,13 +183,13 @@ export default function WhyJoinSection() {
                                                 {isEn ? 'Valid Thru' : 'Berlaku Hingga'}
                                             </div>
                                             <div className="font-mono text-xs font-semibold text-white">
-                                                12/2026
+                                                {t('home.why.kta_sample_valid')}
                                             </div>
                                         </div>
                                     </div>
 
                                     <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-[10px] text-mist/70">
-                                        <span>DPW JAWA BARAT · DPC BOGOR</span>
+                                        <span>{t('home.why.kta_sample_region')}</span>
                                         <span className="flex items-center gap-1 text-white">
                                             <QrCode className="h-3.5 w-3.5 text-aqua" />
                                             {isEn ? 'Encrypted QR' : 'QR Terenkripsi'}
