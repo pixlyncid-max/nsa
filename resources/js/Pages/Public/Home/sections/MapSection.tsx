@@ -6,6 +6,7 @@ import IndonesiaMap, {
     type ProvinceStatItem,
 } from '@/Components/sections/home/IndonesiaMap';
 import Button from '@/Components/ui/Button';
+import { useCopy } from '@/hooks/useCopy';
 import { cx } from '@/lib/cx';
 import { useLocale } from '@/lib/lroute';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -47,6 +48,7 @@ export default function MapSection({
     fisheryFacts = [],
 }: MapSectionProps) {
     const { isEn, lp } = useLocale();
+    const { t } = useCopy();
     const [activeCategory, setActiveCategory] = useState<string>('all');
     const [selectedProvince, setSelectedProvince] =
         useState<ProvinceStatItem | null>(null);
@@ -97,17 +99,9 @@ export default function MapSection({
         >
             <Container className="mb-10">
                 <SectionHeading
-                    eyebrow={isEn ? 'Real-Time Sectoral Data' : 'Data Sektoral Real-Time'}
-                    title={
-                        isEn
-                            ? 'Indonesian Fish Farmer Distribution Map'
-                            : 'Peta Sebaran Pembudidaya Nusantara'
-                    }
-                    description={
-                        isEn
-                            ? 'Track pond operators, smallholder aquaculture hubs, and regional executive networks across 38 provinces in Indonesia.'
-                            : 'Pantau konsentrasi petambak, sentra budidaya kolam rakyat, dan jejaring kepengurusan wilayah di 38 provinsi Indonesia.'
-                    }
+                    eyebrow={t('home.map.eyebrow')}
+                    title={t('home.map.title')}
+                    description={t('home.map.subtitle')}
                 />
 
                 {/* Tab Besar Kategori Ikan */}

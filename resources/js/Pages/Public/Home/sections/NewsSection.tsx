@@ -2,6 +2,7 @@ import ArchImage from '@/Components/layout/ArchImage';
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
 import Carousel from '@/Components/ui/Carousel';
+import { useCopy } from '@/hooks/useCopy';
 import { useLocale } from '@/lib/lroute';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Calendar, Clock, Newspaper } from 'lucide-react';
@@ -51,6 +52,7 @@ function formatDate(dateStr: string | null, isEn: boolean) {
 
 export default function NewsSection({ posts = [] }: NewsSectionProps) {
     const { isEn, lp } = useLocale();
+    const { t } = useCopy();
     if (!posts || posts.length === 0) return null;
 
     const postHref = (post: PostItem) =>
@@ -69,20 +71,16 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
             className="border-b border-line"
         >
             <SectionHeading
-                eyebrow={isEn ? 'Updates & Policy' : 'Kabar & Kebijakan'}
-                title={isEn ? 'Latest Fisheries News' : 'Warta Perikanan Terkini'}
-                description={
-                    isEn
-                        ? 'Latest aquaculture regulations, regional training schedules, and sustainable fisheries technology research.'
-                        : 'Regulasi budidaya terkini, agenda pelatihan cabang, dan riset teknologi perikanan berkelanjutan.'
-                }
+                eyebrow={t('home.news.eyebrow')}
+                title={t('home.news.title')}
+                description={t('home.news.subtitle')}
                 align="split"
                 actions={
                     <Link
                         href={lp('/artikel')}
                         className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
                     >
-                        {isEn ? 'View All News' : 'Lihat Semua Berita'}
+                        {t('home.news.cta')}
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                 }

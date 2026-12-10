@@ -1,6 +1,7 @@
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
 import Button from '@/Components/ui/Button';
+import { useCopy } from '@/hooks/useCopy';
 import { useSiteMedia } from '@/hooks/useSiteMedia';
 import { homeMedia } from '@/lib/homeMedia';
 import { cx } from '@/lib/cx';
@@ -30,18 +31,17 @@ export default function ProductExploreSection({
     products = [],
 }: ProductExploreSectionProps) {
     const { isEn, lp } = useLocale();
+    const { t } = useCopy();
     const { media } = useSiteMedia();
     const [activePanel, setActivePanel] = useState<number | null>(null);
 
     const portals = [
         {
             id: 0,
-            title: isEn ? 'Freshwater Aquaculture' : 'Budidaya Air Tawar',
+            title: t('home.explore.p1.title'),
             group: 'freshwater',
-            tag: isEn ? 'Most Popular' : 'Paling Populer',
-            description: isEn
-                ? 'Freshwater pond, biofloc, and floating net cage commodity centers with fast harvest turnover.'
-                : 'Sentra komoditas kolam air tenang, bioflok, dan karamba jaring apung dengan perputaran panen cepat.',
+            tag: t('home.explore.p1.tag'),
+            description: t('home.explore.p1.desc'),
             subCategories: isEn
                 ? [
                       'Black & Red Tilapia',
@@ -63,12 +63,10 @@ export default function ProductExploreSection({
         },
         {
             id: 1,
-            title: isEn ? 'Mariculture & Saltwater' : 'Marikultur & Air Laut',
+            title: t('home.explore.p2.title'),
             group: 'saltwater',
-            tag: isEn ? 'Coastal & Marine' : 'Pesisir Bahari',
-            description: isEn
-                ? 'Coastal and open-sea aquaculture: intensive vannamei shrimp ponds, milkfish fry, and export-grade grouper.'
-                : 'Potensi pesisir dan laut terbuka: tambak payau udang vaname intensif, bibit bandeng, dan kerapu berkualitas ekspor.',
+            tag: t('home.explore.p2.tag'),
+            description: t('home.explore.p2.desc'),
             subCategories: isEn
                 ? [
                       'Intensive Vannamei Shrimp',
@@ -90,12 +88,10 @@ export default function ProductExploreSection({
         },
         {
             id: 2,
-            title: isEn ? 'Pond Inputs & Supplies' : 'Sarana & Kebutuhan Tambak',
+            title: t('home.explore.p3.title'),
             group: 'other',
-            tag: isEn ? 'Production Support' : 'Dukungan Produksi',
-            description: isEn
-                ? 'Water quality enhancers, ammonia-degrading probiotics, natural feed, and field testing instruments.'
-                : 'Penguat kualitas air, probiotik pengurai amonia, pakan alami, dan instrumen laboratorium lapangan.',
+            tag: t('home.explore.p3.tag'),
+            description: t('home.explore.p3.desc'),
             subCategories: isEn
                 ? [
                       'Multi-Strain Probiotics',
@@ -127,24 +123,16 @@ export default function ProductExploreSection({
             className="border-b border-line"
         >
             <SectionHeading
-                eyebrow={isEn ? 'Market Access & Inputs' : 'Akses Pasar & Sarana'}
-                title={
-                    isEn
-                        ? 'Aquaculture & Marine Product Hub'
-                        : 'Sentra Produk Budidaya & Bahari'
-                }
-                description={
-                    isEn
-                        ? 'Connect your ponds to a trusted supply chain: certified seeds, quality feed, and wholesale buyers.'
-                        : 'Hubungkan tambak Anda dengan rantai pasok tepercaya: bibit berizin, pakan berkualitas, hingga pembeli partai besar.'
-                }
+                eyebrow={t('home.explore.eyebrow')}
+                title={t('home.explore.title')}
+                description={t('home.explore.subtitle')}
                 align="split"
                 actions={
                     <Link
                         href={lp('/produk')}
                         className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
                     >
-                        {isEn ? 'View Full Catalog' : 'Lihat Katalog Lengkap'}
+                        {t('home.explore.cta')}
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                 }
