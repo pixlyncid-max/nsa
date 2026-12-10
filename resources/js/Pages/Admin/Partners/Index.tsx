@@ -87,17 +87,46 @@ export default function PartnersIndex({ partners, types }: PartnersProps) {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h2 className="font-display text-xl font-bold text-navy">
-                            Kelola Mitra Kerja Sama
+                            Lembaga Pendukung &amp; Mitra NSA
                         </h2>
                         <p className="text-sm text-slate">
-                            Logo instansi kementerian, korporasi swasta, asosiasi, dan perguruan tinggi yang ditampilkan di Beranda & Kemitraan
+                            Daftar lembaga dan logo yang ditampilkan di Beranda bagian{' '}
+                            <span className="font-semibold text-navy">
+                                &ldquo;Didukung oleh Lembaga Pembina, Riset &amp; Industri Bahari&rdquo;
+                            </span>
+                            .
                         </p>
                     </div>
-                    <Button variant="primary" size="md" onClick={openCreate}>
-                        <Plus className="mr-1.5 h-4 w-4" />
-                        Tambah Mitra
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {partners.length === 0 && (
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="md"
+                                onClick={() => router.post('/admin/mitra/muat-bawaan')}
+                            >
+                                Muat 6 Lembaga Bawaan
+                            </Button>
+                        )}
+                        <Button variant="primary" size="md" onClick={openCreate}>
+                            <Plus className="mr-1.5 h-4 w-4" />
+                            Tambah Lembaga / Mitra
+                        </Button>
+                    </div>
                 </div>
+
+                {partners.length === 0 && (
+                    <Card className="p-6 text-center space-y-2 border-dashed border-2 border-ocean/30 bg-sky-50/40">
+                        <p className="text-sm font-semibold text-navy">
+                            Belum ada data lembaga pendukung di database.
+                        </p>
+                        <p className="text-xs text-slate">
+                            Saat ini Beranda menampilkan 6 contoh lembaga bawaan. Klik{' '}
+                            <strong>Muat 6 Lembaga Bawaan</strong> di atas untuk langsung mengedit &amp; menambah logonya, atau klik{' '}
+                            <strong>Tambah Lembaga / Mitra</strong> untuk membuat daftar baru.
+                        </p>
+                    </Card>
+                )}
 
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     {partners.map((p) => (
@@ -172,22 +201,24 @@ export default function PartnersIndex({ partners, types }: PartnersProps) {
                             required
                         />
 
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-ink">
-                                Jenis Mitra
-                            </label>
-                            <select
-                                className="h-11 w-full rounded-control border border-line bg-white px-3 text-sm text-ink focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/15"
-                                value={type}
-                                onChange={(e) => setType(e.target.value)}
-                            >
-                                {types.map((t) => (
-                                    <option key={t.value} value={t.value}>
-                                        {t.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                        <Input
+                            label="Keterangan / Jenis Lembaga"
+                            placeholder="Contoh: Regulator & Pembina, Riset Budidaya, atau Mitra Logistik"
+                            list="partner-type-suggestions"
+                            value={type}
+                            onChange={(e) => setType(e.target.value)}
+                        />
+                        <datalist id="partner-type-suggestions">
+                            <option value="Regulator & Pembina" />
+                            <option value="Riset Budidaya" />
+                            <option value="Pemuliaan Benih" />
+                            <option value="Organisasi Profesi" />
+                            <option value="Mitra Keilmuan" />
+                            <option value="Mitra Logistik" />
+                            {types.map((t) => (
+                                <option key={t.value} value={t.label} />
+                            ))}
+                        </datalist>
 
                         <Input
                             label="Tautan Website (URL)"
@@ -206,7 +237,7 @@ export default function PartnersIndex({ partners, types }: PartnersProps) {
 
                         <div>
                             <label className="mb-1 block text-xs font-semibold text-ink">
-                                Berkas Logo Mitra {!editingPartner && <span className="text-danger">*</span>}
+                                Berkas Logo Lembaga (Opsional)
                             </label>
                             {logoPreview && (
                                 <img
@@ -225,7 +256,6 @@ export default function PartnersIndex({ partners, types }: PartnersProps) {
                                     }
                                 }}
                                 className="block w-full text-xs text-slate file:mr-3 file:rounded-lg file:border-0 file:bg-mist file:px-3 file:py-2 file:text-xs file:font-semibold file:text-navy hover:file:bg-line"
-                                required={!editingPartner}
                             />
                         </div>
                     </div>

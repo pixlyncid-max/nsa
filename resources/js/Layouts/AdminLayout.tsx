@@ -108,7 +108,7 @@ const mainSections: SidebarSection[] = [
                 icon: ImageIcon,
             },
             {
-                label: 'Mitra NSA',
+                label: 'Lembaga & Mitra',
                 href: '/admin/mitra',
                 icon: Handshake,
             },

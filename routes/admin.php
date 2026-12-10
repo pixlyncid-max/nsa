@@ -157,6 +157,7 @@ Route::prefix('halaman')->name('pages.')->group(function () {
     Route::put('/{page}', [PageController::class, 'update'])->name('update');
 });
 
+Route::post('mitra/muat-bawaan', [PartnerController::class, 'seedDefaults'])->name('partners.seedDefaults');
 Route::resource('mitra', PartnerController::class)
     ->parameters(['mitra' => 'partner'])
     ->names('partners')

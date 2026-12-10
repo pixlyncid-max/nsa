@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductImage;
+use App\Services\StatisticService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -161,6 +162,10 @@ class ProductController extends Controller
             return $product;
         });
 
+        app(StatisticService::class)->clearCache();
+
+        app(\App\Services\StatisticService::class)->clearCache();
+
         return redirect()->route('admin.products.index')->with('success', "Produk {$product->name} berhasil dibuat.");
     }
 
@@ -278,6 +283,10 @@ class ProductController extends Controller
             );
         });
 
+        app(StatisticService::class)->clearCache();
+
+        app(\App\Services\StatisticService::class)->clearCache();
+
         return redirect()->route('admin.products.index')->with('success', "Produk {$product->name} berhasil diperbarui.");
     }
 
@@ -299,6 +308,10 @@ class ProductController extends Controller
             $img->delete();
         }
         $product->delete();
+
+        app(StatisticService::class)->clearCache();
+
+        app(\App\Services\StatisticService::class)->clearCache();
 
         return redirect()->route('admin.products.index')->with('success', "Produk {$name} berhasil dihapus permanen.");
     }
