@@ -4,8 +4,10 @@ import RichText, {
     prepareRichTextWithHeadings,
 } from '@/Components/ui/RichText';
 import { ArticleSchema } from '@/Components/ui/StructuredData';
+import { useCopy } from '@/hooks/useCopy';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
+import { useLocale } from '@/lib/lroute';
 import { resolveMembershipCta } from '@/lib/membershipCta';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
@@ -78,17 +80,19 @@ export default function Show({
     relatedPosts = [],
 }: PostDetailProps) {
     const { props } = usePage<PageProps>();
+    const { t } = useCopy();
+    const { isEn, lp } = useLocale();
     const user = props.auth?.user;
     const promo = props.membershipPromo;
     const brandShort = props.brand?.short_name || 'NSA';
-    const cta = resolveMembershipCta(user, promo, brandShort);
+    const cta = resolveMembershipCta(user, promo, brandShort, t);
 
     const [copied, setCopied] = useState(false);
     const [readProgress, setReadProgress] = useState(0);
     const [activeHeadingId, setActiveHeadingId] = useState<string>('');
     const articleRef = useRef<HTMLElement>(null);
 
-    const basePath = type === 'news' ? '/berita' : '/artikel';
+    const basePath = lp(type === 'news' ? '/berita' : '/artikel');
     const currentUrl =
         typeof window !== 'undefined'
             ? window.location.href
@@ -265,7 +269,7 @@ export default function Show({
                                     className="max-h-[calc(100vh-120px)] overflow-y-auto rounded-card border border-line bg-mist/45 p-5"
                                 >
                                     <p className="t-eyebrow border-b border-line pb-2.5 text-slate">
-                                        Daftar Isi
+                                        {isEn ? 'Table of Contents' : 'Daftar Isi'}
                                     </p>
                                     <ul className="mt-3 space-y-1.5">
                                         {headings.map((h) => {
@@ -319,7 +323,7 @@ export default function Show({
                                     className="inline-flex items-center gap-1.5 text-xs font-bold text-slate transition-colors hover:text-navy"
                                 >
                                     <ArrowLeft className="h-3.5 w-3.5" />
-                                    Kembali ke Indeks {typeLabel}
+                                    {isEn ? `Back to ${typeLabel}` : `Kembali ke Indeks ${typeLabel}`}
                                 </Link>
                             </div>
 
@@ -355,7 +359,9 @@ export default function Show({
                                 <span>·</span>
                                 <span className="inline-flex items-center gap-1.5">
                                     <Clock className="h-3.5 w-3.5 text-ocean" />
-                                    {post.reading_time} menit waktu baca
+                                    {t('articles.detail.read_time', {
+                                        minutes: String(post.reading_time),
+                                    })}
                                 </span>
                             </div>
 
@@ -381,7 +387,7 @@ export default function Show({
                                 <div className="flex items-center gap-2">
                                     <span className="hidden items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate sm:inline-flex mr-1">
                                         <Share2 className="h-3.5 w-3.5 text-ocean" />
-                                        Bagikan
+                                        {isEn ? 'Share' : 'Bagikan'}
                                     </span>
                                     <button
                                         type="button"
@@ -406,7 +412,15 @@ export default function Show({
                                         ) : (
                                             <Copy className="h-3.5 w-3.5 text-ocean" />
                                         )}
-                                        <span>{copied ? 'Tersalin' : 'Salin Tautan'}</span>
+                                        <span>
+                                            {copied
+                                                ? isEn
+                                                    ? 'Copied'
+                                                    : 'Tersalin'
+                                                : isEn
+                                                  ? 'Copy Link'
+                                                  : 'Salin Tautan'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -434,17 +448,19 @@ export default function Show({
                             <div className="mb-6 flex items-end justify-between gap-4">
                                 <div>
                                     <span className="t-eyebrow text-ocean">
-                                        Bacaan Lanjutan
+                                        {isEn ? 'Further Reading' : 'Bacaan Lanjutan'}
                                     </span>
                                     <h2 className="mt-1 font-display text-2xl font-bold text-navy sm:text-3xl">
-                                        {typeLabel} Terkait Lainnya
+                                        {isEn
+                                            ? `More Related ${typeLabel}`
+                                            : `${typeLabel} Terkait Lainnya`}
                                     </h2>
                                 </div>
                                 <Link
                                     href={basePath}
                                     className="text-xs font-bold text-ocean hover:text-navy"
                                 >
-                                    Lihat Semua →
+                                    {isEn ? 'View All →' : 'Lihat Semua →'}
                                 </Link>
                             </div>
 

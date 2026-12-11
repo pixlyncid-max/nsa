@@ -8,6 +8,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
+import { useLocale } from '@/lib/lroute';
 import { focusRing } from '@/lib/ui';
 import { Head, Link, router } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -75,10 +76,11 @@ export default function Index({
     filters,
 }: PostIndexProps) {
     const { t } = useCopy();
+    const { isEn, lp } = useLocale();
     const reduced = usePrefersReducedMotion();
     const [searchKeyword, setSearchKeyword] = useState(filters.q || '');
     const currentCategory = filters.category || '';
-    const basePath = type === 'news' ? '/berita' : '/artikel';
+    const basePath = lp(type === 'news' ? '/berita' : '/artikel');
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -129,7 +131,7 @@ export default function Index({
 
             <PageHeader
                 breadcrumbs={[
-                    { label: 'Beranda', href: '/' },
+                    { label: isEn ? 'Home' : 'Beranda', href: lp('/') },
                     { label: typeLabel },
                 ]}
                 eyebrow={t('articles.header.eyebrow')}
@@ -148,8 +150,18 @@ export default function Index({
                 <div className="flex flex-wrap items-center gap-2">
                     {(
                         [
-                            ['article', '/artikel', 'Artikel & Panduan', BookOpen],
-                            ['news', '/berita', 'Berita Organisasi', Newspaper],
+                            [
+                                'article',
+                                lp('/artikel'),
+                                isEn ? 'Articles & Guides' : 'Artikel & Panduan',
+                                BookOpen,
+                            ],
+                            [
+                                'news',
+                                lp('/berita'),
+                                isEn ? 'Organization News' : 'Berita Organisasi',
+                                Newspaper,
+                            ],
                         ] as const
                     ).map(([id, href, label, Icon]) => {
                         const active = type === id;
@@ -190,7 +202,11 @@ export default function Index({
                         className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none"
                     >
                         {[
-                            { id: 0, name: 'Semua Topik', slug: '' },
+                            {
+                                id: 0,
+                                name: isEn ? 'All Topics' : 'Semua Topik',
+                                slug: '',
+                            },
                             ...categories,
                         ].map((cat) => {
                             const active =
@@ -232,8 +248,8 @@ export default function Index({
                                 onChange={(e) =>
                                     setSearchKeyword(e.target.value)
                                 }
-                                placeholder={`Cari ${typeLabel.toLowerCase()}...`}
-                                aria-label={`Cari ${typeLabel.toLowerCase()}`}
+                                placeholder={t('articles.search.placeholder')}
+                                aria-label={t('articles.search.placeholder')}
                                 className={cx(
                                     'h-10 w-full rounded-control border border-line bg-white pl-9 pr-8 text-xs font-medium text-ink placeholder:text-slate focus:border-ocean',
                                     focusRing
@@ -250,7 +266,7 @@ export default function Index({
                                             { preserveState: true }
                                         );
                                     }}
-                                    aria-label="Hapus pencarian"
+                                    aria-label={isEn ? 'Clear search' : 'Hapus pencarian'}
                                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate hover:text-navy"
                                 >
                                     <X className="h-3.5 w-3.5" />
@@ -258,7 +274,7 @@ export default function Index({
                             ) : null}
                         </div>
                         <Button type="submit" size="sm" className="h-10 px-4">
-                            Cari
+                            {isEn ? 'Search' : 'Cari'}
                         </Button>
                     </form>
                 </Container>
@@ -268,11 +284,19 @@ export default function Index({
                 {posts.data.length === 0 ? (
                     <div className="mx-auto max-w-md py-10">
                         <EmptyState
-                            title={`Belum Ada ${typeLabel} Ditemukan`}
+                            title={
+                                isEn
+                                    ? `No ${typeLabel} Found`
+                                    : `Belum Ada ${typeLabel} Ditemukan`
+                            }
                             description={
                                 filters.q
-                                    ? `Tidak ada hasil untuk kata kunci "${filters.q}".`
-                                    : 'Belum ada tulisan yang dipublikasikan pada kategori ini.'
+                                    ? isEn
+                                        ? `No results matched "${filters.q}".`
+                                        : `Tidak ada hasil untuk kata kunci "${filters.q}".`
+                                    : isEn
+                                      ? 'No posts have been published in this category yet.'
+                                      : 'Belum ada tulisan yang dipublikasikan pada kategori ini.'
                             }
                             action={
                                 filters.q || currentCategory ? (
@@ -281,7 +305,7 @@ export default function Index({
                                         variant="secondary"
                                         size="sm"
                                     >
-                                        Reset Filter
+                                        {isEn ? 'Reset Filter' : 'Reset Filter'}
                                     </Button>
                                 ) : undefined
                             }
@@ -326,8 +350,9 @@ export default function Index({
                                             ) : null}
                                             <span className="inline-flex items-center gap-1 font-medium">
                                                 <Clock className="h-3.5 w-3.5 text-ocean" />
-                                                {leadPost.reading_time} menit
-                                                baca
+                                                {t('articles.detail.read_time', {
+                                                    minutes: String(leadPost.reading_time),
+                                                })}
                                             </span>
                                         </div>
 
@@ -357,7 +382,7 @@ export default function Index({
                                                 href={`${basePath}/${leadPost.slug}`}
                                                 className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean hover:text-navy"
                                             >
-                                                Baca Artikel Utama
+                                                {isEn ? 'Read Featured Article' : 'Baca Artikel Utama'}
                                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                                             </Link>
                                         </div>
@@ -382,7 +407,7 @@ export default function Index({
                                                         <div className="flex flex-wrap items-center gap-2.5 text-xs">
                                                             <span className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-0.5 font-bold text-aqua">
                                                                 <Sparkles className="h-3 w-3" />
-                                                                Sorotan Redaksi
+                                                                {isEn ? 'Editor\'s Pick' : 'Sorotan Redaksi'}
                                                             </span>
                                                             {post.category ? (
                                                                 <span className="font-bold text-ocean">
@@ -418,17 +443,15 @@ export default function Index({
                                                         <div className="mt-4 flex items-center gap-4 text-xs text-slate">
                                                             <span className="inline-flex items-center gap-1 font-semibold text-navy">
                                                                 <Clock className="h-3.5 w-3.5 text-ocean" />
-                                                                {
-                                                                    post.reading_time
-                                                                }{' '}
-                                                                menit baca
+                                                                {t('articles.detail.read_time', {
+                                                                    minutes: String(post.reading_time),
+                                                                })}
                                                             </span>
                                                             <Link
                                                                 href={`${basePath}/${post.slug}`}
                                                                 className="inline-flex items-center gap-1 font-bold text-ocean hover:text-navy"
                                                             >
-                                                                Baca
-                                                                Selengkapnya
+                                                                {isEn ? 'Read More' : 'Baca Selengkapnya'}
                                                                 <ArrowRight className="h-3.5 w-3.5" />
                                                             </Link>
                                                         </div>
@@ -502,7 +525,7 @@ export default function Index({
                                                     ) : null}
 
                                                     <div className="mt-2.5 text-xs text-slate">
-                                                        Oleh{' '}
+                                                        {isEn ? 'By' : 'Oleh'}{' '}
                                                         <span className="font-semibold text-ink">
                                                             {post.author
                                                                 ?.name ||
@@ -550,7 +573,7 @@ export default function Index({
                                                 size="sm"
                                             >
                                                 <ChevronLeft className="mr-1 h-4 w-4" />
-                                                Sebelumnya
+                                                {isEn ? 'Previous' : 'Sebelumnya'}
                                             </Button>
                                         </Link>
                                     ) : (
@@ -561,12 +584,12 @@ export default function Index({
                                             className="opacity-50"
                                         >
                                             <ChevronLeft className="mr-1 h-4 w-4" />
-                                            Sebelumnya
+                                            {isEn ? 'Previous' : 'Sebelumnya'}
                                         </Button>
                                     )}
 
                                     <span className="px-3 font-mono text-xs font-bold text-slate">
-                                        Halaman {posts.current_page} /{' '}
+                                        {isEn ? 'Page' : 'Halaman'} {posts.current_page} /{' '}
                                         {posts.last_page}
                                     </span>
 
@@ -579,7 +602,7 @@ export default function Index({
                                                 variant="secondary"
                                                 size="sm"
                                             >
-                                                Selanjutnya
+                                                {isEn ? 'Next' : 'Selanjutnya'}
                                                 <ChevronRight className="ml-1 h-4 w-4" />
                                             </Button>
                                         </Link>
@@ -590,7 +613,7 @@ export default function Index({
                                             disabled
                                             className="opacity-50"
                                         >
-                                            Selanjutnya
+                                            {isEn ? 'Next' : 'Selanjutnya'}
                                             <ChevronRight className="ml-1 h-4 w-4" />
                                         </Button>
                                     )}

@@ -6,9 +6,11 @@ import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import Input from '@/Components/ui/Input';
 import Textarea from '@/Components/ui/Textarea';
+import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
+import { useLocale } from '@/lib/lroute';
 import { focusRing } from '@/lib/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -104,6 +106,8 @@ function toWhatsAppUrl(phoneRaw: string): string {
 }
 
 export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
+    const { t } = useCopy();
+    const { isEn, lp } = useLocale();
     const reduced = usePrefersReducedMotion();
     const [copiedEmail, setCopiedEmail] = useState(false);
     const [clientErrors, setClientErrors] = useState<Record<string, string>>(
@@ -137,10 +141,18 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
         try {
             await navigator.clipboard.writeText(contactInfo.email);
             setCopiedEmail(true);
-            toast.success('Alamat email disalin ke papan klip.');
+            toast.success(
+                isEn
+                    ? 'Email address copied to clipboard.'
+                    : 'Alamat email disalin ke papan klip.'
+            );
             setTimeout(() => setCopiedEmail(false), 2000);
         } catch {
-            toast.error('Tidak dapat menyalin alamat email.');
+            toast.error(
+                isEn
+                    ? 'Unable to copy email address.'
+                    : 'Tidak dapat menyalin alamat email.'
+            );
         }
     };
 
@@ -268,23 +280,23 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                 className="flex items-center gap-2 text-xs font-semibold text-mist/80"
                             >
                                 <Link
-                                    href="/"
+                                    href={lp('/')}
                                     className="transition-colors hover:text-aqua"
                                 >
-                                    Beranda
+                                    {isEn ? 'Home' : 'Beranda'}
                                 </Link>
                                 <span aria-hidden="true">/</span>
-                                <span className="text-white">Kontak</span>
+                                <span className="text-white">
+                                    {isEn ? 'Contact' : 'Kontak'}
+                                </span>
                             </nav>
 
                             <div>
                                 <h1 className="font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
-                                    Hubungi Sekretariat Nasional
+                                    {t('contact.header.title')}
                                 </h1>
                                 <p className="mt-4 text-sm leading-relaxed text-mist/85 sm:text-base">
-                                    Sampaikan pertanyaan seputar keanggotaan,
-                                    katalog produk, atau audiensi kemitraan
-                                    langsung kepada pengurus pusat NSA.
+                                    {t('contact.header.subtitle')}
                                 </p>
                             </div>
 
@@ -314,12 +326,16 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     {copiedEmail ? (
                                         <>
                                             <Check className="h-4 w-4 text-aqua" />
-                                            <span>Email Tersalin</span>
+                                            <span>
+                                                {isEn ? 'Email Copied' : 'Email Tersalin'}
+                                            </span>
                                         </>
                                     ) : (
                                         <>
                                             <Copy className="h-4 w-4 text-aqua" />
-                                            <span>Salin Email</span>
+                                            <span>
+                                                {isEn ? 'Copy Email' : 'Salin Email'}
+                                            </span>
                                         </>
                                     )}
                                 </button>
@@ -331,7 +347,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
                                     <div>
                                         <dt className="text-[11px] font-bold uppercase tracking-wider text-aqua">
-                                            Alamat Sekretariat
+                                            {isEn ? 'Secretariat Address' : 'Alamat Sekretariat'}
                                         </dt>
                                         <dd className="mt-0.5 leading-relaxed text-white/90">
                                             {contactInfo.address}
@@ -343,7 +359,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
                                     <div>
                                         <dt className="text-[11px] font-bold uppercase tracking-wider text-aqua">
-                                            Telepon &amp; WhatsApp
+                                            {isEn ? 'Phone & WhatsApp' : 'Telepon & WhatsApp'}
                                         </dt>
                                         <dd className="mt-0.5">
                                             <a
@@ -363,7 +379,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
                                     <div>
                                         <dt className="text-[11px] font-bold uppercase tracking-wider text-aqua">
-                                            Email Resmi
+                                            {isEn ? 'Official Email' : 'Email Resmi'}
                                         </dt>
                                         <dd className="mt-0.5">
                                             <a
@@ -380,10 +396,10 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <Clock className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
                                     <div>
                                         <dt className="text-[11px] font-bold uppercase tracking-wider text-aqua">
-                                            Jam Layanan
+                                            {isEn ? 'Service Hours' : 'Jam Layanan'}
                                         </dt>
                                         <dd className="mt-0.5 text-white/90">
-                                            {contactInfo.hours}
+                                            {t('contact.info.hours') || contactInfo.hours}
                                         </dd>
                                     </div>
                                 </div>
@@ -393,7 +409,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                             {contactInfo.social_media.length > 0 ? (
                                 <div className="border-t border-white/15 pt-5">
                                     <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-aqua">
-                                        Kanal Media Sosial
+                                        {isEn ? 'Social Media Channels' : 'Kanal Media Sosial'}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         {contactInfo.social_media.map(
@@ -421,7 +437,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                             <div className="space-y-2.5 border-t border-white/15 pt-5">
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="font-bold uppercase tracking-wider text-aqua">
-                                        Lokasi Kantor Pusat
+                                        {isEn ? 'Headquarters Location' : 'Lokasi Kantor Pusat'}
                                     </span>
                                     <a
                                         href={mapsUrl}
@@ -429,7 +445,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1 font-semibold text-white hover:text-aqua"
                                     >
-                                        Buka Google Maps
+                                        {isEn ? 'Open Google Maps' : 'Buka Google Maps'}
                                         <ExternalLink className="h-3 w-3" />
                                     </a>
                                 </div>
@@ -449,12 +465,10 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                         <div className="mx-auto max-w-2xl">
                             <div>
                                 <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-                                    Formulir Layanan &amp; Aspirasi
+                                    {t('contact.form.title')}
                                 </h2>
                                 <p className="mt-2 text-sm leading-relaxed text-slate">
-                                    Isi formulir di bawah ini. Pesan Anda
-                                    diteruskan langsung ke kotak masuk divisi
-                                    terkait di sekretariat NSA.
+                                    {t('contact.form.subtitle')}
                                 </p>
                             </div>
 
@@ -493,7 +507,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                             htmlFor="contact-name"
                                             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
                                         >
-                                            Nama Lengkap *
+                                            {isEn ? 'Full Name *' : 'Nama Lengkap *'}
                                         </label>
                                         <Input
                                             id="contact-name"
@@ -519,7 +533,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                             htmlFor="contact-email"
                                             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
                                         >
-                                            Alamat Email *
+                                            {isEn ? 'Email Address *' : 'Alamat Email *'}
                                         </label>
                                         <Input
                                             id="contact-email"
@@ -549,7 +563,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                         htmlFor="contact-topic"
                                         className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
                                     >
-                                        Topik *
+                                        {isEn ? 'Topic *' : 'Topik *'}
                                     </label>
                                     <select
                                         id="contact-topic"
@@ -584,7 +598,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                             htmlFor="contact-message"
                                             className="block text-xs font-bold uppercase tracking-wider text-navy"
                                         >
-                                            Pesan *
+                                            {isEn ? 'Message *' : 'Pesan *'}
                                         </label>
                                         <span
                                             aria-live="polite"
@@ -620,7 +634,11 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                                 }));
                                             }
                                         }}
-                                        placeholder="Tuliskan pokok pertanyaan, kendala keanggotaan, atau keperluan Anda secara ringkas dan jelas..."
+                                        placeholder={
+                                            isEn
+                                                ? 'Write your question, membership inquiry, or request clearly and concisely...'
+                                                : 'Tuliskan pokok pertanyaan, kendala keanggotaan, atau keperluan Anda secara ringkas dan jelas...'
+                                        }
                                         error={mergedErrors.message}
                                     />
                                 </div>
@@ -633,7 +651,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                         className="w-full justify-center font-bold"
                                     >
                                         <Send className="mr-2 h-4 w-4" />
-                                        Kirim Pesan Sekarang
+                                        {t('contact.form.submit')}
                                     </Button>
                                 </div>
                             </form>
@@ -648,18 +666,18 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
             <Section
                 id="pertanyaan-umum"
                 index="02"
-                label="Pertanyaan Umum"
+                label={isEn ? 'FAQ' : 'Pertanyaan Umum'}
                 tone="mist"
             >
                 <SectionHeading
-                    eyebrow="Pusat Bantuan Cepat"
-                    title="Pertanyaan yang Sering Diajukan"
-                    description="Cari jawaban singkat seputar pendaftaran anggota, verifikasi KTA digital, pemesanan produk, dan pembentukan cabang."
+                    eyebrow={t('contact.faq.eyebrow')}
+                    title={t('contact.faq.heading')}
+                    description={t('contact.faq.subtitle')}
                     align="split"
                     actions={
                         <div className="relative w-full md:w-80">
                             <label htmlFor="faq-search" className="sr-only">
-                                Cari pertanyaan umum
+                                {isEn ? 'Search frequently asked questions' : 'Cari pertanyaan umum'}
                             </label>
                             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" />
                             <input
@@ -670,7 +688,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     setFaqSearch(e.target.value);
                                     setOpenFaqIdx(0);
                                 }}
-                                placeholder="Cari topik pertanyaan..."
+                                placeholder={isEn ? 'Search FAQ topics...' : 'Cari topik pertanyaan...'}
                                 className={cx(
                                     'h-11 w-full rounded-control border border-line bg-white pl-10 pr-9 text-xs font-medium text-ink placeholder:text-slate focus:border-ocean sm:text-sm',
                                     focusRing
@@ -806,8 +824,12 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                     ) : (
                         <div className="rounded-card border border-line bg-white p-8">
                             <EmptyState
-                                title="Pertanyaan tidak ditemukan"
-                                description={`Tidak ada topik FAQ yang cocok dengan kata kunci "${faqSearch}".`}
+                                title={isEn ? 'No questions found' : 'Pertanyaan tidak ditemukan'}
+                                description={
+                                    isEn
+                                        ? `No FAQ topics matched "${faqSearch}".`
+                                        : `Tidak ada topik FAQ yang cocok dengan kata kunci "${faqSearch}".`
+                                }
                                 action={
                                     <Button
                                         type="button"
@@ -818,7 +840,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                             setOpenFaqIdx(0);
                                         }}
                                     >
-                                        Tampilkan Semua Pertanyaan
+                                        {isEn ? 'Show All Questions' : 'Tampilkan Semua Pertanyaan'}
                                     </Button>
                                 }
                             />

@@ -22,9 +22,34 @@ class ContactController extends Controller
      *
      * @return array<int, array{question: string, answer: string}>
      */
-    public static function defaultFaqs(): array
+    public static function defaultFaqs(string $locale = 'id'): array
     {
         $short = Brand::shortName();
+
+        if ($locale === 'en') {
+            return [
+                [
+                    'question' => "How do I register as an official {$short} member?",
+                    'answer' => 'Click the Join Membership button at the top right, create an account, and complete the 9-step form in your account portal. Your progress is saved automatically as a draft until your digital KTA is issued.',
+                ],
+                [
+                    'question' => 'How long does document verification take and how do membership dues work?',
+                    'answer' => 'Our verification team reviews your business legality and profile within 1 to 3 business days. Fee details and payment instructions are shown during the administration step and in your account billing history.',
+                ],
+                [
+                    'question' => 'Do active members automatically receive special member pricing in the product catalog?',
+                    'answer' => 'Yes. Once your membership status is approved, the catalog and shopping cart automatically apply Member Pricing without needing any coupon code.',
+                ],
+                [
+                    'question' => 'How can we propose establishing a DPW or DPC in an inactive region?',
+                    'answer' => 'Local fish farmers or aquaculture groups can contact the National Secretariat via the Contact form or request an audience through the Partnership page under regional chapter formation.',
+                ],
+                [
+                    'question' => 'How do we initiate a supply, research, or harvest distribution partnership?',
+                    'answer' => 'Submit a brief proposal and contact person through the Partnership form or send a message with the Partnership topic on this page. Our secretariat will schedule a technical meeting within 1 to 2 business days.',
+                ],
+            ];
+        }
 
         return [
             [
@@ -56,13 +81,16 @@ class ContactController extends Controller
     public function index(): Response
     {
         $short = Brand::shortName();
+        $locale = app()->getLocale();
 
         $contactInfo = [
             'address' => Brand::address(),
             'phone' => Brand::supportPhone(),
             'whatsapp' => Brand::supportPhone(),
             'email' => Brand::supportEmail(),
-            'hours' => 'Senin - Jumat: 08.30 - 17.00 WIB',
+            'hours' => $locale === 'en'
+                ? 'Monday - Friday: 08:30 - 17:00 WIB'
+                : 'Senin - Jumat: 08.30 - 17.00 WIB',
             'coordinates' => [
                 'lat' => (float) Setting::get('contact_map_lat', '-6.175392'),
                 'lng' => (float) Setting::get('contact_map_lng', '106.827153'),
@@ -82,7 +110,7 @@ class ContactController extends Controller
             fn ($item) => is_array($item) && ! empty($item['question']) && ! empty($item['answer'])
         ));
 
-        $faqs = count($validFaqs) > 0 ? $validFaqs : self::defaultFaqs();
+        $faqs = count($validFaqs) > 0 ? $validFaqs : self::defaultFaqs($locale);
 
         return Inertia::render('Public/Contact', [
             'contactInfo' => $contactInfo,
