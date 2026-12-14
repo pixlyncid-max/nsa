@@ -35,6 +35,13 @@ module.exports = {
                 success: '#1E9E5A',
                 warning: '#E59A12',
                 danger: '#D64545',
+                primary: { DEFAULT: '#056ED4', foreground: '#FFFFFF' },
+                secondary: { DEFAULT: '#27AAE1', foreground: '#FFFFFF' },
+                background: '#FFFFFF',
+                foreground: '#0B1F36',
+                card: { DEFAULT: '#FFFFFF', foreground: '#0B1F36' },
+                muted: { DEFAULT: '#F4F8FC', foreground: '#5B6B7F' },
+                border: '#E1E9F2',
             },
             fontFamily: {
                 display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],

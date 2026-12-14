@@ -330,7 +330,7 @@ class MemberRegistrationController extends Controller
         if (! $identity || empty($identity->full_name) || empty($identity->birth_date) || empty($identity->phone)) {
             $missingItems['Langkah 1 (Identitas)'] = ['Nama, tanggal lahir, dan kontak wajib lengkap'];
         }
-        if (empty($application->membership_category) || empty($application->membership_type_id)) {
+        if (empty($application->membership_category) || ($types->isNotEmpty() && empty($application->membership_type_id))) {
             $missingItems['Langkah 2 (Kategori)'] = ['Kategori dan jenis keanggotaan wajib dipilih'];
         }
         if (! $primaryBusiness || (! $primaryBusiness->has_no_business && empty($primaryBusiness->name))) {

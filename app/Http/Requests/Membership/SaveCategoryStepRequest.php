@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Membership;
 
+use App\Models\MembershipType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SaveCategoryStepRequest extends FormRequest
@@ -14,6 +15,7 @@ class SaveCategoryStepRequest extends FormRequest
     public function rules(): array
     {
         $category = $this->input('membership_category');
+        $hasActiveTypes = MembershipType::where('is_active', true)->exists();
 
         return [
             'membership_category' => ['required', 'string', 'max:100'],
@@ -35,7 +37,11 @@ class SaveCategoryStepRequest extends FormRequest
                 'string',
                 'max:150',
             ],
-            'membership_type_id' => ['required', 'integer', 'exists:membership_types,id'],
+            'membership_type_id' => [
+                $hasActiveTypes ? 'required' : 'nullable',
+                'integer',
+                'exists:membership_types,id',
+            ],
         ];
     }
 

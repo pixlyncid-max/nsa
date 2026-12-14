@@ -156,25 +156,29 @@ export default function Step1Identity({
                         <label className="block text-xs font-medium text-foreground mb-1.5">
                             Jenis Kelamin <span className="text-danger">*</span>
                         </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jenis Kelamin">
                             <button
                                 type="button"
+                                role="radio"
+                                aria-checked={data.gender === 'male' || data.gender === 'Laki-laki'}
                                 onClick={() => handleFieldChange('gender', 'male')}
-                                className={`px-4 py-2.5 rounded-xl border text-xs font-medium transition-colors text-center ${
-                                    data.gender === 'male'
-                                        ? 'border-primary bg-primary/10 text-primary font-semibold'
-                                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                className={`px-4 py-2.5 rounded-xl border text-xs font-medium transition-colors text-center cursor-pointer ${
+                                    data.gender === 'male' || data.gender === 'Laki-laki'
+                                        ? 'border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary/20'
+                                        : 'border-border bg-background text-muted-foreground hover:text-foreground hover:border-primary/40'
                                 }`}
                             >
                                 Laki-laki
                             </button>
                             <button
                                 type="button"
+                                role="radio"
+                                aria-checked={data.gender === 'female' || data.gender === 'Perempuan'}
                                 onClick={() => handleFieldChange('gender', 'female')}
-                                className={`px-4 py-2.5 rounded-xl border text-xs font-medium transition-colors text-center ${
-                                    data.gender === 'female'
-                                        ? 'border-primary bg-primary/10 text-primary font-semibold'
-                                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                className={`px-4 py-2.5 rounded-xl border text-xs font-medium transition-colors text-center cursor-pointer ${
+                                    data.gender === 'female' || data.gender === 'Perempuan'
+                                        ? 'border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary/20'
+                                        : 'border-border bg-background text-muted-foreground hover:text-foreground hover:border-primary/40'
                                 }`}
                             >
                                 Perempuan
