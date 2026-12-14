@@ -19,6 +19,12 @@ import {
 } from 'lucide-react';
 
 interface Step9Props {
+    data?: {
+        agree_terms?: boolean;
+        agree_privacy?: boolean;
+    };
+    onChange?: (data: any) => void;
+    errors?: Record<string, string>;
     draft?: any;
     onEditStep?: (slug: string) => void;
     onSubmit?: (data?: any) => void;
@@ -34,6 +40,9 @@ interface Step9Props {
 }
 
 export default function Step9Review({
+    data = {},
+    onChange,
+    errors = {},
     draft = {},
     onEditStep,
     onSubmit,
@@ -55,8 +64,18 @@ export default function Step9Review({
     const lokasi = draft['lokasi-dokumen'] || {};
     const administrasi = draft['paket-administrasi'] || {};
 
-    const [agreeTerms, setAgreeTerms] = useState(false);
-    const [agreePrivacy, setAgreePrivacy] = useState(false);
+    const [agreeTerms, setAgreeTerms] = useState(Boolean(data.agree_terms));
+    const [agreePrivacy, setAgreePrivacy] = useState(Boolean(data.agree_privacy));
+
+    const handleAgreeTermsChange = (checked: boolean) => {
+        setAgreeTerms(checked);
+        onChange?.({ ...data, agree_terms: checked, agree_privacy: agreePrivacy });
+    };
+
+    const handleAgreePrivacyChange = (checked: boolean) => {
+        setAgreePrivacy(checked);
+        onChange?.({ ...data, agree_terms: agreeTerms, agree_privacy: checked });
+    };
 
     // Modal state untuk Ketentuan dan Kebijakan Privasi
     const [activeModal, setActiveModal] = useState<'terms' | 'privacy' | null>(null);
@@ -512,7 +531,7 @@ export default function Step9Review({
                         <input
                             type="checkbox"
                             checked={agreeTerms}
-                            onChange={(e) => setAgreeTerms(e.target.checked)}
+                            onChange={(e) => handleAgreeTermsChange(e.target.checked)}
                             className="w-4 h-4 mt-0.5 rounded border-input text-primary focus:ring-primary transition"
                         />
                         <span className="text-xs md:text-sm text-foreground leading-relaxed">
@@ -528,15 +547,18 @@ export default function Step9Review({
                                 Ketentuan & AD/ART Keanggotaan NSA
                                 <ExternalLink className="w-3 h-3 ml-0.5" />
                             </button>
-                            . <span className="text-destructive">*</span>
+                            . <span className="text-danger">*</span>
                         </span>
                     </label>
+                    {errors.agree_terms && (
+                        <p className="text-xs text-danger pl-7">{errors.agree_terms}</p>
+                    )}
 
                     <label className="flex items-start gap-3 cursor-pointer select-none">
                         <input
                             type="checkbox"
                             checked={agreePrivacy}
-                            onChange={(e) => setAgreePrivacy(e.target.checked)}
+                            onChange={(e) => handleAgreePrivacyChange(e.target.checked)}
                             className="w-4 h-4 mt-0.5 rounded border-input text-primary focus:ring-primary transition"
                         />
                         <span className="text-xs md:text-sm text-foreground leading-relaxed">
@@ -552,9 +574,12 @@ export default function Step9Review({
                                 Kebijakan Privasi NSA
                                 <ExternalLink className="w-3 h-3 ml-0.5" />
                             </button>
-                            . <span className="text-destructive">*</span>
+                            . <span className="text-danger">*</span>
                         </span>
                     </label>
+                    {errors.agree_privacy && (
+                        <p className="text-xs text-danger pl-7">{errors.agree_privacy}</p>
+                    )}
                 </div>
 
                 {/* Tombol Kirim Pendaftaran */}

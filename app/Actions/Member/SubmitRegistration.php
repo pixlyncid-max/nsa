@@ -9,6 +9,7 @@ use App\Mail\MembershipApplicationSubmitted;
 use App\Models\MemberApplication;
 use App\Models\MemberDocument;
 use App\Models\MemberReviewLog;
+use App\Models\MembershipType;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Brand;
@@ -176,7 +177,7 @@ class SubmitRegistration
         if ($application->applicant_type === 'institution' && empty($application->institution_name)) {
             $errors['institution_name'] = 'Nama instansi/perusahaan wajib diisi untuk jenis pemohon lembaga.';
         }
-        if (empty($application->membership_type_id)) {
+        if (MembershipType::where('is_active', true)->exists() && empty($application->membership_type_id)) {
             $errors['membership_type_id'] = 'Jenis keanggotaan spesifik wajib dipilih.';
         }
 

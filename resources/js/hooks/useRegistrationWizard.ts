@@ -251,17 +251,24 @@ export function useRegistrationWizard({
     };
 
     // Submit final formulir pendaftaran
-    const submit = () => {
+    const submit = (payload?: Record<string, any>) => {
         setIsSubmitting(true);
+        setErrors({});
         isNavigatingRef.current = true;
 
-        router.post('/akun/keanggotaan/daftar/kirim', {}, {
+        const submitData = {
+            ...(draft?.pemeriksaan || {}),
+            ...(payload || {}),
+        };
+
+        router.post('/akun/keanggotaan/daftar/kirim', submitData, {
             preserveScroll: true,
-            onError: (errors) => {
+            onError: (err) => {
                 setIsSubmitting(false);
                 isNavigatingRef.current = false;
-                const firstKey = Object.keys(errors)[0];
-                toast.error(errors[firstKey] || 'Pengajuan gagal dikirim. Periksa kelengkapan data.');
+                setErrors(err);
+                const firstKey = Object.keys(err)[0];
+                toast.error(err[firstKey] || 'Pengajuan gagal dikirim. Periksa kelengkapan data.');
             },
             onSuccess: () => {
                 setIsDirty(false);
