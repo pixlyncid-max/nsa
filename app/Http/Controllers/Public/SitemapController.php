@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\PostType;
 use App\Http\Controllers\Controller;
+use App\Models\Dpc;
+use App\Models\DppMember;
+use App\Models\Dpw;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Program;
 use App\Models\Setting;
 use App\Models\SiteText;
 use App\Support\LocaleUrl;
@@ -26,6 +30,7 @@ class SitemapController extends Controller
             SiteText::query()->max('updated_at'),
             Setting::query()->max('updated_at'),
             Page::query()->max('updated_at'),
+            Program::query()->publicOnly()->published()->max('updated_at'),
         ])->filter()->max();
 
         $postStats = Post::query()
@@ -75,6 +80,7 @@ class SitemapController extends Controller
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 
@@ -105,11 +111,27 @@ class SitemapController extends Controller
             $xml .= $this->renderLocalizedPair(
                 $baseUrl,
                 $item['path'],
-                null,
+                $item['lastmod'],
                 $item['changefreq'],
                 $item['priority'],
                 $seenLocs
             );
+        }
+
+        $programs = Program::query()
+            ->publicOnly()
+            ->published()
+            ->withLocale('en')
+            ->latest('updated_at')
+            ->get(['id', 'slug', 'title', 'body', 'updated_at']);
+
+        foreach ($programs as $program) {
+            $path = '/program/'.$program->slug;
+            $lastmod = $program->updated_at?->toAtomString();
+
+            $xml .= $program->hasCompleteTranslation('en', ['title', 'body'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'monthly', '0.7', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'monthly', '0.7', $seenLocs);
         }
 
         foreach ($posts as $post) {
@@ -135,6 +157,7 @@ class SitemapController extends Controller
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 
@@ -153,17 +176,34 @@ class SitemapController extends Controller
             $xml .= $this->renderLocalizedPair(
                 $baseUrl,
                 $item['path'],
-                null,
+                $item['lastmod'],
                 $item['changefreq'],
                 $item['priority'],
                 $seenLocs
             );
         }
 
+        $programs = Program::query()
+            ->publicOnly()
+            ->published()
+            ->withLocale('en')
+            ->latest('updated_at')
+            ->get(['id', 'slug', 'title', 'body', 'updated_at']);
+
+        foreach ($programs as $program) {
+            $path = '/program/'.$program->slug;
+            $lastmod = $program->updated_at?->toAtomString();
+
+            $xml .= $program->hasCompleteTranslation('en', ['title', 'body'])
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'monthly', '0.7', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'monthly', '0.7', $seenLocs);
+        }
+
         $xml .= '</urlset>';
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 
@@ -198,6 +238,7 @@ class SitemapController extends Controller
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 
@@ -231,27 +272,42 @@ class SitemapController extends Controller
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 
     /**
-     * @return list<array{path: string, priority: string, changefreq: string}>
+     * @return list<array{path: string, priority: string, changefreq: string, lastmod: ?string}>
      */
     private function staticPaths(): array
     {
+        $toAtom = static function (mixed $value): ?string {
+            return $value ? Carbon::parse($value)->toAtomString() : null;
+        };
+
+        $latestPostAt = Post::query()->visiblePublicly()->max('updated_at');
+        $latestProductAt = Product::query()->active()->max('updated_at');
+        $latestNewsAt = Post::query()->visiblePublicly()->where('type', PostType::News)->max('updated_at');
+        $latestArticleAt = Post::query()->visiblePublicly()->where('type', PostType::Article)->max('updated_at');
+        $latestSiteTextAt = SiteText::query()->max('updated_at');
+
+        $homeLastmod = collect([$latestPostAt, $latestProductAt, $latestSiteTextAt])->filter()->max();
+        $aboutLastmod = collect([Page::query()->where('slug', 'tentang-kami')->value('updated_at'), $latestSiteTextAt])->filter()->max();
+        $contactLastmod = collect([Page::query()->where('slug', 'kontak')->value('updated_at'), $latestSiteTextAt])->filter()->max();
+
         return [
-            ['path' => '/', 'priority' => '1.0', 'changefreq' => 'daily'],
-            ['path' => '/tentang-kami', 'priority' => '0.8', 'changefreq' => 'monthly'],
-            ['path' => '/organisasi/dpp', 'priority' => '0.8', 'changefreq' => 'monthly'],
-            ['path' => '/organisasi/dpw', 'priority' => '0.8', 'changefreq' => 'monthly'],
-            ['path' => '/organisasi/dpc', 'priority' => '0.8', 'changefreq' => 'monthly'],
-            ['path' => '/produk', 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['path' => '/', 'priority' => '1.0', 'changefreq' => 'daily', 'lastmod' => $toAtom($homeLastmod)],
+            ['path' => '/tentang-kami', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $toAtom($aboutLastmod)],
+            ['path' => '/organisasi/dpp', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $toAtom(DppMember::query()->max('updated_at') ?? $latestSiteTextAt)],
+            ['path' => '/organisasi/dpw', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $toAtom(Dpw::query()->max('updated_at') ?? $latestSiteTextAt)],
+            ['path' => '/organisasi/dpc', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $toAtom(Dpc::query()->max('updated_at') ?? $latestSiteTextAt)],
+            ['path' => '/produk', 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => $toAtom($latestProductAt ?? $latestSiteTextAt)],
             ...(filter_var(Setting::get('partnership_page_enabled', '0'), FILTER_VALIDATE_BOOLEAN)
-                ? [['path' => '/kemitraan', 'priority' => '0.8', 'changefreq' => 'monthly']]
+                ? [['path' => '/kemitraan', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $toAtom($latestSiteTextAt)]]
                 : []),
-            ['path' => '/artikel', 'priority' => '0.8', 'changefreq' => 'daily'],
-            ['path' => '/berita', 'priority' => '0.8', 'changefreq' => 'daily'],
-            ['path' => '/kontak', 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['path' => '/artikel', 'priority' => '0.8', 'changefreq' => 'daily', 'lastmod' => $toAtom($latestArticleAt ?? $latestSiteTextAt)],
+            ['path' => '/berita', 'priority' => '0.8', 'changefreq' => 'daily', 'lastmod' => $toAtom($latestNewsAt ?? $latestSiteTextAt)],
+            ['path' => '/kontak', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => $toAtom($contactLastmod)],
         ];
     }
 

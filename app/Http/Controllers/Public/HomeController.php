@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Services\SiteMediaService;
 use App\Services\StatisticService;
+use App\Support\Brand;
+use App\Support\LocaleUrl;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,10 +22,68 @@ class HomeController extends Controller
      */
     public function index(): Response
     {
-        $homeData = $this->statisticService->getHomeData();
+        $locale = app()->getLocale();
+        $homeData = $this->statisticService->getHomeData($locale);
         $homeData['heroConfig'] = $this->resolveHeroConfig();
 
-        return Inertia::render('Public/Home', $homeData);
+        $brandName = Brand::name();
+        $brandShort = Brand::shortName();
+        $siteOrigin = LocaleUrl::canonicalOrigin();
+        $seoTitle = $locale === 'en'
+            ? "{$brandName} ({$brandShort}) — Indonesian Aquaculture Association"
+            : "{$brandName} ({$brandShort}) — Asosiasi Akuakultur Indonesia";
+        $seoDescription = Brand::tagline();
+
+        $ssrLinks = [
+            ['href' => LocaleUrl::route('about', [], false, $locale), 'label' => $locale === 'en' ? 'About Us' : 'Tentang Kami'],
+            ['href' => LocaleUrl::route('product.index', [], false, $locale), 'label' => $locale === 'en' ? 'Products' : 'Produk'],
+            ['href' => LocaleUrl::route('article.index', [], false, $locale), 'label' => $locale === 'en' ? 'Articles' : 'Artikel'],
+            ['href' => LocaleUrl::route('news.index', [], false, $locale), 'label' => $locale === 'en' ? 'News' : 'Berita'],
+            ['href' => LocaleUrl::route('organization.dpp', [], false, $locale), 'label' => 'DPP'],
+            ['href' => LocaleUrl::route('organization.dpw', [], false, $locale), 'label' => 'DPW'],
+            ['href' => LocaleUrl::route('organization.dpc', [], false, $locale), 'label' => 'DPC'],
+            ['href' => LocaleUrl::route('contact.index', [], false, $locale), 'label' => $locale === 'en' ? 'Contact' : 'Kontak'],
+        ];
+
+        foreach (collect($homeData['latestPosts'] ?? [])->take(6) as $post) {
+            $routeName = ($post['type'] ?? 'article') === 'news' ? 'news.show' : 'article.show';
+            $ssrLinks[] = [
+                'href' => LocaleUrl::route($routeName, ['slug' => $post['slug']], false, $locale),
+                'label' => (string) ($post['title'] ?? ''),
+            ];
+        }
+
+        foreach (collect($homeData['featuredProducts'] ?? [])->take(4) as $prod) {
+            $ssrLinks[] = [
+                'href' => LocaleUrl::route('product.show', ['slug' => $prod['slug']], false, $locale),
+                'label' => (string) ($prod['name'] ?? ''),
+            ];
+        }
+
+        $websiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $brandName,
+            'alternateName' => $brandShort,
+            'url' => $siteOrigin,
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => $siteOrigin.'/artikel?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+
+        return Inertia::render('Public/Home', $homeData)
+            ->withViewData('seo', [
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'schema' => $websiteSchema,
+                'ssr' => [
+                    'h1' => $seoTitle,
+                    'description' => $seoDescription,
+                    'links' => $ssrLinks,
+                ],
+            ]);
     }
 
     /**

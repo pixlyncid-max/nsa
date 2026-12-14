@@ -9,7 +9,9 @@ use App\Models\Program;
 use App\Services\AboutLegalityService;
 use App\Services\AboutMilestoneService;
 use App\Support\Brand;
+use App\Support\LocaleUrl;
 use App\Support\PublicMediaUrl;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -139,13 +141,31 @@ class AboutController extends Controller
                 ];
             });
 
+        $pageTitle = $page?->tr('title', $locale) ?? ($locale === 'en' ? 'About '.Brand::shortName() : 'Tentang '.Brand::shortName());
+        $seoDescription = Str::limit((string) ($aboutContent['subtitle'].' '.$aboutContent['vision']), 160);
+        $programLinks = $programs->map(fn (array $prog) => [
+            'href' => LocaleUrl::route('program.show', ['slug' => $prog['slug']], false, $locale),
+            'label' => (string) $prog['title'],
+        ])->all();
+
         return Inertia::render('Public/About', [
-            'title' => $page?->tr('title', $locale) ?? ($locale === 'en' ? 'About '.Brand::shortName() : 'Tentang '.Brand::shortName()),
+            'title' => $pageTitle,
             'content' => $aboutContent,
             'team' => $team,
             'programs' => $programs,
             'legalities' => app(AboutLegalityService::class)->forLocale($locale),
             'milestones' => app(AboutMilestoneService::class)->forLocale($locale),
+        ])->withViewData('seo', [
+            'title' => $pageTitle.' | '.Brand::shortName(),
+            'description' => $seoDescription,
+            'ssr' => [
+                'h1' => $pageTitle,
+                'description' => $aboutContent['vision'],
+                'links' => array_merge($programLinks, [
+                    ['href' => LocaleUrl::route('organization.dpp', [], false, $locale), 'label' => 'DPP '.Brand::shortName()],
+                    ['href' => LocaleUrl::route('contact.index', [], false, $locale), 'label' => $locale === 'en' ? 'Contact' : 'Kontak'],
+                ]),
+            ],
         ]);
     }
 }

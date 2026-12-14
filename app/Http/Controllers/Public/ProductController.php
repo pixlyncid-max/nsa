@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\Brand;
 use App\Support\LocaleUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -109,6 +110,20 @@ class ProductController extends Controller
             ->filter()
             ->values();
 
+        $productLinks = $products->getCollection()->map(fn (array $item) => [
+            'href' => LocaleUrl::route('product.show', ['slug' => $item['slug']], false, $locale),
+            'label' => (string) $item['name'],
+        ])->all();
+        $productLinks[] = [
+            'href' => LocaleUrl::route('home', [], false, $locale),
+            'label' => $locale === 'en' ? 'Home' : 'Beranda',
+        ];
+
+        $seoTitle = ($locale === 'en' ? 'Aquaculture Products Catalog' : 'Katalog Produk Akuakultur').' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? 'Browse certified fish seeds, feed, aquaculture equipment, and fisheries products from '.Brand::shortName().'.'
+            : 'Jelajahi katalog benih unggul, pakan ikan, peralatan budidaya, dan produk perikanan resmi '.Brand::shortName().'.';
+
         return Inertia::render('Public/Product/Index', [
             'products' => $transformedProducts,
             'filters' => $filters,
@@ -116,6 +131,15 @@ class ProductController extends Controller
             'locations' => $locations,
             'activeGroup' => $filters['group'] ?? null,
             'activeCategory' => $filters['category'] ?? null,
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'noindex' => filled($filters['search'] ?? null) || filled($filters['min_price'] ?? null) || filled($filters['max_price'] ?? null),
+            'ssr' => [
+                'h1' => $locale === 'en' ? 'Aquaculture Products Catalog' : 'Katalog Produk Akuakultur',
+                'description' => $seoDescription,
+                'links' => $productLinks,
+            ],
         ]);
     }
 
@@ -220,19 +244,53 @@ class ProductController extends Controller
             ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
         );
 
+        $seoDescription = Str::limit(
+            trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($productData['description'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            160
+        );
+
+        $siteOrigin = LocaleUrl::canonicalOrigin($request);
+        $rawImage = $product->images->first()?->url();
+        $absImage = $rawImage
+            ? (preg_match('/^https?:\/\//i', $rawImage) ? $rawImage : $siteOrigin.'/'.ltrim($rawImage, '/'))
+            : null;
+
+        $productSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $productData['name'],
+            'description' => $seoDescription,
+            'image' => $absImage ? [$absImage] : null,
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => $canonicalUrl,
+                'priceCurrency' => 'IDR',
+                'price' => (float) $product->price,
+                'availability' => $product->stock > 0
+                    ? 'https://schema.org/InStock'
+                    : 'https://schema.org/OutOfStock',
+            ],
+        ], fn ($v) => $v !== null);
+
         return Inertia::render('Public/Product/Show', [
             'product' => $productData,
             'relatedProducts' => $relatedProducts,
         ])->withViewData('seo', [
             'type' => 'product',
             'title' => $productData['name'],
-            'description' => Str::limit(
-                trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($productData['description'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
-                160
-            ),
-            'image' => $product->images->first()?->url(),
+            'description' => $seoDescription,
+            'image' => $rawImage,
             'url' => $canonicalUrl,
             'has_en_translation' => $hasEnTranslation,
+            'schema' => $productSchema,
+            'ssr' => [
+                'h1' => $productData['name'],
+                'description' => $seoDescription,
+                'links' => collect($relatedProducts)->map(fn (array $rel) => [
+                    'href' => LocaleUrl::route('product.show', ['slug' => $rel['slug']], false, $locale),
+                    'label' => (string) $rel['name'],
+                ])->all(),
+            ],
         ]);
     }
 }

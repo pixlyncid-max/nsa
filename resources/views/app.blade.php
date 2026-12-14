@@ -63,10 +63,15 @@
     ];
     $pageSchema = is_array($seoData['schema'] ?? null) ? $seoData['schema'] : null;
     $noscriptArticle = is_array($seoData['noscript'] ?? null) ? $seoData['noscript'] : null;
+    $ssrFallback = is_array($seoData['ssr'] ?? null) ? $seoData['ssr'] : null;
+    $forceNoindex = (bool) ($seoData['noindex'] ?? false);
+    $forceNofollow = (bool) ($seoData['nofollow'] ?? false);
     $googleSiteVerification = (string) env('GOOGLE_SITE_VERIFICATION', '');
     $robotsDirective = $isNonIndexableArea
         ? 'noindex, nofollow'
-        : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow');
+        : ($forceNoindex
+            ? ($forceNofollow ? 'noindex, nofollow' : 'noindex, follow')
+            : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow'));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}">
@@ -147,20 +152,6 @@
         @inertiaHead
     </head>
     <body class="font-sans antialiased bg-white text-ink selection:bg-ocean selection:text-white min-h-screen">
-        @inertia
-        @if ($noscriptArticle)
-            <noscript>
-                <article style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;line-height:1.7;">
-                    <h1>{{ $noscriptArticle['title'] }}</h1>
-                    @if (! empty($noscriptArticle['date']) || ! empty($noscriptArticle['author']))
-                        <p>{{ trim(($noscriptArticle['date'] ?? '').' '.($noscriptArticle['author'] ?? '')) }}</p>
-                    @endif
-                    @if (! empty($noscriptArticle['excerpt']))
-                        <p><strong>{{ $noscriptArticle['excerpt'] }}</strong></p>
-                    @endif
-                    <p>{{ $noscriptArticle['body'] }}</p>
-                </article>
-            </noscript>
-        @endif
+        <div id="app" data-page="{{ json_encode($page) }}">@if ($ssrFallback || $noscriptArticle)<main style="max-width:860px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;line-height:1.7;"><h1>{{ $ssrFallback['h1'] ?? $noscriptArticle['title'] ?? $seoTitle }}</h1>@if (! empty($noscriptArticle['date']) || ! empty($noscriptArticle['author']))<p>{{ trim(($noscriptArticle['date'] ?? '').' '.($noscriptArticle['author'] ?? '')) }}</p>@endif @if (! empty($ssrFallback['description']) || ! empty($noscriptArticle['excerpt']))<p>{{ $ssrFallback['description'] ?? $noscriptArticle['excerpt'] }}</p>@endif @if (! empty($noscriptArticle['body']))<p>{{ $noscriptArticle['body'] }}</p>@endif @if (! empty($ssrFallback['links']) && is_array($ssrFallback['links']))<nav aria-label="Navigasi Utama"><ul>@foreach ($ssrFallback['links'] as $link)@if (! empty($link['href']) && ! empty($link['label']))<li><a href="{{ $link['href'] }}">{{ $link['label'] }}</a></li>@endif @endforeach</ul></nav>@endif</main>@endif</div>
     </body>
 </html>

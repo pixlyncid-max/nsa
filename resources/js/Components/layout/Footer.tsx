@@ -45,6 +45,7 @@ export default function Footer() {
             ? [{ href: lp('/kemitraan'), label: t('global.nav.partnership') }]
             : []),
         { href: lp('/artikel'), label: t('global.nav.articles') },
+        { href: lp('/berita'), label: t('global.nav.news') || 'Berita' },
         { href: lp('/kontak'), label: t('global.nav.contact') },
     ];
 

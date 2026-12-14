@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Dpw;
 use App\Models\Province;
+use App\Support\Brand;
+use App\Support\LocaleUrl;
 use App\Support\PublicMediaUrl;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -75,10 +77,26 @@ class DpwController extends Controller
             }
         }
 
+        $seoTitle = ($locale === 'en' ? 'Regional Executive Boards (DPW)' : 'Dewan Pengurus Wilayah (DPW)').' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? 'Provincial Regional Executive Boards (DPW) directory of '.Brand::name().' across Indonesia.'
+            : 'Direktori Dewan Pengurus Wilayah (DPW) '.Brand::name().' di seluruh provinsi Indonesia.';
+
         return Inertia::render('Public/Organization/Dpw', [
             'provinces' => $provinces,
             'selectedProvince' => $selectedProvince,
             'dpw' => $dpw,
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'ssr' => [
+                'h1' => $locale === 'en' ? 'Regional Executive Boards (DPW)' : 'Dewan Pengurus Wilayah (DPW)',
+                'description' => $seoDescription,
+                'links' => [
+                    ['href' => LocaleUrl::route('organization.dpp', [], false, $locale), 'label' => 'DPP'],
+                    ['href' => LocaleUrl::route('organization.dpc', [], false, $locale), 'label' => 'DPC'],
+                ],
+            ],
         ]);
     }
 }

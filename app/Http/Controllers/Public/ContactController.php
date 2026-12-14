@@ -9,6 +9,7 @@ use App\Models\ContactMessage;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Support\Brand;
+use App\Support\LocaleUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -112,9 +113,38 @@ class ContactController extends Controller
 
         $faqs = count($validFaqs) > 0 ? $validFaqs : self::defaultFaqs($locale);
 
+        $seoTitle = ($locale === 'en' ? 'Contact Secretariat' : 'Kontak Sekretariat').' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? 'Contact the '.Brand::name().' secretariat, view office address, and read frequently asked questions.'
+            : 'Hubungi sekretariat '.Brand::name().', lihat alamat kantor, dan baca pertanyaan umum keanggotaan serta kemitraan.';
+
+        $faqSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => collect($faqs)->map(fn (array $faq) => [
+                '@type' => 'Question',
+                'name' => $faq['question'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $faq['answer'],
+                ],
+            ])->values()->all(),
+        ];
+
         return Inertia::render('Public/Contact', [
             'contactInfo' => $contactInfo,
             'faqs' => $faqs,
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'schema' => $faqSchema,
+            'ssr' => [
+                'h1' => $locale === 'en' ? 'Contact Secretariat' : 'Kontak Sekretariat '.$short,
+                'description' => $seoDescription,
+                'links' => [
+                    ['href' => LocaleUrl::route('about', [], false, $locale), 'label' => $locale === 'en' ? 'About Us' : 'Tentang Kami'],
+                ],
+            ],
         ]);
     }
 

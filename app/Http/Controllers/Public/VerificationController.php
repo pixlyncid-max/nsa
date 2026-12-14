@@ -27,6 +27,13 @@ class VerificationController extends Controller
             ->with(['application.membershipType', 'application.membershipPlan'])
             ->first();
 
+        $seoMeta = [
+            'title' => 'Verifikasi KTA | '.Brand::shortName(),
+            'description' => 'Verifikasi keabsahan Kartu Tanda Anggota (KTA) resmi '.Brand::name().'.',
+            'noindex' => true,
+            'nofollow' => true,
+        ];
+
         if (! $member) {
             return Inertia::render('Public/MemberVerification', [
                 'isValid' => false,
@@ -36,7 +43,7 @@ class VerificationController extends Controller
                     'name' => Brand::name(),
                     'short_name' => Brand::shortName(),
                 ],
-            ]);
+            ])->withViewData('seo', $seoMeta);
         }
 
         $approvedAt = $member->application?->approved_at ?? $member->updated_at ?? now();
@@ -60,6 +67,6 @@ class VerificationController extends Controller
                 'short_name' => Brand::shortName(),
                 'tagline' => Brand::tagline(),
             ],
-        ]);
+        ])->withViewData('seo', $seoMeta);
     }
 }

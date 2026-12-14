@@ -350,4 +350,68 @@ class TechnicalSeoTest extends TestCase
         $this->assertStringContainsString('https://nsa.or.id/berita/'.$post->slug, $postsSm);
         $this->assertStringNotContainsString('/en/berita/'.$post->slug, $postsSm);
     }
+
+    public function test_initial_html_renders_h1_meta_canonical_and_internal_links_for_public_pages(): void
+    {
+        $author = User::factory()->create();
+        Post::withoutEvents(fn () => Post::create([
+            'type' => PostType::News,
+            'author_id' => $author->id,
+            'title' => 'Berita Awal SSR',
+            'slug' => 'berita-awal-ssr',
+            'excerpt' => 'Ringkasan berita SSR.',
+            'body' => '<p>Konten berita.</p>',
+            'status' => 'published',
+            'published_at' => now(),
+        ]));
+
+        foreach (['/', '/tentang-kami', '/artikel', '/berita', '/produk', '/organisasi/dpp', '/kontak'] as $path) {
+            $res = $this->withoutVite()->get('https://nsa.or.id'.$path);
+            $res->assertOk();
+            $html = $res->getContent();
+            $this->assertStringContainsString('<h1>', $html, "Halaman {$path} tidak memiliki <h1> di HTML awal.");
+            $this->assertStringContainsString('<meta name="description"', $html, "Halaman {$path} tidak memiliki meta description.");
+            $this->assertStringContainsString('<link rel="canonical"', $html, "Halaman {$path} tidak memiliki canonical.");
+            $this->assertStringContainsString('<a href="', $html, "Halaman {$path} tidak memiliki internal link <a> di HTML awal.");
+        }
+
+        // Halaman pencarian memancarkan noindex, follow agar tidak terjadi duplikasi indeks
+        $searchRes = $this->withoutVite()->get('https://nsa.or.id/artikel?q=ikan');
+        $searchRes->assertOk();
+        $searchRes->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        // Redirect permanen 301 dari /organisasi ke /organisasi/dpp
+        $orgRedirect = $this->get('https://nsa.or.id/organisasi');
+        $orgRedirect->assertStatus(301);
+
+        // .htaccess memiliki kompresi & browser caching, dan public/robots.txt sinkron
+        $htaccess = file_get_contents(base_path('.htaccess'));
+        $this->assertIsString($htaccess);
+        $this->assertStringContainsString('mod_deflate.c', $htaccess);
+        $this->assertStringContainsString('mod_expires.c', $htaccess);
+        $this->assertFileExists(public_path('robots.txt'));
+    }
+
+    public function test_public_programs_appear_in_sitemap_and_respect_translation_status(): void
+    {
+        $program = \App\Models\Program::withoutEvents(fn () => \App\Models\Program::create([
+            'title' => 'Pelatihan Bioflok Nasional',
+            'slug' => 'pelatihan-bioflok-nasional',
+            'category' => \App\Enums\ProgramCategory::Pelatihan,
+            'summary' => 'Pelatihan budidaya sistem bioflok.',
+            'body' => '<p>Materi pelatihan lengkap.</p>',
+            'status' => 'published',
+            'is_public' => true,
+        ]));
+
+        $pagesSm = $this->get('https://nsa.or.id/sitemap-pages.xml')->getContent();
+        $this->assertStringContainsString('https://nsa.or.id/program/'.$program->slug, $pagesSm);
+        $this->assertStringNotContainsString('/en/program/'.$program->slug, $pagesSm);
+
+        // Versi /en/program yang belum diterjemahkan harus noindex, follow dan canonical ke ID
+        $enProg = $this->withoutVite()->get('https://nsa.or.id/en/program/'.$program->slug);
+        $enProg->assertOk();
+        $enProg->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $enProg->assertSee('<link rel="canonical" href="https://nsa.or.id/program/'.$program->slug.'">', false);
+    }
 }

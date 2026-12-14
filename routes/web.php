@@ -59,7 +59,7 @@ Route::localized(function () {
         ->name('contact.store');
 
     Route::prefix('organisasi')->name('organization.')->group(function () {
-        Route::get('/', fn () => redirect(lroute('organization.dpp')))->name('index');
+        Route::get('/', fn () => redirect(lroute('organization.dpp'), 301))->name('index');
         Route::get('/dpp', [DppController::class, 'index'])->name('dpp');
         Route::get('/dpw', [DpwController::class, 'index'])->name('dpw');
         Route::get('/dpc', [DpcController::class, 'index'])->name('dpc');

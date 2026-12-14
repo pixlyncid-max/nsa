@@ -106,6 +106,24 @@ class PostController extends Controller
                 'slug' => $cat->slug,
             ]);
 
+        $postLinks = $posts->getCollection()->map(fn (array $item) => [
+            'href' => LocaleUrl::route($postType === PostType::News ? 'news.show' : 'article.show', ['slug' => $item['slug']], false, $locale),
+            'label' => (string) $item['title'],
+        ])->all();
+        $postLinks[] = [
+            'href' => LocaleUrl::route('home', [], false, $locale),
+            'label' => $locale === 'en' ? 'Home' : 'Beranda',
+        ];
+        $postLinks[] = [
+            'href' => LocaleUrl::route($postType === PostType::News ? 'article.index' : 'news.index', [], false, $locale),
+            'label' => $postType === PostType::News ? ($locale === 'en' ? 'Articles' : 'Artikel') : ($locale === 'en' ? 'News' : 'Berita'),
+        ];
+
+        $seoTitle = $typeLabel.' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? "Latest {$typeLabel} on Indonesian aquaculture, fish farming technology, and ".Brand::shortName().' updates.'
+            : "Kumpulan {$typeLabel} terbaru seputar budidaya perikanan, teknologi akuakultur, dan kegiatan ".Brand::shortName().'.';
+
         return Inertia::render('Public/Post/Index', [
             'type' => $type,
             'typeLabel' => $typeLabel,
@@ -114,6 +132,15 @@ class PostController extends Controller
             'filters' => [
                 'category' => $request->input('category', ''),
                 'q' => $request->input('q', ''),
+            ],
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'noindex' => filled($request->input('q')),
+            'ssr' => [
+                'h1' => $typeLabel.' '.Brand::shortName(),
+                'description' => $seoDescription,
+                'links' => $postLinks,
             ],
         ]);
     }
@@ -147,8 +174,8 @@ class PostController extends Controller
         $wordCount = str_word_count(strip_tags($localizedBody));
         $readingTime = max(1, (int) ceil($wordCount / 200));
 
-        // Artikel / Berita Terkait (kategori sama, maks 3 item)
-        $relatedPosts = Post::query()
+        // Artikel / Berita Terkait (prioritas kategori sama, fallback ke postingan terbaru bertipe sama jika < 3)
+        $relatedCollection = Post::query()
             ->where('type', $postType)
             ->visiblePublicly()
             ->where('id', '!=', $post->id)
@@ -160,24 +187,42 @@ class PostController extends Controller
                 'category' => fn ($q) => $q->select(['id', 'name', 'slug'])->withLocale($locale),
                 'author:id,name',
             ])
-            ->get()
-            ->map(fn (Post $rel) => [
-                'id' => $rel->id,
-                'title' => $rel->tr('title', $locale),
-                'slug' => $rel->slug,
-                'excerpt' => $rel->tr('excerpt', $locale),
-                'cover' => $rel->coverUrl(),
-                'published_at' => $rel->published_at,
-                'category' => $rel->category ? [
-                    'id' => $rel->category->id,
-                    'name' => $rel->category->tr('name', $locale),
-                    'slug' => $rel->category->slug,
-                ] : null,
-                'author' => $rel->publisher_name ? [
-                    'id' => 0,
-                    'name' => $rel->publisher_name,
-                ] : null,
-            ]);
+            ->get();
+
+        if ($relatedCollection->count() < 3) {
+            $excludeIds = $relatedCollection->pluck('id')->push($post->id)->all();
+            $fallbackRelated = Post::query()
+                ->where('type', $postType)
+                ->visiblePublicly()
+                ->whereNotIn('id', $excludeIds)
+                ->latest('published_at')
+                ->take(3 - $relatedCollection->count())
+                ->withLocale($locale)
+                ->with([
+                    'category' => fn ($q) => $q->select(['id', 'name', 'slug'])->withLocale($locale),
+                    'author:id,name',
+                ])
+                ->get();
+            $relatedCollection = $relatedCollection->concat($fallbackRelated);
+        }
+
+        $relatedPosts = $relatedCollection->map(fn (Post $rel) => [
+            'id' => $rel->id,
+            'title' => $rel->tr('title', $locale),
+            'slug' => $rel->slug,
+            'excerpt' => $rel->tr('excerpt', $locale),
+            'cover' => $rel->coverUrl(),
+            'published_at' => $rel->published_at,
+            'category' => $rel->category ? [
+                'id' => $rel->category->id,
+                'name' => $rel->category->tr('name', $locale),
+                'slug' => $rel->category->slug,
+            ] : null,
+            'author' => $rel->publisher_name ? [
+                'id' => 0,
+                'name' => $rel->publisher_name,
+            ] : null,
+        ]);
 
         $localizedTitle = (string) ($post->tr('title', $locale) ?? $post->title);
         $localizedExcerpt = (string) ($post->tr('excerpt', $locale) ?? '');
@@ -269,6 +314,14 @@ class PostController extends Controller
                 'author' => $post->publisher_name,
                 'excerpt' => $localizedExcerpt,
                 'body' => $plainArticleBody,
+            ],
+            'ssr' => [
+                'h1' => $localizedTitle,
+                'description' => $localizedExcerpt,
+                'links' => collect($relatedPosts)->map(fn (array $rel) => [
+                    'href' => LocaleUrl::route($postType === PostType::News ? 'news.show' : 'article.show', ['slug' => $rel['slug']], false, $locale),
+                    'label' => (string) $rel['title'],
+                ])->all(),
             ],
         ]);
     }

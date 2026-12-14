@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Dpc;
 use App\Models\Province;
 use App\Models\Regency;
+use App\Support\Brand;
+use App\Support\LocaleUrl;
 use App\Support\PublicMediaUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -120,12 +122,28 @@ class DpcController extends Controller
             }
         }
 
+        $seoTitle = ($locale === 'en' ? 'Branch Executive Boards (DPC)' : 'Dewan Pengurus Cabang (DPC)').' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? 'Regency and city Branch Executive Boards (DPC) directory of '.Brand::name().' across Indonesia.'
+            : 'Direktori Dewan Pengurus Cabang (DPC) '.Brand::name().' tingkat kabupaten dan kota di Indonesia.';
+
         return Inertia::render('Public/Organization/Dpc', [
             'provinces' => $provinces,
             'regencies' => $regencies,
             'selectedProvince' => $selectedProvince,
             'selectedRegency' => $selectedRegency,
             'dpc' => $dpc,
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'ssr' => [
+                'h1' => $locale === 'en' ? 'Branch Executive Boards (DPC)' : 'Dewan Pengurus Cabang (DPC)',
+                'description' => $seoDescription,
+                'links' => [
+                    ['href' => LocaleUrl::route('organization.dpp', [], false, $locale), 'label' => 'DPP'],
+                    ['href' => LocaleUrl::route('organization.dpw', [], false, $locale), 'label' => 'DPW'],
+                ],
+            ],
         ]);
     }
 

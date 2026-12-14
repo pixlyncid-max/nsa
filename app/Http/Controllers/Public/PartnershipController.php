@@ -9,6 +9,7 @@ use App\Models\ContactMessage;
 use App\Models\Partner;
 use App\Models\Setting;
 use App\Support\Brand;
+use App\Support\LocaleUrl;
 use App\Support\PublicMediaUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -135,9 +136,24 @@ class PartnershipController extends Controller
                 ],
             ];
 
+        $seoTitle = ($locale === 'en' ? 'Strategic Partnership' : 'Kemitraan Strategis').' | '.Brand::shortName();
+        $seoDescription = $locale === 'en'
+            ? 'Partner with '.Brand::name().' in aquaculture supply chains, R&D, export markets, and farmer financing.'
+            : 'Jalin kemitraan strategis bersama '.Brand::name().' dalam rantai pasok akuakultur, riset, ekspor, dan pembiayaan.';
+
         return Inertia::render('Public/Partnership', [
             'partners' => $partners,
             'schemes' => $schemes,
+        ])->withViewData('seo', [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'ssr' => [
+                'h1' => $locale === 'en' ? 'Strategic Partnership' : 'Kemitraan Strategis '.$short,
+                'description' => $seoDescription,
+                'links' => [
+                    ['href' => LocaleUrl::route('contact.index', [], false, $locale), 'label' => $locale === 'en' ? 'Contact' : 'Kontak'],
+                ],
+            ],
         ]);
     }
 
