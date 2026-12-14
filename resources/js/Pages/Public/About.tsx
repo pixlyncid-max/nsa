@@ -90,6 +90,7 @@ interface AboutProps {
     };
     team: TeamMember[];
     programs?: ProgramItem[];
+    showLegalities?: boolean;
     milestones?: MilestoneProp[];
 }
 
@@ -116,6 +117,7 @@ export default function About({
     content,
     team = [],
     programs = [],
+    showLegalities = true,
     milestones: serverMilestones,
 }: AboutProps) {
     const { props } = usePage<PageProps>();
@@ -130,7 +132,7 @@ export default function About({
 
     const cta = resolveMembershipCta(user, promo, brandShort, t);
 
-    const chapters: StickyIndexItem[] = isEn
+    const rawChapters: StickyIndexItem[] = isEn
         ? [
               { id: 'sejarah', index: '01', label: 'History' },
               { id: 'visi-misi', index: '02', label: 'Vision & Mission' },
@@ -140,6 +142,13 @@ export default function About({
               { id: 'tim', index: '06', label: 'Leadership' },
           ]
         : CHAPTERS;
+
+    const chapters: StickyIndexItem[] = rawChapters
+        .filter((chapter) => showLegalities || chapter.id !== 'legalitas')
+        .map((chapter, idx) => ({
+            ...chapter,
+            index: String(idx + 1).padStart(2, '0'),
+        }));
 
     const missions = [
         t('about.mission.1'),
@@ -728,64 +737,66 @@ export default function About({
                         {/* =========================================================
                             05 LEGALITAS: Dokumen/Akta sebagai Daftar Bergaris dengan Tombol Lihat
                            ========================================================= */}
-                        <section
-                            id="legalitas"
-                            aria-labelledby="heading-legalitas"
-                            className="scroll-mt-32"
-                        >
-                            <SectionHeading
-                                eyebrow={t('about.legal.eyebrow')}
-                                title={t('about.legal.heading')}
-                                description={t('about.legal.description')}
-                                align="split"
-                                actions={
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
-                                        <ShieldCheck className="h-4 w-4" />
-                                        {t('about.legal.badge')}
-                                    </span>
-                                }
-                            />
+                        {showLegalities && (
+                            <section
+                                id="legalitas"
+                                aria-labelledby="heading-legalitas"
+                                className="scroll-mt-32"
+                            >
+                                <SectionHeading
+                                    eyebrow={t('about.legal.eyebrow')}
+                                    title={t('about.legal.heading')}
+                                    description={t('about.legal.description')}
+                                    align="split"
+                                    actions={
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
+                                            <ShieldCheck className="h-4 w-4" />
+                                            {t('about.legal.badge')}
+                                        </span>
+                                    }
+                                />
 
-                            {/* Daftar Bergaris Dokumen Legalitas dengan Tombol Lihat */}
-                            <ul className="mt-8 divide-y divide-line border-y border-line">
-                                {legalities.map((item, idx) => (
-                                    <li
-                                        key={idx}
-                                        className="flex flex-col gap-4 py-5 transition-colors hover:bg-mist/30 sm:flex-row sm:items-center sm:justify-between sm:px-3"
-                                    >
-                                        <div className="flex items-start gap-4 min-w-0">
-                                            <span className="font-mono text-xs font-bold text-ocean pt-1">
-                                                DOC-0{idx + 1}
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-bold uppercase tracking-wider text-slate">
-                                                    {item.label}
-                                                </p>
-                                                <p className="mt-1 font-mono text-sm font-bold text-navy sm:text-base">
-                                                    {item.value}
-                                                </p>
+                                {/* Daftar Bergaris Dokumen Legalitas dengan Tombol Lihat */}
+                                <ul className="mt-8 divide-y divide-line border-y border-line">
+                                    {legalities.map((item, idx) => (
+                                        <li
+                                            key={idx}
+                                            className="flex flex-col gap-4 py-5 transition-colors hover:bg-mist/30 sm:flex-row sm:items-center sm:justify-between sm:px-3"
+                                        >
+                                            <div className="flex items-start gap-4 min-w-0">
+                                                <span className="font-mono text-xs font-bold text-ocean pt-1">
+                                                    DOC-0{idx + 1}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-bold uppercase tracking-wider text-slate">
+                                                        {item.label}
+                                                    </p>
+                                                    <p className="mt-1 font-mono text-sm font-bold text-navy sm:text-base">
+                                                        {item.value}
+                                                    </p>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setActiveLegality(item)
-                                                }
-                                                className={cx(
-                                                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-navy transition-colors hover:border-ocean hover:text-ocean',
-                                                    focusRing
-                                                )}
-                                            >
-                                                <Eye className="h-3.5 w-3.5 text-ocean" />
-                                                Lihat
-                                            </button>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                                            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setActiveLegality(item)
+                                                    }
+                                                    className={cx(
+                                                        'inline-flex min-h-[38px] items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-navy transition-colors hover:border-ocean hover:text-ocean',
+                                                        focusRing
+                                                    )}
+                                                >
+                                                    <Eye className="h-3.5 w-3.5 text-ocean" />
+                                                    Lihat
+                                                </button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
 
                         {/* =========================================================
                             06 TIM: Potret Besar Tidak Seragam (Lengkung, Tegak), Nama & Jabatan

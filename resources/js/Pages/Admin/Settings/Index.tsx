@@ -46,6 +46,7 @@ interface SettingsProps {
         require_initial_verification?: boolean;
         require_ktp_for_wni?: boolean;
         partnership_page_enabled?: boolean;
+        about_legalities_enabled?: boolean;
         membership_statement_template?: string;
         terms_content?: string;
         privacy_policy_content?: string;
@@ -97,6 +98,9 @@ export default function SettingsIndex({
     );
     const [partnershipPageEnabled, setPartnershipPageEnabled] = useState<boolean>(
         settings.partnership_page_enabled ?? false
+    );
+    const [aboutLegalitiesEnabled, setAboutLegalitiesEnabled] = useState<boolean>(
+        settings.about_legalities_enabled ?? true
     );
     const [membershipStatementTemplate, setMembershipStatementTemplate] = useState<string>(
         settings.membership_statement_template || ''
@@ -161,6 +165,7 @@ export default function SettingsIndex({
         formData.append('require_initial_verification', requireInitialVerification ? '1' : '0');
         formData.append('require_ktp_for_wni', requireKtpForWni ? '1' : '0');
         formData.append('partnership_page_enabled', partnershipPageEnabled ? '1' : '0');
+        formData.append('about_legalities_enabled', aboutLegalitiesEnabled ? '1' : '0');
         formData.append('membership_statement_template', membershipStatementTemplate);
         formData.append('terms_content', termsContent);
         formData.append('privacy_policy_content', privacyPolicyContent);
@@ -203,15 +208,26 @@ export default function SettingsIndex({
                                     Visibilitas Halaman Publik
                                 </h3>
                             </div>
-                            <span
-                                className={
-                                    partnershipPageEnabled
-                                        ? 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700'
-                                        : 'rounded-full bg-slate/15 px-2.5 py-0.5 text-xs font-bold text-slate'
-                                }
-                            >
-                                Kemitraan: {partnershipPageEnabled ? 'Aktif' : 'Disembunyikan'}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                    className={
+                                        partnershipPageEnabled
+                                            ? 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700'
+                                            : 'rounded-full bg-slate/15 px-2.5 py-0.5 text-xs font-bold text-slate'
+                                    }
+                                >
+                                    Kemitraan: {partnershipPageEnabled ? 'Aktif' : 'Disembunyikan'}
+                                </span>
+                                <span
+                                    className={
+                                        aboutLegalitiesEnabled
+                                            ? 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700'
+                                            : 'rounded-full bg-slate/15 px-2.5 py-0.5 text-xs font-bold text-slate'
+                                    }
+                                >
+                                    Legalitas: {aboutLegalitiesEnabled ? 'Aktif' : 'Disembunyikan'}
+                                </span>
+                            </div>
                         </div>
 
                         <div className="flex items-start gap-3 rounded-lg border border-line bg-mist/40 p-3.5">
@@ -231,6 +247,27 @@ export default function SettingsIndex({
                                 </label>
                                 <p className="mt-0.5 text-xs text-slate">
                                     Bila dicentang, menu <strong>Kemitraan</strong> muncul di Navbar, Menu Mobile, Footer, dan dapat diakses publik. Bila dimatikan, menu disembunyikan dan halaman <code>/kemitraan</code> mengembalikan 404.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-start gap-3 rounded-lg border border-line bg-mist/40 p-3.5">
+                            <input
+                                type="checkbox"
+                                id="about_legalities_enabled"
+                                checked={aboutLegalitiesEnabled}
+                                onChange={(e) => setAboutLegalitiesEnabled(e.target.checked)}
+                                className="mt-1 rounded border-line text-ocean focus:ring-ocean"
+                            />
+                            <div>
+                                <label
+                                    htmlFor="about_legalities_enabled"
+                                    className="block cursor-pointer text-sm font-semibold text-navy"
+                                >
+                                    Tampilkan Bagian Legalitas &amp; Ketetapan Asosiasi (/tentang-kami)
+                                </label>
+                                <p className="mt-0.5 text-xs text-slate">
+                                    Bila dicentang, bagian dokumen legalitas beserta modal pratinjaunya tampil di halaman <strong>Tentang Kami</strong>. Bila dimatikan, bagian dokumen tersebut disembunyikan dari publik.
                                 </p>
                             </div>
                         </div>

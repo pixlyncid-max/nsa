@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -59,6 +60,65 @@ class ContentTest extends TestCase
 
         $response = $this->get('/tentang-kami');
         $response->assertStatus(200);
+    }
+
+    public function test_about_legalities_section_can_be_toggled_from_cms_settings(): void
+    {
+        $superadmin = User::factory()->create([
+            'role' => Role::Superadmin,
+        ]);
+
+        // Default aktif
+        $this->get('/tentang-kami')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Public/About')
+                ->where('showLegalities', true)
+            );
+
+        // Nonaktifkan melalui CMS Pengaturan
+        $this->actingAs($superadmin)
+            ->post('/admin/pengaturan', [
+                'contact_email' => 'info@nsa.or.id',
+                'contact_phone' => '08123456789',
+                'contact_address' => 'Jakarta',
+                'bank_name' => 'BCA',
+                'bank_account_number' => '123456',
+                'bank_account_holder' => 'NSA',
+                'about_legalities_enabled' => '0',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('0', Setting::get('about_legalities_enabled'));
+
+        $this->get('/tentang-kami')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Public/About')
+                ->where('showLegalities', false)
+            );
+
+        // Aktifkan kembali melalui CMS Pengaturan
+        $this->actingAs($superadmin)
+            ->post('/admin/pengaturan', [
+                'contact_email' => 'info@nsa.or.id',
+                'contact_phone' => '08123456789',
+                'contact_address' => 'Jakarta',
+                'bank_name' => 'BCA',
+                'bank_account_number' => '123456',
+                'bank_account_holder' => 'NSA',
+                'about_legalities_enabled' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('1', Setting::get('about_legalities_enabled'));
+
+        $this->get('/tentang-kami')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Public/About')
+                ->where('showLegalities', true)
+            );
     }
 
     public function test_about_page_renders_with_complete_schema_even_when_page_record_has_partial_data(): void
