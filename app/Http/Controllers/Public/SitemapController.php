@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\PostType;
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\SiteText;
 use App\Support\LocaleUrl;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -20,24 +22,42 @@ class SitemapController extends Controller
     {
         $baseUrl = $this->resolveBaseUrl();
 
-        $latestPostAt = Post::query()->visiblePublicly()->max('updated_at');
-        $latestProductAt = Product::query()->where('is_active', true)->max('updated_at');
-        $nowAtom = now()->toAtomString();
+        $latestPageAt = collect([
+            SiteText::query()->max('updated_at'),
+            Setting::query()->max('updated_at'),
+            Page::query()->max('updated_at'),
+        ])->filter()->max();
+
+        $postStats = Post::query()
+            ->visiblePublicly()
+            ->selectRaw('COUNT(*) as total, MAX(updated_at) as latest_at')
+            ->first();
+
+        $productStats = Product::query()
+            ->active()
+            ->selectRaw('COUNT(*) as total, MAX(updated_at) as latest_at')
+            ->first();
 
         $sitemaps = [
             [
                 'loc' => $baseUrl.'/sitemap-pages.xml',
-                'lastmod' => $nowAtom,
-            ],
-            [
-                'loc' => $baseUrl.'/sitemap-posts.xml',
-                'lastmod' => $latestPostAt ? Carbon::parse($latestPostAt)->toAtomString() : $nowAtom,
-            ],
-            [
-                'loc' => $baseUrl.'/sitemap-products.xml',
-                'lastmod' => $latestProductAt ? Carbon::parse($latestProductAt)->toAtomString() : $nowAtom,
+                'lastmod' => $latestPageAt ? Carbon::parse($latestPageAt)->toAtomString() : null,
             ],
         ];
+
+        if ((int) ($postStats?->total ?? 0) > 0) {
+            $sitemaps[] = [
+                'loc' => $baseUrl.'/sitemap-posts.xml',
+                'lastmod' => $postStats->latest_at ? Carbon::parse($postStats->latest_at)->toAtomString() : null,
+            ];
+        }
+
+        if ((int) ($productStats?->total ?? 0) > 0) {
+            $sitemaps[] = [
+                'loc' => $baseUrl.'/sitemap-products.xml',
+                'lastmod' => $productStats->latest_at ? Carbon::parse($productStats->latest_at)->toAtomString() : null,
+            ];
+        }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -45,7 +65,9 @@ class SitemapController extends Controller
         foreach ($sitemaps as $item) {
             $xml .= '<sitemap>';
             $xml .= '<loc>'.htmlspecialchars($item['loc'], ENT_XML1).'</loc>';
-            $xml .= '<lastmod>'.$item['lastmod'].'</lastmod>';
+            if ($item['lastmod'] !== null) {
+                $xml .= '<lastmod>'.$item['lastmod'].'</lastmod>';
+            }
             $xml .= '</sitemap>';
         }
 
@@ -70,11 +92,12 @@ class SitemapController extends Controller
             ->get(['id', 'slug', 'type', 'title', 'body', 'updated_at']);
 
         $products = Product::query()
-            ->where('is_active', true)
+            ->active()
             ->withLocale('en')
             ->latest('updated_at')
             ->get(['id', 'slug', 'name', 'updated_at']);
 
+        $seenLocs = [];
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
@@ -84,7 +107,8 @@ class SitemapController extends Controller
                 $item['path'],
                 null,
                 $item['changefreq'],
-                $item['priority']
+                $item['priority'],
+                $seenLocs
             );
         }
 
@@ -94,8 +118,8 @@ class SitemapController extends Controller
             $lastmod = $post->updated_at?->toAtomString();
 
             $xml .= $post->hasCompleteTranslation('en', ['title', 'body'])
-                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8')
-                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8');
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8', $seenLocs);
         }
 
         foreach ($products as $prod) {
@@ -103,8 +127,8 @@ class SitemapController extends Controller
             $lastmod = $prod->updated_at?->toAtomString();
 
             $xml .= $prod->hasCompleteTranslation('en', ['name'])
-                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7')
-                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7');
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7', $seenLocs);
         }
 
         $xml .= '</urlset>';
@@ -120,6 +144,7 @@ class SitemapController extends Controller
     public function pages(): Response
     {
         $baseUrl = $this->resolveBaseUrl();
+        $seenLocs = [];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
@@ -130,7 +155,8 @@ class SitemapController extends Controller
                 $item['path'],
                 null,
                 $item['changefreq'],
-                $item['priority']
+                $item['priority'],
+                $seenLocs
             );
         }
 
@@ -147,6 +173,7 @@ class SitemapController extends Controller
     public function posts(): Response
     {
         $baseUrl = $this->resolveBaseUrl();
+        $seenLocs = [];
 
         $posts = Post::query()
             ->visiblePublicly()
@@ -163,8 +190,8 @@ class SitemapController extends Controller
             $lastmod = $post->updated_at?->toAtomString();
 
             $xml .= $post->hasCompleteTranslation('en', ['title', 'body'])
-                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8')
-                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8');
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.8', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.8', $seenLocs);
         }
 
         $xml .= '</urlset>';
@@ -180,9 +207,10 @@ class SitemapController extends Controller
     public function products(): Response
     {
         $baseUrl = $this->resolveBaseUrl();
+        $seenLocs = [];
 
         $products = Product::query()
-            ->where('is_active', true)
+            ->active()
             ->withLocale('en')
             ->latest('updated_at')
             ->get(['id', 'slug', 'name', 'updated_at']);
@@ -195,8 +223,8 @@ class SitemapController extends Controller
             $lastmod = $prod->updated_at?->toAtomString();
 
             $xml .= $prod->hasCompleteTranslation('en', ['name'])
-                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7')
-                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7');
+                ? $this->renderLocalizedPair($baseUrl, $path, $lastmod, 'weekly', '0.7', $seenLocs)
+                : $this->renderSingleLocale($baseUrl, $path, $lastmod, 'weekly', '0.7', $seenLocs);
         }
 
         $xml .= '</urlset>';
@@ -232,14 +260,23 @@ class SitemapController extends Controller
         return LocaleUrl::canonicalOrigin();
     }
 
+    /**
+     * @param  array<string, true>  $seenLocs
+     */
     private function renderSingleLocale(
         string $baseUrl,
         string $path,
         ?string $lastmod,
         string $changefreq,
-        string $priority
+        string $priority,
+        array &$seenLocs = []
     ): string {
         $idUrl = $path === '/' ? $baseUrl.'/' : $baseUrl.$path;
+        if (isset($seenLocs[$idUrl])) {
+            return '';
+        }
+        $seenLocs[$idUrl] = true;
+
         $lastmodTag = $lastmod ? '<lastmod>'.$lastmod.'</lastmod>' : '';
 
         return '<url>'
@@ -250,12 +287,16 @@ class SitemapController extends Controller
             .'</url>';
     }
 
+    /**
+     * @param  array<string, true>  $seenLocs
+     */
     private function renderLocalizedPair(
         string $baseUrl,
         string $path,
         ?string $lastmod,
         string $changefreq,
-        string $priority
+        string $priority,
+        array &$seenLocs = []
     ): string {
         $idUrl = $path === '/' ? $baseUrl.'/' : $baseUrl.$path;
         $enUrl = $path === '/' ? $baseUrl.'/en' : $baseUrl.'/en'.$path;
@@ -268,6 +309,11 @@ class SitemapController extends Controller
 
         $out = '';
         foreach ([$idUrl, $enUrl] as $loc) {
+            if (isset($seenLocs[$loc])) {
+                continue;
+            }
+            $seenLocs[$loc] = true;
+
             $out .= '<url>';
             $out .= '<loc>'.htmlspecialchars($loc, ENT_XML1).'</loc>';
             $out .= $lastmodTag;

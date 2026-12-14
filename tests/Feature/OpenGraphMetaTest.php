@@ -68,7 +68,7 @@ class OpenGraphMetaTest extends TestCase
             ->assertSee('<sitemapindex', false)
             ->assertSee('/sitemap-pages.xml', false)
             ->assertSee('/sitemap-posts.xml', false)
-            ->assertSee('/sitemap-products.xml', false);
+            ->assertDontSee('/sitemap-products.xml', false);
 
         $this->get('/sitemap.xml')
             ->assertOk()

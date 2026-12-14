@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\PostType;
 use App\Enums\Role;
+use App\Models\ContentTranslation;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -134,7 +135,7 @@ class MultiLanguageFoundationTest extends TestCase
     {
         $author = User::factory()->create(['role' => Role::Admin]);
 
-        Post::create([
+        $post = Post::create([
             'author_id' => $author->id,
             'title' => 'Artikel Budidaya',
             'slug' => 'artikel-budidaya',
@@ -145,13 +146,36 @@ class MultiLanguageFoundationTest extends TestCase
             'published_at' => now()->subDay(),
         ]);
 
+        ContentTranslation::updateOrCreate([
+            'translatable_type' => $post->getMorphClass(),
+            'translatable_id' => $post->id,
+            'field' => 'title',
+            'locale' => 'en',
+        ], [
+            'value' => 'Aquaculture Article',
+            'source_hash' => hash('sha256', $post->title),
+            'status' => ContentTranslation::STATUS_DONE,
+            'is_manual' => false,
+        ]);
+        ContentTranslation::updateOrCreate([
+            'translatable_type' => $post->getMorphClass(),
+            'translatable_id' => $post->id,
+            'field' => 'body',
+            'locale' => 'en',
+        ], [
+            'value' => '<p>Content</p>',
+            'source_hash' => hash('sha256', $post->body),
+            'status' => ContentTranslation::STATUS_DONE,
+            'is_manual' => false,
+        ]);
+
         $category = ProductCategory::create([
             'group' => 'air-tawar',
             'name' => 'Pelet Pakan',
             'slug' => 'pelet-pakan',
         ]);
 
-        Product::create([
+        $product = Product::create([
             'category_id' => $category->id,
             'name' => 'Pelet Apung',
             'slug' => 'pelet-apung',
@@ -162,9 +186,21 @@ class MultiLanguageFoundationTest extends TestCase
             'is_active' => true,
         ]);
 
+        ContentTranslation::updateOrCreate([
+            'translatable_type' => $product->getMorphClass(),
+            'translatable_id' => $product->id,
+            'field' => 'name',
+            'locale' => 'en',
+        ], [
+            'value' => 'Floating Pellet',
+            'source_hash' => hash('sha256', $product->name),
+            'status' => ContentTranslation::STATUS_DONE,
+            'is_manual' => false,
+        ]);
+
         $res = $this->get('/sitemap.xml');
         $res->assertStatus(200);
-        $res->assertHeader('Content-Type', 'application/xml');
+        $res->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $res->assertSee('/tentang-kami</loc>', false);
         $res->assertSee('/en/tentang-kami</loc>', false);
         $res->assertSee('/artikel/artikel-budidaya</loc>', false);

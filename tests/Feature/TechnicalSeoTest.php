@@ -185,4 +185,169 @@ class TechnicalSeoTest extends TestCase
         $this->assertStringContainsString('Sitemap: https://nsa.or.id/sitemap_index.xml', $robots);
         $this->assertStringContainsString('Sitemap: https://nsa.or.id/sitemap.xml', $robots);
     }
+
+    public function test_sitemap_index_excludes_empty_sub_sitemaps_and_uses_real_content_lastmod(): void
+    {
+        // Tanpa post & produk: hanya sitemap-pages.xml yang muncul di sitemap_index.xml
+        $emptyIndex = $this->get('https://nsa.or.id/sitemap_index.xml');
+        $emptyIndex->assertOk();
+        $emptyIndex->assertSee('https://nsa.or.id/sitemap-pages.xml', false);
+        $emptyIndex->assertDontSee('sitemap-posts.xml', false);
+        $emptyIndex->assertDontSee('sitemap-products.xml', false);
+
+        // Produk non-aktif tidak memunculkan sitemap-products.xml
+        $category = ProductCategory::create([
+            'name' => 'Pakan Ikan',
+            'slug' => 'pakan-ikan',
+            'group' => 'freshwater',
+        ]);
+        $inactiveProduct = Product::withoutEvents(fn () => Product::create([
+            'category_id' => $category->id,
+            'name' => 'Produk Draft',
+            'slug' => 'produk-draft',
+            'type' => ProductType::Physical,
+            'description' => 'Draft.',
+            'price' => 10000,
+            'stock' => 5,
+            'is_active' => false,
+        ]));
+
+        $this->get('https://nsa.or.id/sitemap_index.xml')
+            ->assertOk()
+            ->assertDontSee('sitemap-products.xml', false);
+
+        // Aktifkan produk dengan updated_at spesifik: sitemap-products.xml otomatis masuk dengan lastmod akurat
+        $fixedTime = now()->subDays(5)->startOfSecond();
+        $inactiveProduct->forceFill([
+            'is_active' => true,
+            'updated_at' => $fixedTime,
+        ])->saveQuietly();
+
+        $withProductIndex = $this->get('https://nsa.or.id/sitemap_index.xml');
+        $withProductIndex->assertOk();
+        $withProductIndex->assertSee('https://nsa.or.id/sitemap-products.xml', false);
+        $withProductIndex->assertSee('<lastmod>'.$fixedTime->toAtomString().'</lastmod>', false);
+    }
+
+    public function test_all_sitemap_urls_are_unique_http_200_indexable_canonical_and_not_blocked(): void
+    {
+        $author = User::factory()->create();
+        $post = Post::withoutEvents(fn () => Post::create([
+            'type' => PostType::News,
+            'author_id' => $author->id,
+            'title' => 'Berita Uji SEO Teknis',
+            'slug' => 'berita-uji-seo-teknis',
+            'excerpt' => 'Ringkasan berita uji.',
+            'body' => '<p>Konten berita uji.</p>',
+            'status' => 'published',
+            'published_at' => now()->subDay(),
+        ]));
+
+        $category = ProductCategory::create([
+            'name' => 'Benih Ikan',
+            'slug' => 'benih-ikan',
+            'group' => 'freshwater',
+        ]);
+        $product = Product::withoutEvents(fn () => Product::create([
+            'category_id' => $category->id,
+            'name' => 'Benih Nila Unggul',
+            'slug' => 'benih-nila-unggul',
+            'type' => ProductType::Physical,
+            'description' => 'Benih nila sehat.',
+            'price' => 50000,
+            'stock' => 100,
+            'is_active' => true,
+        ]));
+
+        ContentTranslation::create([
+            'translatable_type' => $product->getMorphClass(),
+            'translatable_id' => $product->id,
+            'field' => 'name',
+            'locale' => 'en',
+            'value' => 'Superior Tilapia Seed',
+            'source_hash' => hash('sha256', $product->name),
+            'status' => ContentTranslation::STATUS_DONE,
+            'is_manual' => false,
+        ]);
+
+        // Ambil daftar sub-sitemap dari sitemap_index.xml
+        $indexRes = $this->get('https://nsa.or.id/sitemap_index.xml');
+        $indexRes->assertOk();
+        $indexXml = simplexml_load_string($indexRes->getContent());
+        $this->assertNotFalse($indexXml);
+
+        $subSitemapUrls = [];
+        foreach ($indexXml->sitemap as $sm) {
+            $subSitemapUrls[] = (string) $sm->loc;
+        }
+        $this->assertContains('https://nsa.or.id/sitemap-pages.xml', $subSitemapUrls);
+        $this->assertContains('https://nsa.or.id/sitemap-posts.xml', $subSitemapUrls);
+        $this->assertContains('https://nsa.or.id/sitemap-products.xml', $subSitemapUrls);
+
+        // Baca aturan Disallow dari robots.txt
+        $robotsLines = file(base_path('robots.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        $disallowedPrefixes = [];
+        foreach ($robotsLines as $line) {
+            if (str_starts_with($line, 'Disallow:')) {
+                $disallowedPrefixes[] = trim(substr($line, strlen('Disallow:')));
+            }
+        }
+
+        // Validasi setiap sub-sitemap & seluruh URL di dalamnya
+        foreach ([...$subSitemapUrls, 'https://nsa.or.id/sitemap.xml'] as $sitemapUrl) {
+            $smRes = $this->get($sitemapUrl);
+            $smRes->assertOk();
+            $smXml = simplexml_load_string($smRes->getContent());
+            $this->assertNotFalse($smXml);
+
+            $locs = [];
+            foreach ($smXml->url as $urlNode) {
+                $loc = (string) $urlNode->loc;
+                $locs[] = $loc;
+
+                $this->assertStringStartsWith('https://nsa.or.id', $loc);
+                $this->assertStringNotContainsString('www.nsa.or.id', $loc);
+
+                $path = parse_url($loc, PHP_URL_PATH) ?: '/';
+                foreach ($disallowedPrefixes as $prefix) {
+                    $this->assertFalse(
+                        str_starts_with($path, $prefix),
+                        "URL sitemap {$loc} diblokir oleh robots.txt ({$prefix})"
+                    );
+                }
+
+                // Pastikan seluruh URL di sub-sitemap mengembalikan 200, index follow, dan self-canonical
+                if ($sitemapUrl !== 'https://nsa.or.id/sitemap.xml') {
+                    $pageRes = $this->withoutVite()->get($loc);
+                    $pageRes->assertOk();
+
+                    $xRobots = (string) $pageRes->headers->get('X-Robots-Tag', '');
+                    $this->assertStringNotContainsStringIgnoringCase('noindex', $xRobots);
+
+                    $html = $pageRes->getContent();
+                    $this->assertStringContainsString('<meta name="robots" content="index, follow">', $html);
+                    $this->assertStringContainsString('<link rel="canonical" href="'.$loc.'">', $html);
+                    $this->assertStringNotContainsString('www.nsa.or.id', $html);
+
+                    $expectedLang = ($path === '/en' || str_starts_with($path, '/en/')) ? 'en' : 'id';
+                    $this->assertStringContainsString('<html lang="'.$expectedLang.'">', $html);
+
+                    $xhtmlLinks = $urlNode->children('http://www.w3.org/1999/xhtml')->link;
+                    if (count($xhtmlLinks) > 0) {
+                        $this->assertStringContainsString('hreflang="id"', $html);
+                        $this->assertStringContainsString('hreflang="en"', $html);
+                        $this->assertStringContainsString('hreflang="x-default"', $html);
+                    }
+                }
+            }
+
+            // Pastikan tidak ada URL duplikat di dalam sitemap
+            $this->assertSame(count($locs), count(array_unique($locs)), "Terdapat URL duplikat pada {$sitemapUrl}");
+        }
+
+        // Berita tanpa terjemahan EN tetap tidak masuk sitemap versi EN
+        $postsSm = $this->get('https://nsa.or.id/sitemap-posts.xml')->getContent();
+        $this->assertStringContainsString('https://nsa.or.id/berita/'.$post->slug, $postsSm);
+        $this->assertStringNotContainsString('/en/berita/'.$post->slug, $postsSm);
+    }
 }
