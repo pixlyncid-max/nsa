@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\BulkUpdateSiteTextRequest;
 use App\Http\Requests\Admin\UpdateSiteTextRequest;
 use App\Models\SiteText;
 use App\Models\SiteTextRevision;
+use App\Services\AboutLegalityService;
 use App\Services\AboutMilestoneService;
 use App\Services\CopyService;
 use App\Support\Copy\CopyRegistry;
@@ -171,6 +172,9 @@ class SiteTextController extends Controller
             'aboutMilestones' => $activeGroup === 'about'
                 ? app(AboutMilestoneService::class)->all()
                 : [],
+            'aboutLegalities' => $activeGroup === 'about'
+                ? app(AboutLegalityService::class)->all()
+                : [],
             'totalKeys' => count($this->registry->all()),
             'filters' => [
                 'search' => $search,
@@ -206,6 +210,26 @@ class SiteTextController extends Controller
         $service->save($validated['milestones'], is_array($uploadedImages) ? $uploadedImages : [], $request->user());
 
         return back()->with('success', 'Kartu sejarah Tentang Kami berhasil disimpan.');
+    }
+
+    public function updateLegalities(Request $request, AboutLegalityService $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'legalities' => ['present', 'array', 'max:30'],
+            'legalities.*.id' => ['nullable', 'string', 'max:40'],
+            'legalities.*.label_id' => ['required', 'string', 'max:150'],
+            'legalities.*.value_id' => ['required', 'string', 'max:500'],
+            'legalities.*.label_en' => ['nullable', 'string', 'max:180'],
+            'legalities.*.value_en' => ['nullable', 'string', 'max:600'],
+            'legalities.*.is_active' => ['required', 'boolean'],
+        ], [
+            'legalities.*.label_id.required' => 'Nama dokumen (Bahasa Indonesia) wajib diisi.',
+            'legalities.*.value_id.required' => 'Nomor / keterangan dokumen (Bahasa Indonesia) wajib diisi.',
+        ]);
+
+        $service->save($validated['legalities'], $request->user());
+
+        return back()->with('success', 'Daftar dokumen legalitas Tentang Kami berhasil disimpan.');
     }
 
     public function update(UpdateSiteTextRequest $request, string $key): RedirectResponse|JsonResponse

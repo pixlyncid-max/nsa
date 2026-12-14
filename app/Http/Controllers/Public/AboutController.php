@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DppMember;
 use App\Models\Page;
 use App\Models\Program;
-use App\Models\Setting;
+use App\Services\AboutLegalityService;
 use App\Services\AboutMilestoneService;
 use App\Support\Brand;
 use App\Support\PublicMediaUrl;
@@ -144,7 +144,7 @@ class AboutController extends Controller
             'content' => $aboutContent,
             'team' => $team,
             'programs' => $programs,
-            'showLegalities' => filter_var(Setting::get('about_legalities_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+            'legalities' => app(AboutLegalityService::class)->forLocale($locale),
             'milestones' => app(AboutMilestoneService::class)->forLocale($locale),
         ]);
     }

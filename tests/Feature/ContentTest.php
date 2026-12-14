@@ -62,62 +62,80 @@ class ContentTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_about_legalities_section_can_be_toggled_from_cms_settings(): void
+    public function test_about_legalities_can_be_toggled_added_and_removed_per_document_from_cms(): void
     {
         $superadmin = User::factory()->create([
             'role' => Role::Superadmin,
         ]);
 
-        // Default aktif
+        // Default memuat 4 dokumen aktif
         $this->get('/tentang-kami')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Public/About')
-                ->where('showLegalities', true)
+                ->has('legalities', 4)
             );
 
-        // Nonaktifkan melalui CMS Pengaturan
+        // Nonaktifkan NPWP, hapus Izin Operasional, dan tambah 1 dokumen baru melalui CMS
         $this->actingAs($superadmin)
-            ->post('/admin/pengaturan', [
-                'contact_email' => 'info@nsa.or.id',
-                'contact_phone' => '08123456789',
-                'contact_address' => 'Jakarta',
-                'bank_name' => 'BCA',
-                'bank_account_number' => '123456',
-                'bank_account_holder' => 'NSA',
-                'about_legalities_enabled' => '0',
+            ->post('/admin/teks-website/about/legalities', [
+                'legalities' => [
+                    [
+                        'id' => 'leg-1',
+                        'label_id' => 'Akta Notaris Pendirian',
+                        'value_id' => 'No.74 Tanggal 28 Oktober 2026',
+                        'label_en' => 'Notarial Deed of Establishment',
+                        'value_en' => 'No. 74 dated 28 October 2026',
+                        'is_active' => true,
+                    ],
+                    [
+                        'id' => 'leg-2',
+                        'label_id' => 'SK Kemenkumham RI',
+                        'value_id' => 'AHU-0070286-AH.01.14 TAHUN 2026',
+                        'label_en' => '',
+                        'value_en' => '',
+                        'is_active' => true,
+                    ],
+                    [
+                        'id' => 'leg-3',
+                        'label_id' => 'Nomor Pokok Wajib Pajak (NPWP)',
+                        'value_id' => '92.124.789.2-072.000',
+                        'label_en' => '',
+                        'value_en' => '',
+                        'is_active' => false,
+                    ],
+                    [
+                        'id' => 'leg-5',
+                        'label_id' => 'NIB OSS RBA',
+                        'value_id' => '1234567890123',
+                        'label_en' => 'Business Identification Number (NIB)',
+                        'value_en' => '1234567890123',
+                        'is_active' => true,
+                    ],
+                ],
             ])
             ->assertRedirect();
 
-        $this->assertSame('0', Setting::get('about_legalities_enabled'));
-
+        // Halaman publik hanya menerima 3 dokumen yang aktif (NPWP nonaktif disembunyikan)
         $this->get('/tentang-kami')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Public/About')
-                ->where('showLegalities', false)
+                ->has('legalities', 3)
+                ->where('legalities.0.label', 'Akta Notaris Pendirian')
+                ->where('legalities.1.label', 'SK Kemenkumham RI')
+                ->where('legalities.2.label', 'NIB OSS RBA')
             );
 
-        // Aktifkan kembali melalui CMS Pengaturan
-        $this->actingAs($superadmin)
-            ->post('/admin/pengaturan', [
-                'contact_email' => 'info@nsa.or.id',
-                'contact_phone' => '08123456789',
-                'contact_address' => 'Jakarta',
-                'bank_name' => 'BCA',
-                'bank_account_number' => '123456',
-                'bank_account_holder' => 'NSA',
-                'about_legalities_enabled' => '1',
-            ])
-            ->assertRedirect();
-
-        $this->assertSame('1', Setting::get('about_legalities_enabled'));
-
-        $this->get('/tentang-kami')
+        // Versi Inggris memakai terjemahan EN jika ada, atau fallback ke ID jika kosong
+        $this->get('/en/tentang-kami')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Public/About')
-                ->where('showLegalities', true)
+                ->has('legalities', 3)
+                ->where('legalities.0.label', 'Notarial Deed of Establishment')
+                ->where('legalities.1.label', 'SK Kemenkumham RI')
+                ->where('legalities.2.label', 'Business Identification Number (NIB)')
             );
     }
 

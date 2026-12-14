@@ -90,7 +90,7 @@ interface AboutProps {
     };
     team: TeamMember[];
     programs?: ProgramItem[];
-    showLegalities?: boolean;
+    legalities?: LegalityItem[];
     milestones?: MilestoneProp[];
 }
 
@@ -117,7 +117,7 @@ export default function About({
     content,
     team = [],
     programs = [],
-    showLegalities = true,
+    legalities: serverLegalities,
     milestones: serverMilestones,
 }: AboutProps) {
     const { props } = usePage<PageProps>();
@@ -132,6 +132,20 @@ export default function About({
 
     const cta = resolveMembershipCta(user, promo, brandShort, t);
 
+    const legalities: LegalityItem[] =
+        serverLegalities !== undefined
+            ? serverLegalities.filter(
+                  (l) => l.label.trim() !== '' || l.value.trim() !== ''
+              )
+            : [
+                  { label: t('about.legal.1.label'), value: t('about.legal.1.value') },
+                  { label: t('about.legal.2.label'), value: t('about.legal.2.value') },
+                  { label: t('about.legal.3.label'), value: t('about.legal.3.value') },
+                  { label: t('about.legal.4.label'), value: t('about.legal.4.value') },
+              ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
+
+    const hasLegalities = legalities.length > 0;
+
     const rawChapters: StickyIndexItem[] = isEn
         ? [
               { id: 'sejarah', index: '01', label: 'History' },
@@ -144,7 +158,7 @@ export default function About({
         : CHAPTERS;
 
     const chapters: StickyIndexItem[] = rawChapters
-        .filter((chapter) => showLegalities || chapter.id !== 'legalitas')
+        .filter((chapter) => hasLegalities || chapter.id !== 'legalitas')
         .map((chapter, idx) => ({
             ...chapter,
             index: String(idx + 1).padStart(2, '0'),
@@ -163,13 +177,6 @@ export default function About({
         { title: t('about.value.3.title'), desc: t('about.value.3.desc') },
         { title: t('about.value.4.title'), desc: t('about.value.4.desc') },
     ].filter((v) => v.title.trim() !== '');
-
-    const legalities: LegalityItem[] = [
-        { label: t('about.legal.1.label'), value: t('about.legal.1.value') },
-        { label: t('about.legal.2.label'), value: t('about.legal.2.value') },
-        { label: t('about.legal.3.label'), value: t('about.legal.3.value') },
-        { label: t('about.legal.4.label'), value: t('about.legal.4.value') },
-    ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
 
     const stats = [
         {
@@ -737,7 +744,7 @@ export default function About({
                         {/* =========================================================
                             05 LEGALITAS: Dokumen/Akta sebagai Daftar Bergaris dengan Tombol Lihat
                            ========================================================= */}
-                        {showLegalities && (
+                        {hasLegalities && (
                             <section
                                 id="legalitas"
                                 aria-labelledby="heading-legalitas"

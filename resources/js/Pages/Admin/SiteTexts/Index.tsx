@@ -1,3 +1,6 @@
+import AboutLegalitiesEditor, {
+    type AboutLegalityAdminItem,
+} from '@/Components/admin/site-texts/AboutLegalitiesEditor';
 import AboutMilestonesEditor, {
     type AboutMilestoneAdminItem,
 } from '@/Components/admin/site-texts/AboutMilestonesEditor';
@@ -34,6 +37,7 @@ type SiteTextsIndexProps = PageProps<{
     activeGroup: string;
     items: SiteTextItem[];
     aboutMilestones?: AboutMilestoneAdminItem[];
+    aboutLegalities?: AboutLegalityAdminItem[];
     totalKeys: number;
     filters: {
         search: string;
@@ -117,6 +121,7 @@ export default function Index({
     activeGroup,
     items,
     aboutMilestones = [],
+    aboutLegalities = [],
     filters,
 }: SiteTextsIndexProps) {
     const [searchInput, setSearchInput] = useState(filters.search);
@@ -846,7 +851,10 @@ export default function Index({
                             /* Daftar Bagian & Kolom Teks */
                             <div className="space-y-6">
                                 {activeGroup === 'about' && searchInput.trim() === '' && (
-                                    <AboutMilestonesEditor initialItems={aboutMilestones} />
+                                    <>
+                                        <AboutMilestonesEditor initialItems={aboutMilestones} />
+                                        <AboutLegalitiesEditor initialItems={aboutLegalities} />
+                                    </>
                                 )}
 
                                 {groupedSections.length > 1 && searchInput.trim() === '' && (

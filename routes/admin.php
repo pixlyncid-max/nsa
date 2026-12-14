@@ -209,6 +209,7 @@ Route::middleware(['role:superadmin'])->group(function () {
         Route::put('/simpan-banyak', [SiteTextController::class, 'bulkUpdate'])->name('bulkUpdate');
         Route::post('/revisi/{revision}/pulihkan', [SiteTextController::class, 'restore'])->name('restore');
         Route::post('/about/milestones', [SiteTextController::class, 'updateMilestones'])->name('about.milestones');
+        Route::post('/about/legalities', [SiteTextController::class, 'updateLegalities'])->name('about.legalities');
         Route::get('/{key}/meta', [SiteTextController::class, 'meta'])
             ->where('key', '[a-z0-9._-]+')
             ->name('meta');
