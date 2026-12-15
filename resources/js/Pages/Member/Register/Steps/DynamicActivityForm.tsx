@@ -48,6 +48,26 @@ interface DynamicActivityFormProps {
     categoryName?: string;
 }
 
+const FALLBACK_OPTIONAL_FIELDS: Record<string, ActivityFieldConfig> = {
+    fish_category_id: {
+        label: 'Komoditas / Jenis Ikan Terkait (Opsional)',
+        type: 'select_fish',
+        required: false,
+    },
+    farming_system: {
+        label: 'Fokus / Bidang Aktivitas (Opsional)',
+        type: 'text',
+        placeholder: 'Contoh: Riset nutrisi ikan, pendampingan budidaya, atau usaha perikanan lainnya',
+        required: false,
+    },
+    notes: {
+        label: 'Keterangan Aktivitas (Opsional)',
+        type: 'textarea',
+        placeholder: 'Jelaskan peran, fasilitas, atau aktivitas perikanan Anda...',
+        required: false,
+    },
+};
+
 export default function DynamicActivityForm({
     activities = [],
     onChange,
@@ -58,9 +78,11 @@ export default function DynamicActivityForm({
     onSkip,
     categoryName = '',
 }: DynamicActivityFormProps) {
-    const fields = config?.fields || {};
+    const rawFields = config?.fields && !Array.isArray(config.fields) ? config.fields : {};
+    const hasConfiguredFields = Object.keys(rawFields).length > 0;
+    const fields = hasConfiguredFields ? rawFields : FALLBACK_OPTIONAL_FIELDS;
     const fieldKeys = Object.keys(fields);
-    const isSkippable = config?.is_skippable || fieldKeys.length === 0;
+    const isSkippable = Boolean(config?.is_skippable) || !hasConfiguredFields;
 
     const handleAdd = () => {
         const newItem: ActivityItem = {

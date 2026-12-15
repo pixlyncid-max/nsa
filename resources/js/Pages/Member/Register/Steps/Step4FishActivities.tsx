@@ -66,14 +66,6 @@ export default function Step4FishActivities({
                         {defaultConfig.description || 'Isi sesuai kegiatan Anda. Langkah ini boleh dilewati bila tidak relevan.'}
                     </p>
                 </div>
-
-                <button
-                    type="button"
-                    onClick={handleSkip}
-                    className="shrink-0 text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors mt-0.5"
-                >
-                    Lewati langkah ini
-                </button>
             </div>
 
             {/* Komponen Form Dinamis */}
