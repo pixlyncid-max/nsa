@@ -11,6 +11,7 @@ use App\Services\StatisticService;
 use App\Support\Brand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class ApproveMember
 {
@@ -42,7 +43,11 @@ class ApproveMember
                     'approved_at' => now(),
                     'member_number' => $memberNumber,
                 ];
-                if ($membershipTier !== null && $membershipTier !== '') {
+                if (
+                    $membershipTier !== null
+                    && $membershipTier !== ''
+                    && Schema::hasColumn($user->application->getTable(), 'membership_tier')
+                ) {
                     $appUpdates['membership_tier'] = $membershipTier;
                 }
                 $user->application->update($appUpdates);
@@ -84,7 +89,11 @@ class ApproveMember
             );
 
             // Bersihkan cache statistik agar data komoditas anggota langsung terintegrasi
-            $this->statisticService->clearCache();
+            try {
+                $this->statisticService->clearCache();
+            } catch (\Throwable $e) {
+                report($e);
+            }
 
             // Kirim email notifikasi persetujuan
             $freshUser = $user->fresh('application');
