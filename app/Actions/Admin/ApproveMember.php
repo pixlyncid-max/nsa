@@ -23,9 +23,9 @@ class ApproveMember
      * status approved, perbarui application, log keputusan, bersihkan cache statistik,
      * dan kirim email konfirmasi ke pemohon.
      */
-    public function execute(User $user, User $admin, ?string $note = null): User
+    public function execute(User $user, User $admin, ?string $note = null, ?string $membershipTier = null): User
     {
-        return DB::transaction(function () use ($user, $admin, $note) {
+        return DB::transaction(function () use ($user, $admin, $note, $membershipTier) {
             $memberNumber = $this->generateMemberNumber();
 
             // Update user model
@@ -37,11 +37,15 @@ class ApproveMember
 
             // Update member_applications jika ada
             if ($user->application) {
-                $user->application->update([
+                $appUpdates = [
                     'status' => MembershipStatus::Approved,
                     'approved_at' => now(),
                     'member_number' => $memberNumber,
-                ]);
+                ];
+                if ($membershipTier !== null && $membershipTier !== '') {
+                    $appUpdates['membership_tier'] = $membershipTier;
+                }
+                $user->application->update($appUpdates);
 
                 // Tandai invoice dan payment sebagai paid/confirmed
                 $invoice = $user->application->invoices()->where('status', '!=', 'rejected')->latest()->first();
@@ -59,19 +63,21 @@ class ApproveMember
             }
 
             // Catat log keputusan verifikasi
+            $tierPrefix = $membershipTier ? "Jenis keanggotaan ditetapkan: {$membershipTier}. " : '';
             MemberReviewLog::create([
                 'user_id' => $user->id,
                 'admin_id' => $admin->id,
                 'action' => 'approved',
-                'note' => $note ?? 'Pendaftaran anggota telah disetujui.',
+                'note' => $tierPrefix.($note ?: 'Pendaftaran anggota telah disetujui.'),
             ]);
 
             ActivityLog::log(
                 action: 'approve_member',
-                subject: "Anggota #{$user->id} ({$user->name}) disetujui dengan NTA: {$memberNumber}",
+                subject: "Anggota #{$user->id} ({$user->name}) disetujui".($membershipTier ? " ({$membershipTier})" : '')." dengan NTA: {$memberNumber}",
                 meta: [
                     'member_id' => $user->id,
                     'member_number' => $memberNumber,
+                    'membership_tier' => $membershipTier,
                     'note' => $note,
                 ],
                 userId: $admin->id,
@@ -81,13 +87,14 @@ class ApproveMember
             $this->statisticService->clearCache();
 
             // Kirim email notifikasi persetujuan
+            $freshUser = $user->fresh('application');
             try {
-                Mail::to($user->email)->send(new MemberApprovedMail($user));
+                Mail::to($user->email)->send(new MemberApprovedMail($freshUser));
             } catch (\Throwable $e) {
                 report($e);
             }
 
-            return $user->fresh();
+            return $freshUser;
         });
     }
 

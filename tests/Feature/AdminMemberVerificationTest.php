@@ -186,6 +186,7 @@ class AdminMemberVerificationTest extends TestCase
         $year = now()->format('Y');
 
         $response = $this->actingAs($this->admin)->post("/admin/anggota/{$this->applicant->id}/setujui", [
+            'membership_tier' => 'Anggota Madya',
             'note' => 'Berkas pendaftaran lengkap dan valid.',
         ]);
 
@@ -202,6 +203,7 @@ class AdminMemberVerificationTest extends TestCase
         $this->assertNotNull($this->applicant->application);
         $this->assertEquals(MembershipStatus::Approved, $this->applicant->application->status);
         $this->assertEquals($expectedNumber, $this->applicant->application->member_number);
+        $this->assertEquals('Anggota Madya', $this->applicant->application->membership_tier);
         $this->assertNotNull($this->applicant->application->approved_at);
 
         // Verifikasi member_review_logs
@@ -209,7 +211,7 @@ class AdminMemberVerificationTest extends TestCase
             'user_id' => $this->applicant->id,
             'admin_id' => $this->admin->id,
             'action' => 'approved',
-            'note' => 'Berkas pendaftaran lengkap dan valid.',
+            'note' => 'Jenis keanggotaan ditetapkan: Anggota Madya. Berkas pendaftaran lengkap dan valid.',
         ]);
 
         // Verifikasi email terkirim
@@ -227,7 +229,9 @@ class AdminMemberVerificationTest extends TestCase
             'status' => MembershipStatus::PendingReview->value,
         ]);
 
-        $this->actingAs($this->admin)->post("/admin/anggota/{$applicant2->id}/setujui");
+        $this->actingAs($this->admin)->post("/admin/anggota/{$applicant2->id}/setujui", [
+            'membership_tier' => 'Anggota Muda',
+        ]);
         $applicant2->refresh();
         $this->assertEquals("NSA-{$year}-00002", $applicant2->member_number);
     }
@@ -256,7 +260,9 @@ class AdminMemberVerificationTest extends TestCase
         $this->assertIsArray($beforeStats);
 
         // Admin approve member
-        $this->actingAs($this->admin)->post("/admin/anggota/{$this->applicant->id}/setujui");
+        $this->actingAs($this->admin)->post("/admin/anggota/{$this->applicant->id}/setujui", [
+            'membership_tier' => 'Anggota Utama',
+        ]);
 
         // Setelah disetujui, cache telah dibersihkan dan data home memuat pemohon
         $afterStats = $statisticService->getHomeData();
@@ -339,7 +345,9 @@ class AdminMemberVerificationTest extends TestCase
     public function test_admin_can_export_approved_members_csv_with_utf8_bom(): void
     {
         // Setujui pendaftar
-        $this->actingAs($this->admin)->post("/admin/anggota/{$this->applicant->id}/setujui");
+        $this->actingAs($this->admin)->post("/admin/anggota/{$this->applicant->id}/setujui", [
+            'membership_tier' => 'Anggota Muda',
+        ]);
 
         $response = $this->actingAs($this->admin)->get('/admin/anggota/ekspor-csv');
 

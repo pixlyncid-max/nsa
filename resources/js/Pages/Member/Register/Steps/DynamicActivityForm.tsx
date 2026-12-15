@@ -156,7 +156,7 @@ export default function DynamicActivityForm({
                                     {index + 1}
                                 </span>
                                 <span className="text-xs font-semibold text-foreground">
-                                    Komoditas #{index + 1}
+                                    Komoditas {index + 1}
                                 </span>
                             </div>
 

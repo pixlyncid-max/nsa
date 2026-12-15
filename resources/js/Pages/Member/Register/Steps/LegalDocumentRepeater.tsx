@@ -111,7 +111,7 @@ export default function LegalDocumentRepeater({
                                             {idx + 1}
                                         </span>
                                         <span className="text-xs font-semibold text-foreground">
-                                            Izin #{idx + 1}
+                                            Izin {idx + 1}
                                         </span>
                                         {isMandatory && (
                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-medium">

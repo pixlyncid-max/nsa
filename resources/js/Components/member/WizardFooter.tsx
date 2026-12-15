@@ -65,19 +65,7 @@ export default function WizardFooter({
                         </Button>
                     )}
 
-                    {isLastStep ? (
-                        <Button
-                            type="button"
-                            variant="primary"
-                            onClick={onSubmit}
-                            loading={isSubmitting}
-                            disabled={isBusy}
-                            icon={<CheckCircle2 className="w-4 h-4" />}
-                            className="bg-success hover:bg-success text-white text-xs sm:text-sm"
-                        >
-                            {submitLabel || 'Kirim Pendaftaran'}
-                        </Button>
-                    ) : (
+                    {!isLastStep && (
                         <Button
                             type="button"
                             variant="primary"

@@ -70,6 +70,7 @@ interface MemberDetailProps {
             institution_name: string | null;
             applicant_position: string | null;
             membership_type: string | null;
+            membership_tier?: string | null;
             identity: {
                 full_name: string;
                 nationality: string;
@@ -186,6 +187,8 @@ export default function MemberShow({ member }: MemberDetailProps) {
     // Form states
     const [passInitialNote, setPassInitialNote] = useState('');
     const [approveNote, setApproveNote] = useState('');
+    const [membershipTier, setMembershipTier] = useState<string>(member.application?.membership_tier || '');
+    const [approveTierError, setApproveTierError] = useState('');
     const [rejectPaymentReason, setRejectPaymentReason] = useState('');
     const [revisionSelectedSections, setRevisionSelectedSections] = useState<string[]>([]);
     const [revisionNote, setRevisionNote] = useState('');
@@ -233,10 +236,18 @@ export default function MemberShow({ member }: MemberDetailProps) {
 
     const handleApprove = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!membershipTier) {
+            setApproveTierError('Pilih satu jenis keanggotaan terlebih dahulu.');
+            return;
+        }
+        setApproveTierError('');
         setIsSubmitting(true);
         router.post(
             `/admin/anggota/${member.id}/setujui`,
-            { note: approveNote || undefined },
+            {
+                membership_tier: membershipTier,
+                note: approveNote || undefined,
+            },
             {
                 onSuccess: () => setApproveModalOpen(false),
                 onFinish: () => setIsSubmitting(false),
@@ -564,29 +575,30 @@ export default function MemberShow({ member }: MemberDetailProps) {
                     </Card>
                 )}
 
-                {/* 9 Steps Navigation Tabs */}
-                <div className="flex overflow-x-auto gap-1 border-b border-line pb-2 scrollbar-none">
+                {/* 9 Steps Navigation Tabs (Grid Responsif agar Mudah Dipelihara & Tidak Memanjang ke Samping) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 border-b border-line pb-4">
                     {stepSections.map((step) => {
-                        const Icon = step.icon;
                         const isActive = activeTab === step.id;
                         return (
                             <button
                                 key={step.id}
+                                type="button"
                                 onClick={() => setActiveTab(step.id)}
-                                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                                title={step.title}
+                                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold transition border ${
                                     isActive
-                                        ? 'bg-navy text-white shadow-soft'
-                                        : 'bg-white text-slate hover:text-navy hover:bg-mist/80 border border-line/60'
+                                        ? 'bg-navy text-white border-navy shadow-soft'
+                                        : 'bg-white text-slate border-line/80 hover:text-navy hover:border-ocean/40 hover:bg-mist/60'
                                 }`}
                             >
                                 <span
-                                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                                    className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold ${
                                         isActive ? 'bg-sky text-navy' : 'bg-slate-100 text-slate-700'
                                     }`}
                                 >
                                     {step.id}
                                 </span>
-                                <span>{step.title}</span>
+                                <span className="truncate">{step.short}</span>
                             </button>
                         );
                     })}
@@ -1374,6 +1386,43 @@ export default function MemberShow({ member }: MemberDetailProps) {
                         </div>
 
                         <div>
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-2">
+                                Pilih Jenis Keanggotaan (Pilih 1) <span className="text-danger">*</span>
+                            </label>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                {(['Anggota Muda', 'Anggota Madya', 'Anggota Utama'] as const).map((tier) => {
+                                    const selected = membershipTier === tier;
+                                    return (
+                                        <label
+                                            key={tier}
+                                            className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                                                selected
+                                                    ? 'border-ocean bg-ocean/10 text-navy ring-1 ring-ocean/30'
+                                                    : 'border-line bg-white text-slate hover:border-ocean/40 hover:text-navy'
+                                            }`}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="membership_tier"
+                                                value={tier}
+                                                checked={selected}
+                                                onChange={() => {
+                                                    setMembershipTier(tier);
+                                                    setApproveTierError('');
+                                                }}
+                                                className="text-ocean focus:ring-ocean"
+                                            />
+                                            <span>{tier}</span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                            {approveTierError && (
+                                <p className="text-xs text-danger mt-1.5">{approveTierError}</p>
+                            )}
+                        </div>
+
+                        <div>
                             <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-1">
                                 Catatan Persetujuan (Opsional)
                             </label>
@@ -1397,7 +1446,7 @@ export default function MemberShow({ member }: MemberDetailProps) {
                             <Button
                                 type="submit"
                                 variant="primary"
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !membershipTier}
                                 className="!bg-success hover:!bg-emerald-700 font-display text-white"
                             >
                                 {isSubmitting ? 'Memproses...' : 'Konfirmasi & Setujui Anggota'}

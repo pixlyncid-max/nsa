@@ -111,7 +111,7 @@ export default function Step3BusinessProfile({
             {/* Form 2 Kolom bergaya FormCard */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 {/* Kartu 1: Profil Usaha / Pekerjaan */}
-                <div className="bg-card rounded-2xl border border-border/60 p-5 space-y-4 shadow-sm">
+                <div className="bg-card rounded-2xl border border-line p-5 space-y-4 shadow-sm">
                     <div className="flex items-center gap-2 pb-2 border-b border-border/40">
                         <Building2 className="w-4 h-4 text-primary" />
                         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -291,7 +291,7 @@ export default function Step3BusinessProfile({
                 </div>
 
                 {/* Kartu 2: Perizinan & Legalitas */}
-                <div className="bg-card rounded-2xl border border-border/60 p-5 space-y-4 shadow-sm">
+                <div className="bg-card rounded-2xl border border-line p-5 space-y-4 shadow-sm">
                     <div className="flex items-center justify-between pb-2 border-b border-border/40">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="w-4 h-4 text-primary" />

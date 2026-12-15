@@ -29,6 +29,7 @@ interface Step9Props {
     onEditStep?: (slug: string) => void;
     onSubmit?: (data?: any) => void;
     isSubmitting?: boolean;
+    submitLabel?: string;
     missingItems?: Record<string, string[]>;
     canSubmit?: boolean;
     termsModalContent?: string;
@@ -47,6 +48,7 @@ export default function Step9Review({
     onEditStep,
     onSubmit,
     isSubmitting = false,
+    submitLabel,
     missingItems = {},
     canSubmit = true,
     termsModalContent = '',
@@ -363,7 +365,7 @@ export default function Step9Review({
                                 {aktivitas.activities.map((act: any, idx: number) => (
                                     <div key={idx} className="p-2.5 rounded-lg bg-muted/20 border border-border/60">
                                         <span className="font-semibold text-foreground">
-                                            Kegiatan #{idx + 1}: Sistem {act.farming_system || 'Umum'}
+                                            Kegiatan {idx + 1}: Sistem {act.farming_system || 'Umum'}
                                         </span>
                                         {act.production_amount && (
                                             <span className="text-muted-foreground ml-2">
@@ -598,7 +600,7 @@ export default function Step9Review({
                         ) : (
                             <>
                                 <Send className="w-4 h-4" />
-                                <span>Kirim Pendaftaran</span>
+                                <span>{submitLabel || 'Kirim Pendaftaran'}</span>
                             </>
                         )}
                     </button>

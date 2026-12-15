@@ -320,6 +320,7 @@ class MembershipVerificationFlowTest extends TestCase
         // 3. Admin Melakukan Persetujuan Akhir (Approve)
         $approveResponse = $this->actingAs($this->admin)
             ->post("/admin/anggota/{$this->user->id}/setujui", [
+                'membership_tier' => 'Anggota Utama',
                 'note' => 'Pembayaran terverifikasi lunas. Selamat bergabung.',
             ]);
 

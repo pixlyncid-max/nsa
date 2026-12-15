@@ -45,7 +45,13 @@ class MemberApprovedMail extends Mailable
         $ctaLabel = e($copy->get('emails.approved.cta', [], $locale));
         $salutation = $locale === 'en' ? 'Hello' : 'Halo';
         $ntaLabel = $locale === 'en' ? 'Official Member Number' : 'Nomor Tanda Anggota (NTA) Resmi';
+        $tierLabel = $locale === 'en' ? 'Membership Tier' : 'Jenis Keanggotaan';
+        $membershipTier = $this->user->application?->membership_tier;
         $footerPrefix = $locale === 'en' ? 'DPP Secretariat' : 'Sekretariat DPP';
+
+        $tierBlock = $membershipTier
+            ? '<div style="margin-top: 10px; font-size: 13px; color: #334155;">'.$tierLabel.': <strong style="color: #014081;">'.e($membershipTier).'</strong></div>'
+            : '';
 
         return new Content(
             htmlString: '
@@ -60,6 +66,7 @@ class MemberApprovedMail extends Mailable
                     <div style="background-color: #ffffff; border: 2px dashed #056ED4; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center;">
                         <span style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">'.$ntaLabel.'</span>
                         <div style="font-size: 24px; font-weight: bold; color: #014081; margin-top: 6px;">'.e($this->user->member_number).'</div>
+                        '.$tierBlock.'
                     </div>
                     <div style="text-align: center; margin: 24px 0;">
                         <a href="'.url('/akun/keanggotaan').'" style="display: inline-block; background-color: #056ED4; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">'.$ctaLabel.'</a>

@@ -322,6 +322,11 @@ export default function Index({
                             onEditStep={goTo}
                             onSubmit={submit}
                             isSubmitting={isSubmitting}
+                            submitLabel={
+                                (application?.status || initialApplication?.status) === 'approved'
+                                    ? 'Simpan Pembaruan Data'
+                                    : 'Kirim Pendaftaran'
+                            }
                         />
                     </motion.div>
                 </AnimatePresence>

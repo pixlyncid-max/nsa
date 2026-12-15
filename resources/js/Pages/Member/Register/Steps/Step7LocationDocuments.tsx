@@ -98,14 +98,15 @@ export default function Step7LocationDocuments({
         address: '',
     };
 
-    const activityLocations: ActivityPoint[] = data.activity_locations && data.activity_locations.length > 0
+    const activityLocations: ActivityPoint[] = Array.isArray(data.activity_locations) && data.activity_locations.length > 0
         ? data.activity_locations
         : [{ latitude: -6.2088, longitude: 106.8456, label: 'Lokasi Utama' }];
 
-    const photos: PhotoItem[] = data.photos || [];
+    const photos: PhotoItem[] = Array.isArray(data.photos) ? data.photos : [];
 
     // State lokal untuk dokumen yang diunggah
-    const [docs, setDocs] = useState<UploadedDocItem[]>(userDocuments);
+    const [docs, setDocs] = useState<UploadedDocItem[]>(Array.isArray(userDocuments) ? userDocuments : []);
+    const safeRequiredDocsList = Array.isArray(requiredDocsList) ? requiredDocsList : [];
     const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
     const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -589,7 +590,7 @@ export default function Step7LocationDocuments({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {requiredDocsList.map((docReq) => {
+                    {safeRequiredDocsList.map((docReq) => {
                         const fallbackCfg = memberDocumentsConfig[docReq.type] || {};
                         const docConfig: DocumentConfig = {
                             type: docReq.type,

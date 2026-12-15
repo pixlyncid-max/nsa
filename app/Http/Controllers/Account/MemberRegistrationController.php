@@ -451,8 +451,8 @@ class MemberRegistrationController extends Controller
                 ],
                 'activity_locations' => $activityLocations->map(fn ($act) => [
                     'id' => $act->id,
-                    'latitude' => $act->latitude,
-                    'longitude' => $act->longitude,
+                    'latitude' => $act->latitude !== null ? (float) $act->latitude : null,
+                    'longitude' => $act->longitude !== null ? (float) $act->longitude : null,
                     'label' => $act->address ?? '',
                 ])->values()->all(),
                 'photos' => $application->photos->map(fn ($p) => [

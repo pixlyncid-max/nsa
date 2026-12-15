@@ -48,9 +48,14 @@ export default function MapPicker({
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [isSearching, setIsSearching] = useState(false);
+    const numLat = latitude !== null && latitude !== undefined ? Number(latitude) : null;
+    const numLng = longitude !== null && longitude !== undefined ? Number(longitude) : null;
+    const safeLat = numLat !== null && Number.isFinite(numLat) ? numLat : null;
+    const safeLng = numLng !== null && Number.isFinite(numLng) ? numLng : null;
+
     const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number }>({
-        lat: latitude ?? -6.2088,
-        lng: longitude ?? 106.8456,
+        lat: safeLat ?? -6.2088,
+        lng: safeLng ?? 106.8456,
     });
     const [isLocating, setIsLocating] = useState(false);
 
@@ -60,8 +65,8 @@ export default function MapPicker({
     const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const openLocationModal = () => {
-        if (latitude !== null && longitude !== null) {
-            setTempCoords({ lat: latitude, lng: longitude });
+        if (safeLat !== null && safeLng !== null) {
+            setTempCoords({ lat: safeLat, lng: safeLng });
         }
         setIsModalOpen(true);
     };
@@ -203,7 +208,7 @@ export default function MapPicker({
         );
     };
 
-    const hasCoords = latitude !== null && longitude !== null;
+    const hasCoords = safeLat !== null && safeLng !== null;
 
     return (
         <div className="space-y-1.5">
@@ -211,9 +216,9 @@ export default function MapPicker({
                 <label className="text-xs font-semibold text-slate-700">
                     {label} {required && <span className="text-danger">*</span>}
                 </label>
-                {hasCoords && (
+                {hasCoords && safeLat !== null && safeLng !== null && (
                     <span className="text-[11px] font-mono text-ocean bg-ocean/5 px-2 py-0.5 rounded border border-ocean/20">
-                        {latitude?.toFixed(5)}, {longitude?.toFixed(5)}
+                        {safeLat.toFixed(5)}, {safeLng.toFixed(5)}
                     </span>
                 )}
             </div>

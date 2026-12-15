@@ -296,6 +296,7 @@ class MemberController extends Controller
                     'institution_name' => $member->application->institution_name,
                     'applicant_position' => $member->application->applicant_position,
                     'membership_type' => $member->application->membershipType?->name,
+                    'membership_tier' => $member->application->membership_tier,
                     'identity' => $member->application->identity ? [
                         'full_name' => $member->application->identity->full_name,
                         'nationality' => $member->application->identity->nationality,
@@ -410,12 +411,21 @@ class MemberController extends Controller
         Gate::authorize('verifyMember', User::class);
 
         $request->validate([
+            'membership_tier' => ['required', 'string', 'in:Anggota Muda,Anggota Madya,Anggota Utama'],
             'note' => ['nullable', 'string', 'max:500'],
+        ], [
+            'membership_tier.required' => 'Pilih satu jenis keanggotaan (Anggota Muda, Anggota Madya, atau Anggota Utama).',
+            'membership_tier.in' => 'Pilihan jenis keanggotaan tidak valid.',
         ]);
 
-        $action->execute($member, $request->user(), $request->input('note'));
+        $action->execute(
+            $member,
+            $request->user(),
+            $request->input('note'),
+            $request->input('membership_tier'),
+        );
 
-        return back()->with('success', "Keanggotaan {$member->name} berhasil disetujui.");
+        return back()->with('success', "Keanggotaan {$member->name} berhasil disetujui sebagai {$request->input('membership_tier')}.");
     }
 
     /**

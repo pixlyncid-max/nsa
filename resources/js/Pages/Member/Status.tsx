@@ -70,6 +70,7 @@ interface StatusProps {
         status: string;
         status_label: string;
         member_number?: string | null;
+        membership_tier?: string | null;
         is_submitted?: boolean;
         completed_steps_count?: number;
         total_steps?: number;
@@ -98,6 +99,7 @@ export default function Status({ statusData }: StatusProps) {
         status,
         status_label,
         member_number,
+        membership_tier,
         is_submitted,
         completed_steps_count,
         total_steps,
@@ -356,6 +358,11 @@ export default function Status({ statusData }: StatusProps) {
                                     </span>
                                     <h2 className="text-xl font-bold text-foreground">
                                         {status_label || status}
+                                        {isApproved && membership_tier && (
+                                            <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 align-middle">
+                                                {membership_tier}
+                                            </span>
+                                        )}
                                     </h2>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         Calon Anggota: <span className="font-semibold text-foreground">{user.name}</span>
@@ -782,11 +789,13 @@ export default function Status({ statusData }: StatusProps) {
                                     <div className="flex justify-between items-end pt-2 text-[10px] text-white/70">
                                         <div>
                                             <span>Status Keanggotaan:</span>
-                                            <div className="font-semibold text-white">Aktif</div>
+                                            <div className="font-semibold text-white">
+                                                Aktif{membership_tier ? ` — ${membership_tier}` : ''}
+                                            </div>
                                         </div>
                                         <div className="text-right">
                                             <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-white font-bold uppercase text-[9px] border border-emerald-400/40">
-                                                Resmi & Terverifikasi
+                                                {membership_tier || 'Resmi & Terverifikasi'}
                                             </span>
                                         </div>
                                     </div>

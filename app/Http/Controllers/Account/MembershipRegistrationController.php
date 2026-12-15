@@ -251,6 +251,7 @@ class MembershipRegistrationController extends Controller
             'status' => $user->membership_status->value,
             'status_label' => $user->membership_status->label(),
             'member_number' => $user->member_number,
+            'membership_tier' => $application?->membership_tier,
             'is_submitted' => $isSubmitted,
             'completed_steps_count' => $completedStepsCount,
             'total_steps' => $totalSteps,
@@ -407,6 +408,7 @@ class MembershipRegistrationController extends Controller
             'status' => $user->membership_status->value,
             'status_label' => $user->membership_status->label(),
             'member_number' => $user->member_number,
+            'membership_tier' => $application?->membership_tier,
             'user' => [
                 'name' => $user->name,
                 'email' => $user->email,

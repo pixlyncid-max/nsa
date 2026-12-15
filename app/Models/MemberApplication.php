@@ -46,6 +46,7 @@ class MemberApplication extends Model
         'institution_name',
         'applicant_position',
         'membership_type_id',
+        'membership_tier',
         'current_step',
         'completed_steps',
         'submitted_at',
