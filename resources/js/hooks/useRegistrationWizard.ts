@@ -179,16 +179,19 @@ export function useRegistrationWizard({
         setErrors({});
 
         const rawData = getPayloadForCurrentStep(stepPayload);
+        const cleanedData = currentSlug === 'lokasi-dokumen' && rawData && typeof rawData === 'object'
+            ? (({ photos: _photos, ...rest }) => rest)(rawData)
+            : rawData;
 
         // Cek apakah data mengandung file (mis. photo KTP)
-        const hasFile = Object.values(rawData).some((val) => val instanceof File);
-        let requestData: any = rawData;
+        const hasFile = Object.values(cleanedData).some((val) => val instanceof File);
+        let requestData: any = cleanedData;
         let headers: Record<string, string> = {};
 
         if (hasFile) {
             const formData = new FormData();
             formData.append('_method', 'PATCH');
-            Object.entries(rawData).forEach(([key, val]) => {
+            Object.entries(cleanedData).forEach(([key, val]) => {
                 if (val !== null && val !== undefined) {
                     if (val instanceof File) {
                         formData.append(key, val);
@@ -225,6 +228,7 @@ export function useRegistrationWizard({
                 router.visit(`/akun/keanggotaan/daftar/${nextSlug}`, {
                     preserveScroll: false,
                     preserveState: false,
+                    only: ['application', 'currentStepSlug', 'draft', 'missingItems', 'canSubmit', 'userDocuments', 'requiredDocsList'],
                     onFinish: () => {
                         isNavigatingRef.current = false;
                     },

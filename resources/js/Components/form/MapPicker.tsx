@@ -6,7 +6,8 @@ import { MapPin, Search, Crosshair, X, Check, ExternalLink, Loader2 } from 'luci
 interface MapPickerProps {
     latitude: number | null;
     longitude: number | null;
-    onChange: (coords: { latitude: number; longitude: number }) => void;
+    address?: string;
+    onChange: (coords: { latitude: number; longitude: number; address?: string }) => void;
     error?: string;
     label?: string;
     required?: boolean;
@@ -39,6 +40,7 @@ const createIfaaPinIcon = () => {
 export default function MapPicker({
     latitude,
     longitude,
+    address = '',
     onChange,
     error,
     label = 'Titik Lokasi Usaha (Google Maps)',
@@ -57,6 +59,8 @@ export default function MapPicker({
         lat: safeLat ?? -6.2088,
         lng: safeLng ?? 106.8456,
     });
+    const [tempAddress, setTempAddress] = useState<string>(address || '');
+    const [isResolvingAddress, setIsResolvingAddress] = useState(false);
     const [isLocating, setIsLocating] = useState(false);
 
     const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -64,10 +68,32 @@ export default function MapPicker({
     const markerRef = useRef<L.Marker | null>(null);
     const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const reverseGeocode = async (lat: number, lng: number): Promise<string | undefined> => {
+        setIsResolvingAddress(true);
+        try {
+            const res = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`
+            );
+            if (res.ok) {
+                const json = await res.json();
+                if (typeof json?.display_name === 'string' && json.display_name.trim() !== '') {
+                    setTempAddress(json.display_name);
+                    return json.display_name;
+                }
+            }
+        } catch {
+            // Abaikan error reverse geocoding jaringan agar pemilihan titik tetap berjalan
+        } finally {
+            setIsResolvingAddress(false);
+        }
+        return undefined;
+    };
+
     const openLocationModal = () => {
         if (safeLat !== null && safeLng !== null) {
             setTempCoords({ lat: safeLat, lng: safeLng });
         }
+        setTempAddress(address || '');
         setIsModalOpen(true);
     };
 
@@ -105,7 +131,12 @@ export default function MapPicker({
         const lat = parseFloat(result.lat);
         const lng = parseFloat(result.lon);
         setTempCoords({ lat, lng });
-        onChange({ latitude: Number(lat.toFixed(7)), longitude: Number(lng.toFixed(7)) });
+        setTempAddress(result.display_name);
+        onChange({
+            latitude: Number(lat.toFixed(7)),
+            longitude: Number(lng.toFixed(7)),
+            address: result.display_name,
+        });
         setSearchResults([]);
         setSearchQuery(result.display_name.split(',')[0]);
 
@@ -151,11 +182,13 @@ export default function MapPicker({
             marker.on('dragend', () => {
                 const position = marker.getLatLng();
                 setTempCoords({ lat: position.lat, lng: position.lng });
+                void reverseGeocode(position.lat, position.lng);
             });
 
             map.on('click', (e: L.LeafletMouseEvent) => {
                 marker.setLatLng(e.latlng);
                 setTempCoords({ lat: e.latlng.lat, lng: e.latlng.lng });
+                void reverseGeocode(e.latlng.lat, e.latlng.lng);
             });
 
             mapInstanceRef.current = map;
@@ -177,6 +210,7 @@ export default function MapPicker({
         onChange({
             latitude: Number(tempCoords.lat.toFixed(7)),
             longitude: Number(tempCoords.lng.toFixed(7)),
+            address: tempAddress || undefined,
         });
         setIsModalOpen(false);
     };
@@ -194,6 +228,7 @@ export default function MapPicker({
                 const lat = pos.coords.latitude;
                 const lng = pos.coords.longitude;
                 setTempCoords({ lat, lng });
+                void reverseGeocode(lat, lng);
 
                 if (mapInstanceRef.current && markerRef.current) {
                     mapInstanceRef.current.setView([lat, lng], 16);
@@ -286,6 +321,13 @@ export default function MapPicker({
 
             {error && <p className="text-xs text-danger mt-1">{error}</p>}
 
+            {address && (
+                <p className="text-xs text-slate-600 bg-mist/40 border border-line/70 rounded-lg px-3 py-2 flex items-start gap-2">
+                    <MapPin className="h-3.5 w-3.5 text-ocean shrink-0 mt-0.5" />
+                    <span>{address}</span>
+                </p>
+            )}
+
             {/* Modal Dialog for Interactive Map */}
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
@@ -346,26 +388,36 @@ export default function MapPicker({
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-t border-slate-200">
-                            <span className="text-xs text-slate-500 italic">
-                                *Pin dapat digeser ke lokasi presisi tambak, dermaga, atau sentra olahan Anda.
-                            </span>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleApplyLocation}
-                                    className="px-5 py-2 text-xs font-semibold rounded-md bg-ocean text-white hover:bg-navy transition-colors inline-flex items-center gap-1.5 shadow-sm"
-                                >
-                                    <Check className="h-3.5 w-3.5" />
-                                    Terapkan Lokasi
-                                </button>
+                        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 space-y-2.5">
+                            <div className="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-start gap-2">
+                                <MapPin className="h-3.5 w-3.5 text-ocean shrink-0 mt-0.5" />
+                                <span className="leading-relaxed">
+                                    {isResolvingAddress
+                                        ? 'Mengambil alamat dari koordinat peta...'
+                                        : (tempAddress || 'Klik peta atau geser pin untuk mendeteksi alamat lokasi.')}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-slate-500 italic">
+                                    *Pin dapat digeser ke lokasi presisi tambak, dermaga, atau sentra olahan Anda.
+                                </span>
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsModalOpen(false)}
+                                        className="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors"
+                                    >
+                                        Batal
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleApplyLocation}
+                                        className="px-5 py-2 text-xs font-semibold rounded-md bg-ocean text-white hover:bg-navy transition-colors inline-flex items-center gap-1.5 shadow-sm"
+                                    >
+                                        <Check className="h-3.5 w-3.5" />
+                                        Terapkan Lokasi
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -945,24 +945,40 @@ export default function MemberShow({ member }: MemberDetailProps) {
 
                             {member.application?.network_profile ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70">
-                                        <span className="text-xs text-slate font-medium">Jangkauan Pasar</span>
-                                        <p className="font-bold text-navy mt-1 capitalize">
-                                            {member.application.network_profile.market_reach || '-'}
+                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70 md:col-span-2">
+                                        <span className="text-xs text-slate font-medium">Informasi Pemasaran &amp; Jangkauan Pasar</span>
+                                        <p className="font-medium text-navy mt-1 leading-relaxed">
+                                            {member.application.network_profile.marketing_info || member.application.network_profile.market_reach || '-'}
                                         </p>
                                     </div>
                                     <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70">
-                                        <span className="text-xs text-slate font-medium">Saluran Distribusi</span>
+                                        <span className="text-xs text-slate font-medium">Wilayah Distribusi</span>
                                         <p className="font-semibold text-navy mt-1">
-                                            {Array.isArray(member.application.network_profile.distribution_channels)
-                                                ? member.application.network_profile.distribution_channels.join(', ')
+                                            {Array.isArray(member.application.network_profile.distribution_areas) && member.application.network_profile.distribution_areas.length > 0
+                                                ? member.application.network_profile.distribution_areas.join(', ')
+                                                : (Array.isArray(member.application.network_profile.distribution_channels) && member.application.network_profile.distribution_channels.length > 0
+                                                    ? member.application.network_profile.distribution_channels.join(', ')
+                                                    : '-')}
+                                        </p>
+                                    </div>
+                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70">
+                                        <span className="text-xs text-slate font-medium">Jenis Kerja Sama / Kemitraan</span>
+                                        <p className="font-semibold text-navy mt-1">
+                                            {Array.isArray(member.application.network_profile.cooperation_types) && member.application.network_profile.cooperation_types.length > 0
+                                                ? member.application.network_profile.cooperation_types.join(', ')
                                                 : '-'}
                                         </p>
                                     </div>
-                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70 md:col-span-2">
-                                        <span className="text-xs text-slate font-medium">Kemitraan yang Dibutuhkan / Dimiliki</span>
+                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70">
+                                        <span className="text-xs text-slate font-medium">Kebutuhan Pasokan / Bahan Baku</span>
                                         <p className="font-medium text-navy mt-1 leading-relaxed">
-                                            {member.application.network_profile.partnership_needs || '-'}
+                                            {member.application.network_profile.supply_needs || member.application.network_profile.partnership_needs || '-'}
+                                        </p>
+                                    </div>
+                                    <div className="p-3.5 rounded-xl bg-mist/40 border border-line/70">
+                                        <span className="text-xs text-slate font-medium">Aktivitas &amp; Jejaring Profesional</span>
+                                        <p className="font-medium text-navy mt-1 leading-relaxed">
+                                            {member.application.network_profile.professional_activities || '-'}
                                         </p>
                                     </div>
                                 </div>
@@ -1025,18 +1041,38 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                 {member.application?.locations && member.application.locations.length > 0 ? (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                         {member.application.locations.map((loc, idx) => (
-                                            <div key={idx} className="p-4 rounded-xl bg-mist/40 border border-line">
+                                            <div key={idx} className="p-4 rounded-xl bg-mist/40 border border-line space-y-1.5">
                                                 <span className="text-xs font-bold uppercase tracking-wider text-ocean">
-                                                    Lokasi {loc.kind === 'business' ? 'Usaha' : 'Kegiatan / Tambak'}
+                                                    {loc.kind === 'domicile'
+                                                        ? 'Lokasi Domisili'
+                                                        : loc.kind === 'business'
+                                                        ? 'Lokasi Usaha'
+                                                        : 'Lokasi Kegiatan / Tambak'}
                                                 </span>
-                                                <p className="font-bold text-navy mt-1">
-                                                    {loc.province || '-'}, {loc.regency || '-'}
-                                                </p>
-                                                <p className="text-xs text-slate mt-0.5">{loc.address || '-'}</p>
-                                                {loc.latitude && loc.longitude && (
-                                                    <p className="font-mono text-xs text-ocean mt-2">
-                                                        Koordinat: {loc.latitude}, {loc.longitude}
+                                                {(loc.province || loc.regency) && (
+                                                    <p className="font-bold text-navy">
+                                                        {loc.province || '-'}{loc.regency ? `, ${loc.regency}` : ''}
                                                     </p>
+                                                )}
+                                                <p className="text-xs text-navy/90 leading-relaxed">
+                                                    <span className="text-slate font-medium">Alamat: </span>
+                                                    {loc.address || '-'}
+                                                </p>
+                                                {loc.latitude && loc.longitude && (
+                                                    <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
+                                                        <p className="font-mono text-xs text-ocean">
+                                                            Koordinat: {loc.latitude}, {loc.longitude}
+                                                        </p>
+                                                        <a
+                                                            href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center gap-1 text-xs font-semibold text-ocean hover:text-navy underline"
+                                                        >
+                                                            <ExternalLink className="w-3 h-3" />
+                                                            Buka di Google Maps
+                                                        </a>
+                                                    </div>
                                                 )}
                                             </div>
                                         ))}
@@ -1234,21 +1270,149 @@ export default function MemberShow({ member }: MemberDetailProps) {
                             </div>
 
                             {/* Status Saat Ini */}
-                            <div className="p-4 rounded-xl border border-line bg-mist/40 flex items-center justify-between">
+                            <div className="p-4 rounded-xl border border-line bg-mist/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
                                     <span className="text-xs text-slate font-medium">Status Saat Ini:</span>
-                                    <div className="mt-1">
+                                    <div className="mt-1 flex flex-wrap items-center gap-2">
                                         <StatusBadge status={member.membership_status} />
+                                        {member.application?.membership_tier && (
+                                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-ocean/10 text-navy border border-ocean/20">
+                                                {member.application.membership_tier}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate">
+                                        <span>Diajukan: <strong className="text-navy">{member.application?.submitted_at || '-'}</strong></span>
+                                        <span>Disetujui: <strong className="text-navy">{member.application?.approved_at || '-'}</strong></span>
+                                        <span>NTA: <strong className="font-mono text-navy">{member.member_number || '-'}</strong></span>
                                     </div>
                                 </div>
                                 {member.application?.review_note && (
-                                    <div className="text-right max-w-md">
+                                    <div className="sm:text-right max-w-md">
                                         <span className="text-xs text-slate font-medium">Catatan Terakhir:</span>
                                         <p className="text-xs font-semibold text-navy mt-0.5">
-                                            "{member.application.review_note}"
+                                            &ldquo;{member.application.review_note}&rdquo;
                                         </p>
                                     </div>
                                 )}
+                            </div>
+
+                            {/* Ringkasan Pemeriksaan Lengkap Langkah 1-8 */}
+                            <div className="mt-6">
+                                <h4 className="font-display text-sm font-bold text-navy mb-3">
+                                    Ringkasan Kelengkapan Data Pendaftaran (Langkah 1–8)
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">1. Identitas Calon Anggota</span>
+                                            <button type="button" onClick={() => setActiveTab(1)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate">Nama: <strong className="text-navy">{member.application?.identity?.full_name || member.name}</strong> ({member.application?.identity?.nationality?.toUpperCase() || '-'})</p>
+                                        <p className="text-slate">Kontak: <strong className="text-navy">{member.application?.identity?.phone || member.phone || '-'}</strong> &bull; {member.application?.identity?.email || member.email}</p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">2. Kategori &amp; Jenis Keanggotaan</span>
+                                            <button type="button" onClick={() => setActiveTab(2)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate">Kategori: <strong className="text-navy">{member.application?.membership_category || member.application?.membership_category_custom || '-'}</strong></p>
+                                        <p className="text-slate">Jenis: <strong className="text-navy">{member.application?.membership_type || '-'}</strong> ({member.application?.applicant_type === 'institution' ? `Lembaga: ${member.application?.institution_name || '-'}` : 'Perorangan'})</p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">3. Profil Usaha &amp; Legalitas</span>
+                                            <button type="button" onClick={() => setActiveTab(3)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        {member.application?.businesses?.[0] ? (
+                                            <>
+                                                <p className="text-slate">
+                                                    {member.application.businesses[0].has_no_business ? 'Profesi: ' : 'Usaha: '}
+                                                    <strong className="text-navy">
+                                                        {member.application.businesses[0].has_no_business
+                                                            ? (member.application.businesses[0].main_job || 'Perorangan')
+                                                            : (member.application.businesses[0].name || '-')}
+                                                    </strong>
+                                                </p>
+                                                <p className="text-slate">
+                                                    Izin Legalitas: <strong className="text-navy">{member.application.businesses[0].legal_documents?.length || 0} dokumen</strong>
+                                                    {member.application.businesses[0].scale ? ` • Skala ${member.application.businesses[0].scale}` : ''}
+                                                </p>
+                                            </>
+                                        ) : (
+                                            <p className="text-slate italic">Belum ada profil usaha tercatat.</p>
+                                        )}
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">4. Aktivitas Perikanan</span>
+                                            <button type="button" onClick={() => setActiveTab(4)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate">Jumlah Komoditas/Aktivitas: <strong className="text-navy">{member.application?.fish_activities?.length || 0} item</strong></p>
+                                        <p className="text-slate truncate">
+                                            Sistem: <strong className="text-navy">{member.application?.fish_activities?.map((a) => a.farming_system).filter(Boolean).join(', ') || '-'}</strong>
+                                        </p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">5. Jaringan Bisnis &amp; Distribusi</span>
+                                            <button type="button" onClick={() => setActiveTab(5)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate truncate">Pemasaran: <strong className="text-navy">{member.application?.network_profile?.marketing_info || '-'}</strong></p>
+                                        <p className="text-slate truncate">
+                                            Distribusi: <strong className="text-navy">{Array.isArray(member.application?.network_profile?.distribution_areas) && member.application.network_profile.distribution_areas.length > 0 ? member.application.network_profile.distribution_areas.join(', ') : '-'}</strong>
+                                        </p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">6. Minat Program NSA</span>
+                                            <button type="button" onClick={() => setActiveTab(6)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate truncate">
+                                            Program Dipilih: <strong className="text-navy">{member.application?.program_interests?.map((p) => p.category).join(', ') || '-'}</strong>
+                                        </p>
+                                        <p className="text-slate">Total Pilihan: <strong className="text-navy">{member.application?.program_interests?.length || 0} program</strong></p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">7. Lokasi, Foto &amp; Dokumen</span>
+                                            <button type="button" onClick={() => setActiveTab(7)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        <p className="text-slate">
+                                            Titik Lokasi: <strong className="text-navy">{member.application?.locations?.length || 0}</strong> &bull; Foto Fasilitas: <strong className="text-navy">{member.application?.photos?.length || 0}</strong>
+                                        </p>
+                                        <p className="text-slate truncate">
+                                            Dokumen Diunggah: <strong className="text-navy">{member.documents?.length || 0} berkas</strong>
+                                            {member.documents?.length ? ` (${member.documents.map((d) => d.type.toUpperCase()).join(', ')})` : ''}
+                                        </p>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-xl border border-line bg-white space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-navy">8. Paket &amp; Pembayaran</span>
+                                            <button type="button" onClick={() => setActiveTab(8)} className="text-ocean hover:underline font-semibold">Lihat Detail</button>
+                                        </div>
+                                        {latestInvoice ? (
+                                            <>
+                                                <p className="text-slate">
+                                                    Invoice <strong className="font-mono text-navy">#{latestInvoice.number}</strong> &bull; Total: <strong className="text-navy">Rp {Number(latestInvoice.total).toLocaleString('id-ID')}</strong>
+                                                </p>
+                                                <p className="text-slate">
+                                                    Status Invoice: <strong className="text-navy uppercase">{latestInvoice.status}</strong>
+                                                    {latestPayment ? ` • Bukti Bayar: ${latestPayment.status.toUpperCase()}` : ' • Belum ada bukti bayar'}
+                                                </p>
+                                            </>
+                                        ) : (
+                                            <p className="text-slate italic">Belum ada tagihan administrasi dibuat.</p>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
 
                             {/* Timeline Review Logs */}

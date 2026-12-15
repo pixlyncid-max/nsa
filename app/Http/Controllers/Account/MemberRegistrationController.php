@@ -449,12 +449,18 @@ class MemberRegistrationController extends Controller
                     'postal_code' => $businessLocation?->postal_code ?? '',
                     'address' => $businessLocation?->address ?? '',
                 ],
-                'activity_locations' => $activityLocations->map(fn ($act) => [
-                    'id' => $act->id,
-                    'latitude' => $act->latitude !== null ? (float) $act->latitude : null,
-                    'longitude' => $act->longitude !== null ? (float) $act->longitude : null,
-                    'label' => $act->address ?? '',
-                ])->values()->all(),
+                'activity_locations' => $activityLocations->map(function ($act) {
+                    $rawAddress = (string) ($act->address ?? '');
+                    $parts = explode(' — ', $rawAddress, 2);
+
+                    return [
+                        'id' => $act->id,
+                        'latitude' => $act->latitude !== null ? (float) $act->latitude : null,
+                        'longitude' => $act->longitude !== null ? (float) $act->longitude : null,
+                        'label' => count($parts) === 2 ? $parts[0] : 'Lokasi Kegiatan',
+                        'address' => count($parts) === 2 ? $parts[1] : $rawAddress,
+                    ];
+                })->values()->all(),
                 'photos' => $application->photos->map(fn ($p) => [
                     'id' => $p->id,
                     'path' => $p->path,

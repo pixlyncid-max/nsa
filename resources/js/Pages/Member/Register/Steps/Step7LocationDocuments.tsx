@@ -25,6 +25,7 @@ interface ActivityPoint {
     latitude: number | null;
     longitude: number | null;
     label?: string;
+    address?: string;
 }
 
 interface PhotoItem {
@@ -162,13 +163,21 @@ export default function Step7LocationDocuments({
         });
     };
 
-    const handleUpdateActivityLocation = (index: number, coords: { latitude: number; longitude: number }, label?: string) => {
+    const handleUpdateActivityLocation = (
+        index: number,
+        coords: { latitude: number; longitude: number; address?: string },
+        label?: string,
+        manualAddress?: string
+    ) => {
         const nextLocations = [...activityLocations];
         nextLocations[index] = {
             ...nextLocations[index],
             latitude: coords.latitude,
             longitude: coords.longitude,
             label: label !== undefined ? label : nextLocations[index].label,
+            address: manualAddress !== undefined
+                ? manualAddress
+                : (coords.address !== undefined ? coords.address : nextLocations[index].address),
         };
         onChange({
             ...data,
@@ -469,10 +478,29 @@ export default function Step7LocationDocuments({
                             <MapPicker
                                 latitude={loc.latitude}
                                 longitude={loc.longitude}
+                                address={loc.address || ''}
                                 onChange={(coords) => handleUpdateActivityLocation(idx, coords)}
                                 label="Pilih Titik di Peta"
                                 required
                             />
+
+                            <div className="space-y-1">
+                                <label className="block text-xs font-medium text-foreground">
+                                    Alamat Titik Lokasi Peta
+                                </label>
+                                <input
+                                    type="text"
+                                    value={loc.address || ''}
+                                    onChange={(e) => handleUpdateActivityLocation(
+                                        idx,
+                                        { latitude: loc.latitude ?? -6.2088, longitude: loc.longitude ?? 106.8456 },
+                                        undefined,
+                                        e.target.value
+                                    )}
+                                    placeholder="Alamat otomatis dari peta atau ketik rincian alamat lokasi ini..."
+                                    className="w-full px-3 py-2 rounded-xl border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+                                />
+                            </div>
                         </div>
                     ))}
                 </div>

@@ -341,11 +341,17 @@ class SaveRegistrationStep
         if (is_array($activities)) {
             foreach ($activities as $act) {
                 if (isset($act['latitude'], $act['longitude']) && $act['latitude'] !== '' && $act['longitude'] !== '') {
+                    $label = trim((string) ($act['label'] ?? ''));
+                    $address = trim((string) ($act['address'] ?? ''));
+                    $combinedAddress = $address !== ''
+                        ? ($label !== '' && ! str_contains($address, $label) ? "{$label} — {$address}" : $address)
+                        : ($label !== '' ? $label : null);
+
                     $application->locations()->create([
                         'kind' => 'activity',
                         'latitude' => (float) $act['latitude'],
                         'longitude' => (float) $act['longitude'],
-                        'address' => $act['label'] ?? null,
+                        'address' => $combinedAddress,
                     ]);
                 }
             }
