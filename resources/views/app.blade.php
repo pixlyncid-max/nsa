@@ -152,6 +152,33 @@
         @inertiaHead
     </head>
     <body class="font-sans antialiased bg-white text-ink selection:bg-ocean selection:text-white min-h-screen">
-        <div id="app" data-page="{{ json_encode($page) }}">@if ($ssrFallback || $noscriptArticle)<main style="max-width:860px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;line-height:1.7;"><h1>{{ $ssrFallback['h1'] ?? $noscriptArticle['title'] ?? $seoTitle }}</h1>@if (! empty($noscriptArticle['date']) || ! empty($noscriptArticle['author']))<p>{{ trim(($noscriptArticle['date'] ?? '').' '.($noscriptArticle['author'] ?? '')) }}</p>@endif @if (! empty($ssrFallback['description']) || ! empty($noscriptArticle['excerpt']))<p>{{ $ssrFallback['description'] ?? $noscriptArticle['excerpt'] }}</p>@endif @if (! empty($noscriptArticle['body']))<p>{{ $noscriptArticle['body'] }}</p>@endif @if (! empty($ssrFallback['links']) && is_array($ssrFallback['links']))<nav aria-label="Navigasi Utama"><ul>@foreach ($ssrFallback['links'] as $link)@if (! empty($link['href']) && ! empty($link['label']))<li><a href="{{ $link['href'] }}">{{ $link['label'] }}</a></li>@endif @endforeach</ul></nav>@endif</main>@endif</div>
+        @inertia
+        @if ($ssrFallback || $noscriptArticle)
+            <noscript>
+                <main style="max-width:860px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;line-height:1.7;">
+                    <h1>{{ $ssrFallback['h1'] ?? $noscriptArticle['title'] ?? $seoTitle }}</h1>
+                    @if (! empty($noscriptArticle['date']) || ! empty($noscriptArticle['author']))
+                        <p>{{ trim(($noscriptArticle['date'] ?? '').' '.($noscriptArticle['author'] ?? '')) }}</p>
+                    @endif
+                    @if (! empty($ssrFallback['description']) || ! empty($noscriptArticle['excerpt']))
+                        <p>{{ $ssrFallback['description'] ?? $noscriptArticle['excerpt'] }}</p>
+                    @endif
+                    @if (! empty($noscriptArticle['body']))
+                        <p>{{ $noscriptArticle['body'] }}</p>
+                    @endif
+                    @if (! empty($ssrFallback['links']) && is_array($ssrFallback['links']))
+                        <nav aria-label="Navigasi Utama">
+                            <ul>
+                                @foreach ($ssrFallback['links'] as $link)
+                                    @if (! empty($link['href']) && ! empty($link['label']))
+                                        <li><a href="{{ $link['href'] }}">{{ $link['label'] }}</a></li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        </nav>
+                    @endif
+                </main>
+            </noscript>
+        @endif
     </body>
 </html>
