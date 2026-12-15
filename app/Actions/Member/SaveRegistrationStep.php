@@ -210,8 +210,17 @@ class SaveRegistrationStep
 
         if (empty($data['is_skipped']) && ! empty($data['activities']) && is_array($data['activities'])) {
             foreach ($data['activities'] as $act) {
-                // Abaikan jika seluruh kolom utama kosong
-                if (empty($act['fish_category_id']) && empty($act['farming_system']) && empty($act['production_amount'])) {
+                // Abaikan jika seluruh kolom kosong
+                if (
+                    empty($act['fish_category_id'])
+                    && empty($act['farming_system'])
+                    && ($act['production_amount'] === null || $act['production_amount'] === '')
+                    && ($act['pond_count'] === null || $act['pond_count'] === '')
+                    && empty($act['seed_need'])
+                    && empty($act['feed_need'])
+                    && empty($act['purchase_capacity'])
+                    && empty($act['notes'])
+                ) {
                     continue;
                 }
 

@@ -100,14 +100,15 @@ interface MemberDetailProps {
                 }>;
             }>;
             fish_activities: Array<{
+                fish_category_name?: string | null;
                 farming_system: string | null;
                 pond_count: number | null;
                 production_amount: number | null;
                 production_unit: string | null;
                 period: string | null;
-                seed_need: number | null;
-                feed_need: number | null;
-                purchase_capacity: number | null;
+                seed_need: string | number | null;
+                feed_need: string | number | null;
+                purchase_capacity: string | number | null;
                 notes: string | null;
             }>;
             network_profile: any;
@@ -119,6 +120,9 @@ interface MemberDetailProps {
                 kind: string;
                 province: string | null;
                 regency: string | null;
+                district?: string | null;
+                village?: string | null;
+                postal_code?: string | null;
                 address: string | null;
                 latitude: number | null;
                 longitude: number | null;
@@ -863,9 +867,15 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                     {member.application.fish_activities.map((act, idx) => (
                                         <div key={idx} className="p-4 rounded-xl border border-line bg-mist/20">
                                             <h4 className="font-display text-sm font-bold text-navy mb-3">
-                                                Aktivitas #{idx + 1}
+                                                Aktivitas {idx + 1}
                                             </h4>
                                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                                                {act.fish_category_name && (
+                                                    <div>
+                                                        <span className="text-xs text-slate font-medium">Komoditas Ikan / Udang:</span>
+                                                        <p className="font-semibold text-navy mt-0.5">{act.fish_category_name}</p>
+                                                    </div>
+                                                )}
                                                 {act.farming_system && (
                                                     <div>
                                                         <span className="text-xs text-slate font-medium">Sistem Budidaya:</span>
@@ -886,22 +896,34 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                                         </p>
                                                     </div>
                                                 )}
-                                                {act.seed_need !== null && (
+                                                {act.seed_need !== null && act.seed_need !== '' && (
                                                     <div>
                                                         <span className="text-xs text-slate font-medium">Kebutuhan Benih:</span>
-                                                        <p className="font-semibold text-navy mt-0.5">{act.seed_need} Ekor/Siklus</p>
+                                                        <p className="font-semibold text-navy mt-0.5">
+                                                            {/^\d+(\.\d+)?$/.test(String(act.seed_need).trim())
+                                                                ? `${act.seed_need} Ekor/Siklus`
+                                                                : act.seed_need}
+                                                        </p>
                                                     </div>
                                                 )}
-                                                {act.feed_need !== null && (
+                                                {act.feed_need !== null && act.feed_need !== '' && (
                                                     <div>
                                                         <span className="text-xs text-slate font-medium">Kebutuhan Pakan:</span>
-                                                        <p className="font-semibold text-navy mt-0.5">{act.feed_need} Kg/Siklus</p>
+                                                        <p className="font-semibold text-navy mt-0.5">
+                                                            {/^\d+(\.\d+)?$/.test(String(act.feed_need).trim())
+                                                                ? `${act.feed_need} Kg/Siklus`
+                                                                : act.feed_need}
+                                                        </p>
                                                     </div>
                                                 )}
-                                                {act.purchase_capacity !== null && (
+                                                {act.purchase_capacity !== null && act.purchase_capacity !== '' && (
                                                     <div>
                                                         <span className="text-xs text-slate font-medium">Kapasitas Pembelian:</span>
-                                                        <p className="font-semibold text-navy mt-0.5">{act.purchase_capacity} Ton/Bulan</p>
+                                                        <p className="font-semibold text-navy mt-0.5">
+                                                            {/^\d+(\.\d+)?$/.test(String(act.purchase_capacity).trim())
+                                                                ? `${act.purchase_capacity} Ton/Bulan`
+                                                                : act.purchase_capacity}
+                                                        </p>
                                                     </div>
                                                 )}
                                             </div>
@@ -1049,9 +1071,10 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                                         ? 'Lokasi Usaha'
                                                         : 'Lokasi Kegiatan / Tambak'}
                                                 </span>
-                                                {(loc.province || loc.regency) && (
+                                                {(loc.province || loc.regency || loc.district || loc.village) && (
                                                     <p className="font-bold text-navy">
-                                                        {loc.province || '-'}{loc.regency ? `, ${loc.regency}` : ''}
+                                                        {[loc.village, loc.district, loc.regency, loc.province].filter(Boolean).join(', ')}
+                                                        {loc.postal_code ? ` (${loc.postal_code})` : ''}
                                                     </p>
                                                 )}
                                                 <p className="text-xs text-navy/90 leading-relaxed">
