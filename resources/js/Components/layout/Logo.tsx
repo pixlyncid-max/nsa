@@ -33,7 +33,7 @@ export default function Logo({
             <BrandLogo
                 variant={dark ? 'navbar' : 'footer'}
                 withLink={false}
-                className="h-8 w-auto"
+                className="h-9 w-auto sm:h-10"
             />
         </Link>
     );

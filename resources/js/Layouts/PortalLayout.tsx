@@ -340,7 +340,7 @@ export default function PortalLayout({
             <AppToaster />
 
             {/* Header Putih (White Header) Bersama */}
-            <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-line bg-white px-4 md:px-8 shadow-xs">
+            <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 shadow-xs md:px-8">
                 {/* Bagian Kiri: Drawer Toggle (Mobile) + Logo + Teks "Portal Anggota" */}
                 <div className="flex items-center gap-3 md:gap-4">
                     <button
@@ -373,7 +373,7 @@ export default function PortalLayout({
                     <Link
                         href="/"
                         className={cx(
-                            'inline-flex items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-2 text-xs font-semibold text-navy shadow-xs transition-colors hover:border-ocean hover:bg-mist md:text-sm',
+                            'inline-flex h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 text-xs font-semibold text-navy shadow-xs transition-colors hover:border-ocean/40 hover:bg-mist md:text-sm',
                             focusRing
                         )}
                     >
@@ -406,9 +406,9 @@ export default function PortalLayout({
             </header>
 
             {/* Wadah Dua Kolom: Sidebar Kiri & Konten Kanan */}
-            <div className="flex min-h-[calc(100vh-72px)]">
+            <div className="flex min-h-[calc(100vh-4rem)]">
                 {/* Sidebar Desktop */}
-                <aside className="sticky top-18 hidden h-[calc(100vh-72px)] w-72 shrink-0 bg-navy lg:block">
+                <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 bg-navy lg:block">
                     {sidebarContent}
                 </aside>
 
