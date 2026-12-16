@@ -32,9 +32,9 @@ import {
     ShieldCheck,
     X,
 } from 'lucide-react';
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import type { Swiper as SwiperType } from 'swiper';
+import type { TimelineControls } from '@/Components/about/HistoryTimelineSwiper';
 
 const HistoryTimelineSwiper = lazy(
     () => import('@/Components/about/HistoryTimelineSwiper')
@@ -175,8 +175,12 @@ export default function About({
         },
     ];
 
-    // Swiper untuk garis waktu sejarah horizontal
-    const [historySwiper, setHistorySwiper] = useState<SwiperType | null>(null);
+    // Kontrol horizontal scroll untuk garis waktu sejarah
+    const historySectionRef = useRef<HTMLElement>(null);
+    const historyControlsRef = useRef<TimelineControls | null>(null);
+    const handleHistoryControlsReady = useCallback((controls: TimelineControls) => {
+        historyControlsRef.current = controls;
+    }, []);
 
     // Accordion Program Kerja (default buka baris pertama bila ada)
     const [openProgramId, setOpenProgramId] = useState<number | null>(
@@ -300,6 +304,7 @@ export default function About({
                             01 SEJARAH: Garis Waktu Horizontal (Swiper/Drag) + Foto Lengkung
                            ========================================================= */}
                         <section
+                            ref={historySectionRef}
                             id="sejarah"
                             aria-labelledby="heading-sejarah"
                             className="scroll-mt-32"
@@ -318,7 +323,7 @@ export default function About({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            historySwiper?.slidePrev()
+                                            historyControlsRef.current?.prev()
                                         }
                                         aria-label="Tonggak sejarah sebelumnya"
                                         className={cx(
@@ -331,7 +336,7 @@ export default function About({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            historySwiper?.slideNext()
+                                            historyControlsRef.current?.next()
                                         }
                                         aria-label="Tonggak sejarah berikutnya"
                                         className={cx(
@@ -348,7 +353,7 @@ export default function About({
                                 {t('about.history.summary') || content.history}
                             </p>
 
-                            {/* Garis Waktu Horizontal yang Bisa Digeser (Swiper/Drag) */}
+                            {/* Garis Waktu Horizontal Scroll (GSAP ScrollTrigger di Desktop, Scroll-Snap di Mobile) */}
                             <div className="mt-8">
                                 <Suspense
                                     fallback={
@@ -360,7 +365,8 @@ export default function About({
                                 >
                                     <HistoryTimelineSwiper
                                         milestones={milestones}
-                                        onSwiper={setHistorySwiper}
+                                        sectionRef={historySectionRef}
+                                        onControlsReady={handleHistoryControlsReady}
                                     />
                                 </Suspense>
                             </div>
