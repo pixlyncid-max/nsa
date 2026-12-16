@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProgramController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\ActivityPhotoController;
 use App\Http\Controllers\Admin\SiteMediaController;
 use App\Http\Controllers\Admin\SiteTextController;
 use App\Http\Controllers\Admin\StatisticController;
@@ -167,6 +168,16 @@ Route::prefix('pesan')->name('messages.')->group(function () {
     Route::get('/', [ContactMessageController::class, 'index'])->name('index');
     Route::patch('/{message}/baca', [ContactMessageController::class, 'markAsRead'])->name('read');
     Route::delete('/{message}', [ContactMessageController::class, 'destroy'])->name('destroy');
+});
+
+// ========================================================
+// Modul Foto / Gambar Kegiatan (Galeri Halaman Artikel & Berita)
+// ========================================================
+Route::prefix('foto-kegiatan')->name('activity-photos.')->group(function () {
+    Route::get('/', [ActivityPhotoController::class, 'index'])->name('index');
+    Route::post('/', [ActivityPhotoController::class, 'store'])->name('store');
+    Route::put('/{activityPhoto}', [ActivityPhotoController::class, 'update'])->name('update');
+    Route::delete('/{activityPhoto}', [ActivityPhotoController::class, 'destroy'])->name('destroy');
 });
 
 // ========================================================

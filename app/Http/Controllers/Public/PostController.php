@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\PostType;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityPhoto;
 use App\Models\ContentTranslation;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -124,11 +125,28 @@ class PostController extends Controller
             ? "Latest {$typeLabel} on Indonesian aquaculture, fish farming technology, and ".Brand::shortName().' updates.'
             : "Kumpulan {$typeLabel} terbaru seputar budidaya perikanan, teknologi akuakultur, dan kegiatan ".Brand::shortName().'.';
 
+        $activityPhotos = ActivityPhoto::query()
+            ->active()
+            ->ordered()
+            ->limit(24)
+            ->get()
+            ->map(fn (ActivityPhoto $photo) => [
+                'id' => $photo->id,
+                'title' => $photo->title,
+                'caption' => $photo->caption,
+                'location' => $photo->location,
+                'activity_date' => $photo->activity_date?->translatedFormat('d M Y'),
+                'image_url' => $photo->imageUrl(),
+            ])
+            ->filter(fn (array $item) => filled($item['image_url']))
+            ->values();
+
         return Inertia::render('Public/Post/Index', [
             'type' => $type,
             'typeLabel' => $typeLabel,
             'posts' => $posts,
             'categories' => $categories,
+            'activityPhotos' => $activityPhotos,
             'filters' => [
                 'category' => $request->input('category', ''),
                 'q' => $request->input('q', ''),

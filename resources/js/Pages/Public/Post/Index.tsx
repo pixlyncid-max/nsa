@@ -2,6 +2,7 @@ import { spring } from '@/animations/variants';
 import ArchImage from '@/Components/layout/ArchImage';
 import Container from '@/Components/layout/Container';
 import PageHeader from '@/Components/layout/PageHeader';
+import SectionHeading from '@/Components/layout/SectionHeading';
 import { GsapReveal, GsapStaggerCascade } from '@/Components/motion/GsapScroll';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
@@ -17,14 +18,16 @@ import {
     ArrowRight,
     BookOpen,
     Calendar,
+    Camera,
     ChevronLeft,
     ChevronRight,
     Clock,
+    MapPin,
     Newspaper,
     Search,
     X,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface CategoryItem {
     id: number;
@@ -50,6 +53,15 @@ interface PostItem {
     };
 }
 
+interface ActivityPhotoItem {
+    id: number;
+    title: string;
+    caption?: string | null;
+    location?: string | null;
+    activity_date?: string | null;
+    image_url: string;
+}
+
 interface PostIndexProps {
     type: 'article' | 'news' | string;
     typeLabel: string;
@@ -62,6 +74,7 @@ interface PostIndexProps {
         total: number;
     };
     categories: CategoryItem[];
+    activityPhotos?: ActivityPhotoItem[];
     filters: {
         category: string;
         q: string;
@@ -73,14 +86,41 @@ export default function Index({
     typeLabel,
     posts,
     categories = [],
+    activityPhotos = [],
     filters,
 }: PostIndexProps) {
     const { t } = useCopy();
     const { isEn, lp } = useLocale();
     const reduced = usePrefersReducedMotion();
     const [searchKeyword, setSearchKeyword] = useState(filters.q || '');
+    const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
     const currentCategory = filters.category || '';
     const basePath = lp(type === 'news' ? '/berita' : '/artikel');
+
+    useEffect(() => {
+        if (lightboxIdx === null || activityPhotos.length === 0) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setLightboxIdx(null);
+            } else if (e.key === 'ArrowRight') {
+                setLightboxIdx((prev) =>
+                    prev === null ? null : (prev + 1) % activityPhotos.length
+                );
+            } else if (e.key === 'ArrowLeft') {
+                setLightboxIdx((prev) =>
+                    prev === null
+                        ? null
+                        : (prev - 1 + activityPhotos.length) %
+                          activityPhotos.length
+                );
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [lightboxIdx, activityPhotos.length]);
+
+    const activePhoto =
+        lightboxIdx !== null ? activityPhotos[lightboxIdx] ?? null : null;
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -536,6 +576,225 @@ export default function Index({
                     </AnimatePresence>
                 )}
             </Container>
+
+            {/* Galeri Foto Kegiatan Organisasi */}
+            {activityPhotos.length > 0 ? (
+                <section
+                    id="galeri-kegiatan"
+                    aria-labelledby="heading-galeri-kegiatan"
+                    className="border-t border-line bg-mist/30 py-14 sm:py-16"
+                >
+                    <Container>
+                        <GsapReveal variant="fade-up">
+                            <SectionHeading
+                                eyebrow={
+                                    isEn
+                                        ? 'Activity Documentation'
+                                        : 'Dokumentasi Kegiatan'
+                                }
+                                title={
+                                    isEn
+                                        ? 'Activity Photo Gallery'
+                                        : 'Galeri Foto Kegiatan'
+                                }
+                                description={
+                                    isEn
+                                        ? 'Visual highlights of Nusantara Sustainable Aquatic programs, field mentoring, and member gatherings.'
+                                        : 'Dokumentasi visual kegiatan organisasi, pendampingan lapangan, dan pertemuan anggota NSA.'
+                                }
+                            />
+                        </GsapReveal>
+
+                        <GsapStaggerCascade
+                            stagger={0.06}
+                            className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                        >
+                            {activityPhotos.map((photo, idx) => (
+                                <button
+                                    key={photo.id}
+                                    type="button"
+                                    onClick={() => setLightboxIdx(idx)}
+                                    className={cx(
+                                        'group flex flex-col overflow-hidden rounded-card border border-line bg-white text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/40 hover:shadow-soft',
+                                        focusRing
+                                    )}
+                                >
+                                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-mist">
+                                        <img
+                                            src={photo.image_url}
+                                            alt={photo.title}
+                                            loading="lazy"
+                                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        />
+                                    </div>
+                                    <div className="flex flex-1 flex-col justify-between p-4">
+                                        <h3 className="line-clamp-2 font-display text-sm font-bold leading-snug text-navy group-hover:text-ocean">
+                                            {photo.title}
+                                        </h3>
+                                        {photo.activity_date || photo.location ? (
+                                            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate">
+                                                {photo.activity_date ? (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <Calendar className="h-3 w-3 text-ocean" />
+                                                        {photo.activity_date}
+                                                    </span>
+                                                ) : null}
+                                                {photo.location ? (
+                                                    <span className="inline-flex items-center gap-1 truncate">
+                                                        <MapPin className="h-3 w-3 shrink-0 text-ocean" />
+                                                        <span className="truncate">
+                                                            {photo.location}
+                                                        </span>
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                </button>
+                            ))}
+                        </GsapStaggerCascade>
+                    </Container>
+                </section>
+            ) : null}
+
+            {/* Lightbox Pratinjau Foto Kegiatan */}
+            <AnimatePresence>
+                {activePhoto ? (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={activePhoto.title}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+                    >
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setLightboxIdx(null)}
+                            className="fixed inset-0 bg-ink/80"
+                        />
+
+                        <motion.div
+                            initial={
+                                reduced ? undefined : { opacity: 0, scale: 0.96 }
+                            }
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={
+                                reduced ? undefined : { opacity: 0, scale: 0.96 }
+                            }
+                            transition={{ duration: 0.2 }}
+                            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-lift"
+                        >
+                            <div className="relative bg-navy">
+                                <img
+                                    src={activePhoto.image_url}
+                                    alt={activePhoto.title}
+                                    className="max-h-[68vh] w-full object-contain"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setLightboxIdx(null)}
+                                    aria-label={isEn ? 'Close preview' : 'Tutup pratinjau'}
+                                    className={cx(
+                                        'absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-navy shadow-soft transition-colors hover:bg-white',
+                                        focusRing
+                                    )}
+                                >
+                                    <X className="h-5 w-5" />
+                                </button>
+
+                                {activityPhotos.length > 1 ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setLightboxIdx((prev) =>
+                                                    prev === null
+                                                        ? 0
+                                                        : (prev -
+                                                              1 +
+                                                              activityPhotos.length) %
+                                                          activityPhotos.length
+                                                )
+                                            }
+                                            aria-label={
+                                                isEn
+                                                    ? 'Previous photo'
+                                                    : 'Foto sebelumnya'
+                                            }
+                                            className={cx(
+                                                'absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-navy shadow-soft transition-colors hover:bg-white',
+                                                focusRing
+                                            )}
+                                        >
+                                            <ChevronLeft className="h-5 w-5" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setLightboxIdx((prev) =>
+                                                    prev === null
+                                                        ? 0
+                                                        : (prev + 1) %
+                                                          activityPhotos.length
+                                                )
+                                            }
+                                            aria-label={
+                                                isEn
+                                                    ? 'Next photo'
+                                                    : 'Foto berikutnya'
+                                            }
+                                            className={cx(
+                                                'absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-navy shadow-soft transition-colors hover:bg-white',
+                                                focusRing
+                                            )}
+                                        >
+                                            <ChevronRight className="h-5 w-5" />
+                                        </button>
+                                    </>
+                                ) : null}
+                            </div>
+
+                            <div className="p-5 sm:p-6">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 className="font-display text-lg font-bold text-navy sm:text-xl">
+                                        {activePhoto.title}
+                                    </h3>
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate">
+                                        <Camera className="h-3.5 w-3.5 text-ocean" />
+                                        {(lightboxIdx ?? 0) + 1} /{' '}
+                                        {activityPhotos.length}
+                                    </span>
+                                </div>
+
+                                {activePhoto.activity_date ||
+                                activePhoto.location ? (
+                                    <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate">
+                                        {activePhoto.activity_date ? (
+                                            <span className="inline-flex items-center gap-1">
+                                                <Calendar className="h-3.5 w-3.5 text-ocean" />
+                                                {activePhoto.activity_date}
+                                            </span>
+                                        ) : null}
+                                        {activePhoto.location ? (
+                                            <span className="inline-flex items-center gap-1">
+                                                <MapPin className="h-3.5 w-3.5 text-ocean" />
+                                                {activePhoto.location}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+
+                                {activePhoto.caption ? (
+                                    <p className="mt-3 text-sm leading-relaxed text-ink">
+                                        {activePhoto.caption}
+                                    </p>
+                                ) : null}
+                            </div>
+                        </motion.div>
+                    </div>
+                ) : null}
+            </AnimatePresence>
         </PublicLayout>
     );
 }

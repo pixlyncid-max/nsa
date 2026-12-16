@@ -6,6 +6,7 @@ import {
     Activity,
     Building2,
     Calendar,
+    Camera,
     ChartColumn,
     CreditCard,
     Fish,
@@ -86,6 +87,11 @@ const mainSections: SidebarSection[] = [
                 label: 'Berita & Artikel',
                 href: '/admin/pos',
                 icon: Newspaper,
+            },
+            {
+                label: 'Foto / Gambar Kegiatan',
+                href: '/admin/foto-kegiatan',
+                icon: Camera,
             },
             {
                 label: 'Program Kerja',
