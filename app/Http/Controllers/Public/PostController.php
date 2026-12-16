@@ -11,6 +11,7 @@ use App\Models\PostCategory;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -125,21 +126,28 @@ class PostController extends Controller
             ? "Latest {$typeLabel} on Indonesian aquaculture, fish farming technology, and ".Brand::shortName().' updates.'
             : "Kumpulan {$typeLabel} terbaru seputar budidaya perikanan, teknologi akuakultur, dan kegiatan ".Brand::shortName().'.';
 
-        $activityPhotos = ActivityPhoto::query()
-            ->active()
-            ->ordered()
-            ->limit(24)
-            ->get()
-            ->map(fn (ActivityPhoto $photo) => [
-                'id' => $photo->id,
-                'title' => $photo->title,
-                'caption' => $photo->caption,
-                'location' => $photo->location,
-                'activity_date' => $photo->activity_date?->translatedFormat('d M Y'),
-                'image_url' => $photo->imageUrl(),
-            ])
-            ->filter(fn (array $item) => filled($item['image_url']))
-            ->values();
+        $activityPhotos = collect();
+        try {
+            if (Schema::hasTable('activity_photos')) {
+                $activityPhotos = ActivityPhoto::query()
+                    ->active()
+                    ->ordered()
+                    ->limit(24)
+                    ->get()
+                    ->map(fn (ActivityPhoto $photo) => [
+                        'id' => $photo->id,
+                        'title' => $photo->title,
+                        'caption' => $photo->caption,
+                        'location' => $photo->location,
+                        'activity_date' => $photo->activity_date?->translatedFormat('d M Y'),
+                        'image_url' => $photo->imageUrl(),
+                    ])
+                    ->filter(fn (array $item) => filled($item['image_url']))
+                    ->values();
+            }
+        } catch (\Throwable) {
+            $activityPhotos = collect();
+        }
 
         return Inertia::render('Public/Post/Index', [
             'type' => $type,
