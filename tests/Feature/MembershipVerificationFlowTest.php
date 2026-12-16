@@ -335,11 +335,10 @@ class MembershipVerificationFlowTest extends TestCase
         $this->assertEquals('paid', $this->invoice->status);
         $this->assertEquals('confirmed', $payment->status);
 
-        // NTA terbit dengan format NSA-YYYY-00001
+        // NTA terbit dengan format NSA-KodeWilayah-Jabatan-YYYY-00001
         $currentYear = date('Y');
-        $expectedPrefix = Brand::shortName().'-'.$currentYear.'-';
         $this->assertNotNull($this->user->member_number);
-        $this->assertStringStartsWith($expectedPrefix, $this->user->member_number);
+        $this->assertMatchesRegularExpression('/^'.preg_quote(Brand::shortName(), '/').'-\d{2}-[A-Z]{2,4}-'.$currentYear.'-00001$/', (string) $this->user->member_number);
 
         // Email approved terkirim
         Mail::assertSent(MemberApprovedMail::class, function ($mail) {
@@ -498,7 +497,7 @@ class MembershipVerificationFlowTest extends TestCase
         $user3->refresh();
 
         $year = date('Y');
-        $prefix = Brand::shortName().'-'.$year.'-';
+        $prefix = Brand::shortName().'-00-UMM-'.$year.'-';
 
         $this->assertEquals($prefix.'00001', $user1->member_number);
         $this->assertEquals($prefix.'00002', $user2->member_number);

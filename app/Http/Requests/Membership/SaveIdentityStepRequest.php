@@ -47,6 +47,7 @@ class SaveIdentityStepRequest extends FormRequest
             'birth_date' => ['required', 'date', 'before:today'],
             'phone' => ['required', 'string', 'max:25'],
             'email' => ['required', 'email', 'max:255'],
+            'avatar_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ];
 
         if ($nationality === 'wni') {
@@ -86,6 +87,9 @@ class SaveIdentityStepRequest extends FormRequest
             'phone.required' => 'Nomor telepon / WhatsApp aktif wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
+            'avatar_file.image' => 'Berkas foto profil harus berupa gambar.',
+            'avatar_file.mimes' => 'Format foto profil harus JPG, PNG, atau WEBP.',
+            'avatar_file.max' => 'Ukuran foto profil maksimal 2 MB.',
             'nik.required' => 'Nomor Induk Kependudukan (NIK) wajib diisi untuk WNI.',
             'nik.digits' => 'NIK harus berjumlah tepat 16 digit angka.',
             'province_id.required' => 'Pilih provinsi domisili KTP Anda.',

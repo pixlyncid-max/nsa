@@ -4,10 +4,13 @@ import PrimaryButton from '@/Components/ui/PrimaryButton';
 import TextInput from '@/Components/ui/TextInput';
 import AuthLayout from '@/Layouts/AuthLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowRight, Lock, Mail, Phone, User as UserIcon } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { ArrowRight, Eye, EyeOff, Mail, Phone, User as UserIcon } from 'lucide-react';
+import { FormEventHandler, useState } from 'react';
 
 export default function Register() {
+    const [showPassword, setShowPassword] = useState(false);
+    const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -102,7 +105,7 @@ export default function Register() {
                     <div className="relative">
                         <TextInput
                             id="password"
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={data.password}
                             placeholder="Minimal 8 karakter"
@@ -111,11 +114,21 @@ export default function Register() {
                             onChange={(e) =>
                                 setData('password', e.target.value)
                             }
+                            className="pr-10"
                             required
                         />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate/50">
-                            <Lock className="h-4 w-4" />
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate/60 hover:text-navy transition-colors"
+                        >
+                            {showPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                            ) : (
+                                <Eye className="h-4 w-4" />
+                            )}
+                        </button>
                     </div>
                     <InputError message={errors.password} />
                 </div>
@@ -129,7 +142,7 @@ export default function Register() {
                     <div className="relative">
                         <TextInput
                             id="password_confirmation"
-                            type="password"
+                            type={showPasswordConfirmation ? 'text' : 'password'}
                             name="password_confirmation"
                             value={data.password_confirmation}
                             placeholder="Ketik ulang kata sandi"
@@ -138,11 +151,21 @@ export default function Register() {
                             onChange={(e) =>
                                 setData('password_confirmation', e.target.value)
                             }
+                            className="pr-10"
                             required
                         />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate/50">
-                            <Lock className="h-4 w-4" />
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowPasswordConfirmation((prev) => !prev)}
+                            aria-label={showPasswordConfirmation ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate/60 hover:text-navy transition-colors"
+                        >
+                            {showPasswordConfirmation ? (
+                                <EyeOff className="h-4 w-4" />
+                            ) : (
+                                <Eye className="h-4 w-4" />
+                            )}
+                        </button>
                     </div>
                     <InputError message={errors.password_confirmation} />
                 </div>

@@ -14,6 +14,7 @@ use App\Models\MemberNetworkProfile;
 use App\Models\MembershipFeeItem;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class SaveRegistrationStep
 {
@@ -114,11 +115,21 @@ class SaveRegistrationStep
             $identityData
         );
 
-        // Sinkronisasi data dasar ke tabel users
-        $user->update([
+        // Sinkronisasi data dasar & foto profil ke tabel users
+        $userUpdates = [
             'name' => $data['full_name'] ?? $user->name,
             'phone' => $data['phone'] ?? $user->phone,
-        ]);
+        ];
+
+        if (request()->hasFile('avatar_file')) {
+            $oldAvatar = $user->getRawOriginal('avatar');
+            if ($oldAvatar && Storage::disk('public')->exists($oldAvatar)) {
+                Storage::disk('public')->delete($oldAvatar);
+            }
+            $userUpdates['avatar'] = request()->file('avatar_file')->store("avatars/{$user->id}", 'public');
+        }
+
+        $user->update($userUpdates);
     }
 
     /**

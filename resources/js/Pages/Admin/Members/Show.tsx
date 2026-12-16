@@ -1569,7 +1569,7 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                 Penerbitan Nomor Anggota Resmi (NTA)
                             </p>
                             Sistem akan secara otomatis menerbitkan Nomor Tanda Anggota unik dengan format{' '}
-                            <strong className="font-mono text-emerald-900">NSA-YYYY-00001</strong>, menandai status invoice menjadi <strong>PAID</strong>, memperbarui status menjadi <strong>Disetujui (Approved)</strong>, dan mengirimkan email konfirmasi ke <strong>{member.email}</strong>.
+                            <strong className="font-mono text-emerald-900">NSA-KodeWilayah-Jabatan-YYYY-00001</strong>, menandai status invoice menjadi <strong>PAID</strong>, memperbarui status menjadi <strong>Disetujui (Approved)</strong>, dan mengirimkan email konfirmasi ke <strong>{member.email}</strong>.
                         </div>
 
                         <div>

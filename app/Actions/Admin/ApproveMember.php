@@ -27,7 +27,7 @@ class ApproveMember
     public function execute(User $user, User $admin, ?string $note = null, ?string $membershipTier = null): User
     {
         return DB::transaction(function () use ($user, $admin, $note, $membershipTier) {
-            $memberNumber = $this->generateMemberNumber();
+            $memberNumber = $this->generateMemberNumber($user);
 
             // Update user model
             $user->update([
@@ -108,26 +108,30 @@ class ApproveMember
     }
 
     /**
-     * Buat nomor anggota unik berformat {brand}-YYYY-00001
+     * Buat nomor anggota unik berformat NSA-{KodeWilayah}-{Jabatan}-{TahunBergabung}-{Urutan}
+     * (Jabatan = singkatan kategori kegiatan utama dari Langkah 2).
      */
-    public function generateMemberNumber(): string
+    public function generateMemberNumber(?User $user = null): string
     {
         $year = now()->format('Y');
         $shortName = Brand::shortName();
-        $prefix = "{$shortName}-{$year}-";
+        $regionCode = $this->resolveRegionCode($user);
+        $roleCode = $this->resolveCategoryAbbreviation($user);
 
-        // Hitung urutan berdasarkan nomor yang sudah ada pada tahun berjalan dengan pessimistic lock
-        $lastNumber = User::where('member_number', 'like', "{$prefix}%")
+        // Hitung urutan berdasarkan nomor anggota pada tahun berjalan dengan pessimistic lock
+        $existingNumbers = User::where('member_number', 'like', "{$shortName}-%-{$year}-%")
             ->lockForUpdate()
-            ->orderByDesc('member_number')
-            ->value('member_number');
+            ->pluck('member_number');
 
-        if ($lastNumber && preg_match('/^[A-Z0-9]+-'.preg_quote($year, '/').'-(\d{5})$/', $lastNumber, $matches)) {
-            $nextSeq = (int) $matches[1] + 1;
-        } else {
-            $nextSeq = 1;
+        $maxSeq = 0;
+        foreach ($existingNumbers as $num) {
+            if (is_string($num) && preg_match('/-(\d{5})$/', $num, $matches)) {
+                $maxSeq = max($maxSeq, (int) $matches[1]);
+            }
         }
 
+        $nextSeq = $maxSeq + 1;
+        $prefix = "{$shortName}-{$regionCode}-{$roleCode}-{$year}-";
         $candidate = $prefix.str_pad((string) $nextSeq, 5, '0', STR_PAD_LEFT);
 
         while (User::where('member_number', $candidate)->exists()) {
@@ -136,5 +140,81 @@ class ApproveMember
         }
 
         return $candidate;
+    }
+
+    protected function resolveRegionCode(?User $user): string
+    {
+        if (! $user) {
+            return '00';
+        }
+
+        $app = $user->application;
+        $provinceId = null;
+
+        if ($app) {
+            $bizLoc = $app->locations()->where('kind', 'business')->first();
+            $domLoc = $app->locations()->where('kind', 'domicile')->first();
+            $provinceId = $bizLoc?->province_id
+                ?? $domLoc?->province_id
+                ?? ($app->identity?->ktp_address['province_id'] ?? null);
+        }
+
+        $provinceId = $provinceId
+            ?? $user->business?->province_id
+            ?? $user->profile?->province_id;
+
+        if (! $provinceId) {
+            return '00';
+        }
+
+        return str_pad((string) $provinceId, 2, '0', STR_PAD_LEFT);
+    }
+
+    protected function resolveCategoryAbbreviation(?User $user): string
+    {
+        $app = $user?->application;
+        $rawCategory = trim((string) ($app?->membership_category ?? ''));
+
+        if ($rawCategory === 'Lainnya' && ! empty($app?->membership_category_custom)) {
+            $rawCategory = trim((string) $app->membership_category_custom);
+        }
+
+        if ($rawCategory === '') {
+            return 'UMM';
+        }
+
+        $lower = strtolower($rawCategory);
+        if (str_contains($lower, 'pembudidaya')) {
+            return 'PBD';
+        }
+        if (str_contains($lower, 'pembenih')) {
+            return 'PMB';
+        }
+        if (str_contains($lower, 'pengolah') || str_contains($lower, 'pemasar')) {
+            return 'PPH';
+        }
+        if (str_contains($lower, 'pakan') || str_contains($lower, 'sarana') || str_contains($lower, 'prasarana')) {
+            return 'PSP';
+        }
+        if (str_contains($lower, 'buyer') || str_contains($lower, 'ekspor')) {
+            return 'BYR';
+        }
+        if (str_contains($lower, 'akademisi') || str_contains($lower, 'peneliti') || str_contains($lower, 'konsultan')) {
+            return 'APK';
+        }
+
+        $words = preg_split('/[\s,&\/-]+/', strtoupper($rawCategory), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $abbr = '';
+        foreach ($words as $w) {
+            if (in_array($w, ['DAN', 'DI', 'KE', 'DARI', 'ATAU'], true)) {
+                continue;
+            }
+            $abbr .= substr($w, 0, 1);
+            if (strlen($abbr) >= 3) {
+                break;
+            }
+        }
+
+        return $abbr !== '' ? $abbr : 'UMM';
     }
 }

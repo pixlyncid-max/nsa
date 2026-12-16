@@ -330,7 +330,14 @@ class MemberRegistrationController extends Controller
         if (! $identity || empty($identity->full_name) || empty($identity->birth_date) || empty($identity->phone)) {
             $missingItems['Langkah 1 (Identitas)'] = ['Nama, tanggal lahir, dan kontak wajib lengkap'];
         }
-        if (empty($application->membership_category) || ($types->isNotEmpty() && empty($application->membership_type_id))) {
+        $selectedCategoryModel = $application->membership_category
+            ? MembershipCategory::where('name', $application->membership_category)->first()
+            : null;
+        $hasTypesForSelectedCategory = $selectedCategoryModel
+            ? $types->where('category_id', $selectedCategoryModel->id)->isNotEmpty()
+            : false;
+
+        if (empty($application->membership_category) || ($hasTypesForSelectedCategory && empty($application->membership_type_id))) {
             $missingItems['Langkah 2 (Kategori)'] = ['Kategori dan jenis keanggotaan wajib dipilih'];
         }
         if (! $primaryBusiness || (! $primaryBusiness->has_no_business && empty($primaryBusiness->name))) {
@@ -359,6 +366,7 @@ class MemberRegistrationController extends Controller
         $draft = [
             // 9 Langkah Baru
             'identitas' => [
+                'avatar_url' => $user->avatar ? \App\Support\PublicMediaUrl::resolve($user->avatar) : null,
                 'nationality' => $identity?->nationality ?? 'wni',
                 'full_name' => $identity?->full_name ?? $user->name,
                 'gender' => $identity?->gender ?? 'male',

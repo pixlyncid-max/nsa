@@ -68,10 +68,29 @@ export default function Step2Category({
     const applicantType = data.applicant_type || 'individual';
     const isCustomCategory = data.membership_category === 'Lainnya';
 
+    const selectedCategoryObj = activeCategories.find((c) => c.name === data.membership_category);
+    const filteredMembershipTypes = selectedCategoryObj
+        ? membershipTypes.filter((t) => Number(t.category_id) === Number(selectedCategoryObj.id))
+        : [];
+
     const handleFieldChange = (field: string, value: any) => {
         onChange({
             ...data,
             [field]: value,
+        });
+    };
+
+    const handleCategorySelect = (categoryName: string) => {
+        const nextCat = activeCategories.find((c) => c.name === categoryName);
+        const nextTypes = nextCat
+            ? membershipTypes.filter((t) => Number(t.category_id) === Number(nextCat.id))
+            : [];
+        const stillValid = nextTypes.some((t) => Number(t.id) === Number(data.membership_type_id));
+
+        onChange({
+            ...data,
+            membership_category: categoryName,
+            membership_type_id: stillValid ? data.membership_type_id : null,
         });
     };
 
@@ -81,89 +100,12 @@ export default function Step2Category({
             <div className="border-b border-border/60 pb-3">
                 <h3 className="text-base font-semibold text-foreground">Kategori dan Jenis Keanggotaan</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                    Tentukan bidang fokus kegiatan Anda dan status pendaftaran keanggotaan.
+                    Tentukan status pendaftaran, bidang fokus kegiatan utama, serta jenis keanggotaan Anda.
                 </p>
             </div>
 
-            {/* Bagian 1: Kategori Kegiatan (Kartu Pilihan) */}
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        Kategori Kegiatan Utama <span className="text-danger">*</span>
-                    </label>
-                    <span className="text-[11px] text-muted-foreground">
-                        Pilih 1 bidang yang paling mewakili aktivitas Anda
-                    </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {activeCategories.map((cat) => {
-                        const isSelected = data.membership_category === cat.name;
-                        return (
-                            <button
-                                key={cat.id || cat.name}
-                                type="button"
-                                onClick={() => handleFieldChange('membership_category', cat.name)}
-                                className={`text-left p-3.5 rounded-2xl border transition-all relative flex flex-col justify-between ${
-                                    isSelected
-                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm'
-                                        : 'border-border/70 bg-card hover:border-border hover:bg-muted/30'
-                                }`}
-                            >
-                                <div>
-                                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                                        <span className="text-xs font-semibold text-foreground">
-                                            {cat.name}
-                                        </span>
-                                        {isSelected && (
-                                            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                                        )}
-                                    </div>
-                                    {cat.description && (
-                                        <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-                                            {cat.description}
-                                        </p>
-                                    )}
-                                </div>
-                            </button>
-                        );
-                    })}
-                </div>
-                {errors.membership_category && (
-                    <p className="text-xs text-danger mt-1">{errors.membership_category}</p>
-                )}
-
-                {/* Input Isian jika Kategori 'Lainnya' dipilih */}
-                <AnimatePresence>
-                    {isCustomCategory && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="pt-2 overflow-hidden"
-                        >
-                            <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 max-w-lg">
-                                <label className="block text-xs font-medium text-foreground mb-1.5">
-                                    Sebutkan Kategori / Bidang Kegiatan Anda <span className="text-danger">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    value={data.membership_category_custom || ''}
-                                    onChange={(e) => handleFieldChange('membership_category_custom', e.target.value)}
-                                    placeholder="Contoh: Logistik Rantai Dingin, Eksportir Pakan Alami, dll."
-                                    className="w-full text-xs rounded-lg border border-border bg-background px-3 py-2 text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-                                />
-                                {errors.membership_category_custom && (
-                                    <p className="text-xs text-danger mt-1">{errors.membership_category_custom}</p>
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            {/* Bagian 2: Status Pendaftar (Individu vs Perwakilan Lembaga) */}
-            <div className="bg-card rounded-2xl border border-border/60 p-5 space-y-4 shadow-sm">
+            {/* Bagian 1: Status Pendaftar (Individu vs Perwakilan Lembaga) */}
+            <div className="bg-card rounded-2xl border border-line p-5 space-y-4 shadow-sm">
                 <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                         Status Pendaftar <span className="text-danger">*</span>
@@ -263,20 +205,97 @@ export default function Step2Category({
                 </AnimatePresence>
             </div>
 
-            {/* Bagian 3: Jenis Keanggotaan (Dari membership_types / AD/ART) */}
-            {membershipTypes.length > 0 && (
+            {/* Bagian 2: Kategori Kegiatan Utama (Kartu Pilihan) */}
+            <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Kategori Kegiatan Utama <span className="text-danger">*</span>
+                    </label>
+                    <span className="text-[11px] text-muted-foreground">
+                        Pilih 1 bidang yang paling mewakili aktivitas Anda
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {activeCategories.map((cat) => {
+                        const isSelected = data.membership_category === cat.name;
+                        return (
+                            <button
+                                key={cat.id || cat.name}
+                                type="button"
+                                onClick={() => handleCategorySelect(cat.name)}
+                                className={`text-left p-3.5 rounded-2xl border transition-all relative flex flex-col justify-between ${
+                                    isSelected
+                                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm'
+                                        : 'border-border/70 bg-card hover:border-border hover:bg-muted/30'
+                                }`}
+                            >
+                                <div>
+                                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                                        <span className="text-xs font-semibold text-foreground">
+                                            {cat.name}
+                                        </span>
+                                        {isSelected && (
+                                            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                                        )}
+                                    </div>
+                                    {cat.description && (
+                                        <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                                            {cat.description}
+                                        </p>
+                                    )}
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+                {errors.membership_category && (
+                    <p className="text-xs text-danger mt-1">{errors.membership_category}</p>
+                )}
+
+                {/* Input Isian jika Kategori 'Lainnya' dipilih */}
+                <AnimatePresence>
+                    {isCustomCategory && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="pt-2 overflow-hidden"
+                        >
+                            <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 max-w-lg">
+                                <label className="block text-xs font-medium text-foreground mb-1.5">
+                                    Sebutkan Kategori / Bidang Kegiatan Anda <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.membership_category_custom || ''}
+                                    onChange={(e) => handleFieldChange('membership_category_custom', e.target.value)}
+                                    placeholder="Contoh: Logistik Rantai Dingin, Eksportir Pakan Alami, dll."
+                                    className="w-full text-xs rounded-lg border border-border bg-background px-3 py-2 text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                                />
+                                {errors.membership_category_custom && (
+                                    <p className="text-xs text-danger mt-1">{errors.membership_category_custom}</p>
+                                )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+
+            {/* Bagian 3: Jenis Keanggotaan (Hanya muncul jika kategori terpilih memiliki jenis keanggotaan) */}
+            {filteredMembershipTypes.length > 0 && (
                 <div className="space-y-3">
                     <div>
                         <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                             Jenis Keanggotaan Sesuai AD/ART <span className="text-danger">*</span>
                         </label>
                         <p className="text-xs text-muted-foreground">
-                            Pilih klasifikasi hak dan kewajiban keanggotaan dalam organisasi.
+                            Pilih klasifikasi hak dan kewajiban keanggotaan sesuai kategori yang Anda pilih.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {membershipTypes.map((type) => {
+                        {filteredMembershipTypes.map((type) => {
                             const isSelected = Number(data.membership_type_id) === Number(type.id);
                             return (
                                 <button

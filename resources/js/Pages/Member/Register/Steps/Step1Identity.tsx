@@ -1,11 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Phone, Mail, Calendar, MapPin, Globe, CreditCard, Shield, Clock, AlertCircle } from 'lucide-react';
+import { User, Phone, Mail, Calendar, MapPin, Globe, CreditCard, Shield, Clock, AlertCircle, Camera } from 'lucide-react';
 import RegionSelect from '@/Components/form/RegionSelect';
 
 interface Step1Props {
     data: {
         nationality?: 'wni' | 'wna' | string;
+        avatar_url?: string | null;
+        avatar_file?: File | null;
         full_name?: string;
         gender?: 'male' | 'female' | string;
         birth_place?: string;
@@ -56,12 +58,22 @@ export default function Step1Identity({
     requireKtpForWni = true,
 }: Step1Props) {
     const nationality = data.nationality || 'wni';
+    const avatarInputRef = useRef<HTMLInputElement | null>(null);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(data.avatar_url || null);
 
     const handleFieldChange = (field: string, value: any) => {
         onChange({
             ...data,
             [field]: value,
         });
+    };
+
+    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const previewUrl = URL.createObjectURL(file);
+        setAvatarPreview(previewUrl);
+        handleFieldChange('avatar_file', file);
     };
 
     // Usia: tampil otomatis dari tanggal lahir (hanya baca, tanpa input)
@@ -86,6 +98,49 @@ export default function Step1Identity({
                 <p className="text-xs text-muted-foreground mt-0.5">
                     Isi sesuai dokumen identitas Anda (KTP untuk WNI, Paspor untuk WNA).
                 </p>
+            </div>
+
+            {/* Foto Profil */}
+            <div className="p-4 rounded-2xl border border-line bg-mist/30 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-soft bg-white flex items-center justify-center shrink-0">
+                    {avatarPreview || data.avatar_url ? (
+                        <img
+                            src={avatarPreview || data.avatar_url || ''}
+                            alt="Foto Profil"
+                            className="w-full h-full object-cover"
+                        />
+                    ) : (
+                        <User className="w-8 h-8 text-slate/50" />
+                    )}
+                </div>
+                <div className="flex-1 space-y-1.5">
+                    <label className="block text-xs font-semibold text-foreground">
+                        Foto Profil Anggota <span className="text-muted-foreground font-normal">(Opsional)</span>
+                    </label>
+                    <p className="text-[11px] text-muted-foreground">
+                        Unggah foto wajah terbaru (JPG, PNG, atau WEBP, maks. 2 MB) untuk profil &amp; Kartu Tanda Anggota (KTA).
+                    </p>
+                    <div className="flex items-center gap-2 pt-0.5">
+                        <input
+                            ref={avatarInputRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => avatarInputRef.current?.click()}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-white hover:bg-mist text-xs font-semibold text-navy transition-colors shadow-xs"
+                        >
+                            <Camera className="w-3.5 h-3.5 text-ocean" />
+                            <span>{avatarPreview || data.avatar_url ? 'Ganti Foto Profil' : 'Pilih Foto Profil'}</span>
+                        </button>
+                    </div>
+                    {errors.avatar_file && (
+                        <p className="text-xs text-danger mt-1">{errors.avatar_file}</p>
+                    )}
+                </div>
             </div>
 
             {/* Segmented Control: Kewarganegaraan */}
