@@ -3,9 +3,6 @@ import Container from '@/Components/layout/Container';
 import ImageMask from '@/Components/layout/ImageMask';
 import PageHeader from '@/Components/layout/PageHeader';
 import SectionHeading from '@/Components/layout/SectionHeading';
-import StickyIndex, {
-    type StickyIndexItem,
-} from '@/Components/layout/StickyIndex';
 import ContourPattern from '@/Components/motion/ContourPattern';
 import CountUp from '@/Components/motion/CountUp';
 import Button from '@/Components/ui/Button';
@@ -94,15 +91,6 @@ interface AboutProps {
     milestones?: MilestoneProp[];
 }
 
-const CHAPTERS: StickyIndexItem[] = [
-    { id: 'sejarah', index: '01', label: 'Sejarah' },
-    { id: 'visi-misi', index: '02', label: 'Visi & Misi' },
-    { id: 'program-kerja', index: '03', label: 'Program Kerja' },
-    { id: 'nilai', index: '04', label: 'Nilai' },
-    { id: 'legalitas', index: '05', label: 'Legalitas' },
-    { id: 'tim', index: '06', label: 'Tim' },
-];
-
 function parseStatValue(raw: string): { num: number; suffix: string } | null {
     const match = raw.trim().match(/^(\d+)(.*)$/);
     if (!match) return null;
@@ -145,24 +133,6 @@ export default function About({
               ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
 
     const hasLegalities = legalities.length > 0;
-
-    const rawChapters: StickyIndexItem[] = isEn
-        ? [
-              { id: 'sejarah', index: '01', label: 'History' },
-              { id: 'visi-misi', index: '02', label: 'Vision & Mission' },
-              { id: 'program-kerja', index: '03', label: 'Programs' },
-              { id: 'nilai', index: '04', label: 'Values' },
-              { id: 'legalitas', index: '05', label: 'Legalities' },
-              { id: 'tim', index: '06', label: 'Leadership' },
-          ]
-        : CHAPTERS;
-
-    const chapters: StickyIndexItem[] = rawChapters
-        .filter((chapter) => hasLegalities || chapter.id !== 'legalitas')
-        .map((chapter, idx) => ({
-            ...chapter,
-            index: String(idx + 1).padStart(2, '0'),
-        }));
 
     const missions = [
         t('about.mission.1'),
@@ -323,22 +293,9 @@ export default function About({
                 </div>
             </PageHeader>
 
-            {/* Mobile: Indeks Menjadi Baris Tab yang Bisa Digeser di Bawah Header */}
-            <StickyIndex items={chapters} variant="mobile-bar" />
-
-            {/* Tata Letak Bab Panjang: StickyIndex Kiri (Desktop) + 6 Bab di Kanan */}
+            {/* Konten Tentang Kami sejajar penuh dengan lebar container Hero Section */}
             <Container className="py-12 lg:py-16">
-                <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-                    {/* Kolom Kiri (3 kolom): StickyIndex Scrollspy Desktop */}
-                    <aside className="hidden lg:col-span-3 lg:block">
-                        <StickyIndex
-                            items={chapters}
-                            title={isEn ? 'About Us Index' : 'Indeks Tentang Kami'}
-                        />
-                    </aside>
-
-                    {/* Kolom Kanan (9 kolom): 6 Bab Panjang */}
-                    <div className="min-w-0 space-y-20 lg:col-span-9 lg:space-y-24">
+                <div className="min-w-0 space-y-20 lg:space-y-24">
                         {/* =========================================================
                             01 SEJARAH: Garis Waktu Horizontal (Swiper/Drag) + Foto Lengkung
                            ========================================================= */}
@@ -914,7 +871,6 @@ export default function About({
                                 </div>
                             </div>
                         </section>
-                    </div>
                 </div>
             </Container>
 
