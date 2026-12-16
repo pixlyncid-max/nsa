@@ -251,7 +251,7 @@ export default function MembersIndex({
                         { key: '', label: 'Semua Data', count: (tabCounts?.verifikasi_awal ?? 0) + (tabCounts?.menunggu_pembayaran ?? 0) + (tabCounts?.menunggu_persetujuan ?? 0) + (tabCounts?.disetujui ?? 0) + (tabCounts?.ditolak ?? 0) },
                         { key: 'verifikasi_awal', label: '1. Verifikasi Awal', count: tabCounts?.verifikasi_awal ?? 0, badgeClass: 'bg-amber-100 text-amber-800' },
                         { key: 'menunggu_pembayaran', label: '2. Menunggu Pembayaran', count: tabCounts?.menunggu_pembayaran ?? 0, badgeClass: 'bg-blue-100 text-blue-800' },
-                        { key: 'menunggu_persetujuan', label: '3. Menunggu Persetujuan', count: tabCounts?.menunggu_persetujuan ?? 0, badgeClass: 'bg-purple-100 text-purple-800' },
+                        { key: 'menunggu_persetujuan', label: '3. Menunggu Persetujuan', count: tabCounts?.menunggu_persetujuan ?? 0, badgeClass: 'bg-ocean/10 text-ocean' },
                         { key: 'disetujui', label: '4. Disetujui', count: tabCounts?.disetujui ?? 0, badgeClass: 'bg-emerald-100 text-emerald-800' },
                         { key: 'ditolak', label: '5. Ditolak / Revisi', count: tabCounts?.ditolak ?? 0, badgeClass: 'bg-rose-100 text-rose-800' },
                     ].map((tab) => {

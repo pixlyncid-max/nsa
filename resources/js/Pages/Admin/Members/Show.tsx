@@ -1209,7 +1209,7 @@ export default function MemberShow({ member }: MemberDetailProps) {
                                                     latestInvoice.status === 'paid'
                                                         ? 'bg-emerald-100 text-emerald-800'
                                                         : latestInvoice.status === 'waiting_confirmation'
-                                                        ? 'bg-purple-100 text-purple-800'
+                                                        ? 'bg-ocean/10 text-ocean'
                                                         : 'bg-amber-100 text-amber-800'
                                                 }`}>
                                                     {latestInvoice.status.toUpperCase()}

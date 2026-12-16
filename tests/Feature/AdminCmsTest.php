@@ -94,6 +94,7 @@ class AdminCmsTest extends TestCase
 
         $response = $this->actingAs($this->admin)
             ->post("/admin/anggota/{$this->user->id}/setujui", [
+                'membership_tier' => 'Anggota Muda',
                 'note' => 'Dokumen lengkap dan valid.',
             ]);
 
@@ -109,7 +110,7 @@ class AdminCmsTest extends TestCase
             'user_id' => $this->user->id,
             'admin_id' => $this->admin->id,
             'action' => 'approved',
-            'note' => 'Dokumen lengkap dan valid.',
+            'note' => 'Jenis keanggotaan ditetapkan: Anggota Muda. Dokumen lengkap dan valid.',
         ]);
 
         // Activity log tercatat

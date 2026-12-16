@@ -609,8 +609,8 @@ export default function Step9Review({
 
             {/* MODAL KETENTUAN KEANGGOTAAN / KEBIJAKAN PRIVASI */}
             {activeModal && (
-                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+                <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+                    <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-lift">
                         <div className="flex items-center justify-between pb-3 border-b border-border">
                             <h3 className="font-semibold text-foreground text-base">
                                 {activeModal === 'terms' ? 'Ketentuan & AD/ART NSA' : 'Kebijakan Privasi NSA'}

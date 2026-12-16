@@ -188,20 +188,20 @@ export default function MemberPrograms({
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
-                                            <div className="w-full h-full grid place-items-center bg-gradient-to-br from-navy/10 to-ocean/20 text-ocean">
+                                            <div className="w-full h-full grid place-items-center bg-mist text-ocean">
                                                 <Compass className="w-12 h-12" />
                                             </div>
                                         )}
 
                                         {/* Match interest badge */}
                                         {program.matches_interest && (
-                                            <div className="absolute top-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-navy/90 backdrop-blur-sm text-white text-[11px] font-bold shadow-soft">
+                                            <div className="absolute top-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-navy text-white text-[11px] font-bold shadow-soft">
                                                 <Sparkles className="w-3.5 h-3.5 text-aqua" />
                                                 Sesuai Minat Anda
                                             </div>
                                         )}
 
-                                        <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-xs text-[10px] font-bold uppercase tracking-wider text-navy">
+                                        <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-white text-[10px] font-bold uppercase tracking-wider text-navy border border-line">
                                             {program.category_label}
                                         </div>
                                     </div>

@@ -344,7 +344,7 @@ export default function Status({ statusData }: StatusProps) {
                                         }`}
                                     >
                                         {isAwaitingPayment && <CreditCard className="w-8 h-8" />}
-                                        {isPendingApproval && <Clock className="w-8 h-8 text-primary animate-pulse" />}
+                                        {isPendingApproval && <Clock className="w-8 h-8 text-primary" />}
                                         {isRevision && <AlertCircle className="w-8 h-8" />}
                                         {isRejected && <XCircle className="w-8 h-8" />}
                                         {isDraft && <FileEdit className="w-8 h-8 text-primary" />}
@@ -764,7 +764,7 @@ export default function Status({ statusData }: StatusProps) {
                                 <ShieldCheck className="w-5 h-5 text-emerald-600" /> Kartu Tanda Anggota (KTA) Digital NSA
                             </h3>
 
-                            <div className="max-w-md mx-auto bg-primary text-primary-foreground rounded-2xl p-6 shadow-xl relative overflow-hidden border border-primary/30">
+                            <div className="max-w-md mx-auto bg-primary text-primary-foreground rounded-2xl p-6 shadow-lift relative overflow-hidden border border-primary/30">
                                 <div className="flex items-center justify-between pb-4 border-b border-white/20">
                                     <div>
                                         <div className="text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">NSA Member Card</div>

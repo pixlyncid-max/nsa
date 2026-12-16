@@ -323,7 +323,7 @@ export default function SettingsIndex({
                             {/* Logo Gelap (untuk Latar Terang / Putih) */}
                             <div>
                                 <div className="flex items-center gap-1.5 mb-1 text-xs font-semibold text-ink">
-                                    <Moon className="h-4 w-4 text-indigo-500" />
+                                    <Moon className="h-4 w-4 text-navy" />
                                     <span>Logo Gelap (Untuk Latar Terang/Putih)</span>
                                 </div>
                                 <p className="text-xs text-slate mb-2">

@@ -93,7 +93,7 @@ export default function MemberCard({ cardData }: CardProps) {
                     <div className="lg:col-span-7 flex flex-col items-center">
                         <div
                             ref={cardRef}
-                            className="relative w-full max-w-lg aspect-[1.586] rounded-2xl overflow-hidden p-6 text-white shadow-2xl border border-white/20 bg-gradient-to-br from-navy via-[#023366] to-ocean select-none transition-transform hover:scale-[1.01]"
+                            className="relative w-full max-w-lg aspect-[1.586] rounded-2xl overflow-hidden p-6 text-white shadow-lift border border-white/20 bg-navy select-none transition-transform hover:scale-[1.01]"
                         >
                             {/* Contour background */}
                             <ContourPattern
@@ -126,7 +126,7 @@ export default function MemberCard({ cardData }: CardProps) {
                                     </div>
 
                                     {/* Smart Hologram Badge */}
-                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-bold text-aqua">
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-aqua">
                                         <ShieldCheck className="w-3.5 h-3.5 text-aqua" />
                                         <span>RESMI</span>
                                     </div>

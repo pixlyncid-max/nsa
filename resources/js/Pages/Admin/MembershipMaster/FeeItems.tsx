@@ -113,7 +113,7 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
             case 'one_time':
                 return <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-medium">Sekali Bayar</span>;
             case 'annual':
-                return <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700 font-medium">Tahunan</span>;
+                return <span className="px-2 py-0.5 rounded text-xs bg-ocean/10 text-ocean font-medium">Tahunan</span>;
             case 'monthly':
                 return <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700 font-medium">Bulanan</span>;
             default:
@@ -130,7 +130,7 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
                             <h2 className="text-xl font-bold text-navy tracking-tight font-display">
                                 Tarif & Iuran Keanggotaan NSA
                             </h2>
-                            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">
+                            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-navy text-white font-semibold">
                                 <ShieldCheck className="w-3.5 h-3.5" /> Superadmin
                             </span>
                         </div>

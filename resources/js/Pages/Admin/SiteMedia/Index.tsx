@@ -282,7 +282,7 @@ export default function SiteMediaIndex({ groups, items }: Props) {
 
                                     {/* Badge Status */}
                                     <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                                        <span className="rounded-full bg-navy/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-xs">
+                                        <span className="rounded-full bg-navy/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                             {item.groupLabel}
                                         </span>
                                         {item.isCustom ? (

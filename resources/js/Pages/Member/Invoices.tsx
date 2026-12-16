@@ -179,7 +179,7 @@ export default function MemberInvoices({ invoices, feeRules, bankInfo }: Invoice
                                                     inv.status === 'paid'
                                                         ? 'bg-emerald-100 text-emerald-800'
                                                         : inv.status === 'waiting_confirmation'
-                                                        ? 'bg-purple-100 text-purple-800'
+                                                        ? 'bg-ocean/10 text-ocean'
                                                         : 'bg-amber-100 text-amber-800'
                                                 }`}>
                                                     {inv.status === 'paid' ? 'Lunas' : inv.status === 'waiting_confirmation' ? 'Menunggu Konfirmasi' : 'Belum Dibayar'}
