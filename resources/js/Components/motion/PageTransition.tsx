@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 /** Area dengan shell tetap (sidebar): hanya kontennya yang bertransisi. */
-const SHELL_PREFIXES = ['/admin', '/akun'];
+const SHELL_PREFIXES = ['/admin', '/akun', '/anggota'];
 
 function transitionKey(url: string): string {
     const path = url.split(/[?#]/)[0];

@@ -1,6 +1,7 @@
 import LanguageSwitcher from '@/Components/layout/LanguageSwitcher';
 import Logo from '@/Components/layout/Logo';
 import ContourPattern from '@/Components/motion/ContourPattern';
+import { ContentTransition } from '@/Components/motion/PageTransition';
 import AppToaster from '@/Components/ui/AppToaster';
 import { useFlashToast } from '@/hooks/useFlashToast';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
@@ -260,13 +261,25 @@ export default function PortalLayout({
                                             active ? 'page' : undefined
                                         }
                                         className={cx(
-                                            'flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-all',
+                                            'relative flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200',
                                             focusRing,
                                             active
-                                                ? 'border-l-4 border-aqua bg-white/15 text-white shadow-soft backdrop-blur-xs'
+                                                ? 'text-white'
                                                 : 'text-white/80 hover:bg-white/10 hover:text-white'
                                         )}
                                     >
+                                        {active ? (
+                                            <motion.span
+                                                layoutId="portal-sidebar-active"
+                                                aria-hidden="true"
+                                                transition={{
+                                                    type: 'spring',
+                                                    stiffness: 380,
+                                                    damping: 32,
+                                                }}
+                                                className="absolute inset-0 rounded-xl border-l-4 border-aqua bg-white/15 shadow-soft"
+                                            />
+                                        ) : null}
                                         <item.icon
                                             className={cx(
                                                 'h-5 w-5 shrink-0 transition-colors',
@@ -409,7 +422,7 @@ export default function PortalLayout({
                                 exit={{ opacity: 0 }}
                                 transition={{ duration: 0.2 }}
                                 onClick={() => setDrawerOpen(false)}
-                                className="fixed inset-0 z-40 bg-navy/60 backdrop-blur-xs lg:hidden"
+                                className="fixed inset-0 z-40 bg-navy/60 lg:hidden"
                                 aria-hidden="true"
                             />
                             <motion.div
@@ -450,7 +463,7 @@ export default function PortalLayout({
                 {/* Konten Kanan */}
                 <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
                     <div className="mx-auto max-w-7xl space-y-6">
-                        {children}
+                        <ContentTransition>{children}</ContentTransition>
                     </div>
                 </main>
             </div>
