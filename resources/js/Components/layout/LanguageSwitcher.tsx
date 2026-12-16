@@ -3,7 +3,7 @@ import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Check, ChevronDown, Globe } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import {
     useCallback,
     useEffect,
@@ -22,6 +22,51 @@ const FALLBACK_LOCALES = [
     { code: 'id', short: 'ID', name: 'Bahasa Indonesia' },
     { code: 'en', short: 'EN', name: 'English' },
 ];
+
+function LocaleFlag({ code }: { code: string }) {
+    if (code === 'en') {
+        return (
+            <svg
+                viewBox="0 0 24 18"
+                className="h-3.5 w-5 shrink-0 rounded-[3px] ring-1 ring-black/10"
+                aria-hidden="true"
+            >
+                <rect width="24" height="18" fill="#012169" />
+                <path
+                    d="M0 0L24 18M24 0L0 18"
+                    stroke="#FFFFFF"
+                    strokeWidth="3"
+                />
+                <path
+                    d="M0 0L24 18M24 0L0 18"
+                    stroke="#C8102E"
+                    strokeWidth="1.5"
+                />
+                <path
+                    d="M12 0V18M0 9H24"
+                    stroke="#FFFFFF"
+                    strokeWidth="5"
+                />
+                <path
+                    d="M12 0V18M0 9H24"
+                    stroke="#C8102E"
+                    strokeWidth="3"
+                />
+            </svg>
+        );
+    }
+
+    return (
+        <svg
+            viewBox="0 0 24 18"
+            className="h-3.5 w-5 shrink-0 rounded-[3px] ring-1 ring-black/10"
+            aria-hidden="true"
+        >
+            <rect width="24" height="9" fill="#CE1126" />
+            <rect y="9" width="24" height="9" fill="#FFFFFF" />
+        </svg>
+    );
+}
 
 export default function LanguageSwitcher({
     className,
@@ -121,7 +166,7 @@ export default function LanguageSwitcher({
                     focusRing
                 )}
             >
-                <Globe className="h-4 w-4 shrink-0 text-ocean" strokeWidth={1.85} />
+                <LocaleFlag code={currentLocale} />
                 <span>{activeMeta?.short ?? currentLocale.toUpperCase()}</span>
                 <ChevronDown
                     className={cx(
@@ -159,7 +204,10 @@ export default function LanguageSwitcher({
                                         : 'text-ink hover:bg-mist hover:text-navy'
                                 )}
                             >
-                                <span>{item.name}</span>
+                                <span className="flex items-center gap-2.5">
+                                    <LocaleFlag code={item.code} />
+                                    <span>{item.name}</span>
+                                </span>
                                 {isActive ? (
                                     <Check
                                         className="h-3.5 w-3.5 shrink-0 text-ocean"
