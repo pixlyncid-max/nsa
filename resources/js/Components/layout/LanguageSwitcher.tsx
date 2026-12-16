@@ -162,7 +162,7 @@ export default function LanguageSwitcher({
                 aria-controls={menuId}
                 aria-label={`Pilih bahasa (${activeMeta?.name ?? currentLocale.toUpperCase()})`}
                 className={cx(
-                    'inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap rounded-control border border-line bg-white px-2.5 text-xs font-semibold leading-none text-navy transition-colors hover:border-ocean/40 hover:bg-mist disabled:opacity-60',
+                    'inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap rounded-control bg-transparent px-2.5 text-xs font-semibold leading-none text-navy transition-colors hover:bg-mist disabled:opacity-60',
                     focusRing
                 )}
             >
