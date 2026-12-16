@@ -1,4 +1,5 @@
 import ContourPattern from '@/Components/motion/ContourPattern';
+import { GsapParallax } from '@/Components/motion/GsapScroll';
 import WaveDivider from '@/Components/motion/WaveDivider';
 import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -90,12 +91,13 @@ export default function HeroSection({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 >
-                    <picture
-                        className={cx(
-                            'block h-full w-full',
-                            !reducedMotion && 'hero-bg-slow-zoom'
-                        )}
-                    >
+                    <GsapParallax yPercent={10} className="h-full w-full">
+                        <picture
+                            className={cx(
+                                'block h-full w-full',
+                                !reducedMotion && 'hero-bg-slow-zoom'
+                            )}
+                        >
                         {heroConfig.hasMobile && heroConfig.mobile.avifSrcSet ? (
                             <source
                                 media="(max-width: 767px)"
@@ -149,7 +151,8 @@ export default function HeroSection({
                             fetchPriority="high"
                             className="h-full w-full object-cover object-bottom md:object-center"
                         />
-                    </picture>
+                        </picture>
+                    </GsapParallax>
                 </div>
             ) : (
                 <div

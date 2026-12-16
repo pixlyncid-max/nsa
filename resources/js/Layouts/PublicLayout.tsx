@@ -1,7 +1,9 @@
 import FooterShell from '@/Components/layout/FooterShell';
 import Navbar from '@/Components/layout/Navbar';
 import MembershipPromoBar from '@/Components/layout/MembershipPromoBar';
+import SmoothScroll from '@/Components/motion/SmoothScroll';
 import AppToaster from '@/Components/ui/AppToaster';
+import { SkeletonGrid } from '@/Components/ui/Skeleton';
 import { OrganizationSchema } from '@/Components/ui/StructuredData';
 import { useCopy } from '@/hooks/useCopy';
 import { useDismissUntilNavigation } from '@/hooks/useDismissUntilNavigation';
@@ -10,8 +12,8 @@ import { useScrolled } from '@/hooks/useScrolled';
 import { cx } from '@/lib/cx';
 import { clearLegacyPromoDismissStorage } from '@/lib/membershipPromo';
 import type { PageProps } from '@/types';
-import { usePage } from '@inertiajs/react';
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { router, usePage } from '@inertiajs/react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const InlineCopyEditor = lazy(
     () => import('@/Components/admin/site-texts/InlineCopyEditor')
@@ -26,9 +28,27 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         useDismissUntilNavigation(pageProps.membershipPromo?.status ?? null);
     const scrolled = useScrolled(20);
     const headerRef = useRef<HTMLElement>(null);
+    const [navigating, setNavigating] = useState(false);
 
     useEffect(() => {
         clearLegacyPromoDismissStorage();
+    }, []);
+
+    useEffect(() => {
+        let timer: number | undefined;
+        const offStart = router.on('start', () => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => setNavigating(true), 180);
+        });
+        const offFinish = router.on('finish', () => {
+            window.clearTimeout(timer);
+            setNavigating(false);
+        });
+        return () => {
+            window.clearTimeout(timer);
+            offStart();
+            offFinish();
+        };
     }, []);
 
     useEffect(() => {
@@ -58,7 +78,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     }, []);
 
     return (
-        <div className="flex min-h-screen flex-col bg-white">
+        <SmoothScroll>
+            <div className="flex min-h-screen flex-col bg-white">
             <OrganizationSchema />
             <a
                 href="#konten"
@@ -83,7 +104,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </header>
 
             <main id="konten" tabIndex={-1} className="flex-1 focus:outline-none">
-                {children}
+                {navigating ? (
+                    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                        <SkeletonGrid count={3} />
+                    </div>
+                ) : (
+                    children
+                )}
             </main>
             <FooterShell />
             <AppToaster />
@@ -92,6 +119,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <InlineCopyEditor />
                 </Suspense>
             ) : null}
-        </div>
+            </div>
+        </SmoothScroll>
     );
 }

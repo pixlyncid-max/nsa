@@ -1,7 +1,7 @@
 import Container from '@/Components/layout/Container';
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
-import CountUp from '@/Components/motion/CountUp';
+import { GsapCounter, GsapReveal } from '@/Components/motion/GsapScroll';
 import IndonesiaMap, {
     type ProvinceStatItem,
 } from '@/Components/sections/home/IndonesiaMap';
@@ -140,7 +140,7 @@ export default function MapSection({
             <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-start">
                     {/* Panel Kontrol Mengambang di Kiri (5 kolom pada LG) */}
-                    <div className="lg:col-span-4 space-y-4">
+                    <GsapReveal variant="zoom-in" className="lg:col-span-4 space-y-4">
                         {/* Box 1: Total Angka & Top 5 Provinsi */}
                         <div className="rounded-card border border-line bg-white p-5 sm:p-6 shadow-soft">
                             <div className="flex items-center justify-between border-b border-line pb-4">
@@ -149,7 +149,7 @@ export default function MapSection({
                                         {isEn ? 'Total Fish Farmers' : 'Total Pembudidaya'}
                                     </span>
                                     <div className="font-display text-3xl font-bold tracking-tight text-navy">
-                                        <CountUp to={totalForCategory} />
+                                        <GsapCounter to={totalForCategory} />
                                         <span className="text-sm font-medium text-slate ml-1">
                                             {isEn ? 'farmers' : 'orang'}
                                         </span>
@@ -224,7 +224,7 @@ export default function MapSection({
                                 </p>
                             </div>
                         ) : null}
-                    </div>
+                    </GsapReveal>
 
                     {/* Sisi Kanan: Peta Indonesia Interaktif (8 kolom pada LG) */}
                     <div className="lg:col-span-8 relative">

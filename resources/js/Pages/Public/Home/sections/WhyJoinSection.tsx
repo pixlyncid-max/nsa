@@ -1,5 +1,10 @@
 import Section from '@/Components/layout/Section';
 import ContourPattern from '@/Components/motion/ContourPattern';
+import {
+    GsapReveal,
+    GsapStaggerCascade,
+    GsapTextHighlight,
+} from '@/Components/motion/GsapScroll';
 import Button from '@/Components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -83,14 +88,19 @@ export default function WhyJoinSection() {
                     {/* Left Column (7 cols): Manfaat Bernomor Besar */}
                     <div className="lg:col-span-7">
                         <h2 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.12]">
-                            {t('home.why.title', { brand: brandShort })}
+                            <GsapTextHighlight barClassName="bg-aqua/25">
+                                {t('home.why.title', { brand: brandShort })}
+                            </GsapTextHighlight>
                         </h2>
                         <p className="measure mt-4 text-base text-mist/90 leading-relaxed">
                             {t('home.why.subtitle')}
                         </p>
 
                         {/* 4 Poin Manfaat Bernomor Besar */}
-                        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <GsapStaggerCascade
+                            stagger={0.09}
+                            className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2"
+                        >
                             {benefits.map((b) => (
                                 <div key={b.num} className="group relative rounded-xl border border-white/10 bg-white/5 p-5 transition-all duration-200 hover:border-aqua/40 hover:bg-white/10">
                                     <span className="font-mono text-2xl font-black text-aqua/90">
@@ -104,7 +114,7 @@ export default function WhyJoinSection() {
                                     </p>
                                 </div>
                             ))}
-                        </div>
+                        </GsapStaggerCascade>
 
                         <div className="mt-8 flex items-center gap-4">
                             <Button
@@ -120,7 +130,7 @@ export default function WhyJoinSection() {
 
                     {/* Right Column (5 cols): Pratinjau KTA Digital Miring */}
                     <div className="lg:col-span-5 flex justify-center">
-                        <div className="relative w-full max-w-sm">
+                        <GsapReveal variant="flip-3d" delay={0.12} className="relative w-full max-w-sm">
                             {/* Kartu Digital Sedikit Miring */}
                             <div
                                 className="relative overflow-hidden transform rotate-2 hover:rotate-0 transition-transform duration-300 ease-out rounded-2xl border-2 border-white/30 bg-[#012954] bg-cover bg-center p-6 text-white shadow-lift"
@@ -197,7 +207,7 @@ export default function WhyJoinSection() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </GsapReveal>
                     </div>
                 </div>
             </div>

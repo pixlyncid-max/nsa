@@ -1,6 +1,7 @@
 import ArchImage from '@/Components/layout/ArchImage';
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
+import { GsapReveal, GsapStaggerCascade } from '@/Components/motion/GsapScroll';
 import Carousel from '@/Components/ui/Carousel';
 import { useCopy } from '@/hooks/useCopy';
 import { useLocale } from '@/lib/lroute';
@@ -70,21 +71,23 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
             bleed={false}
             className="border-b border-line"
         >
-            <SectionHeading
-                eyebrow={t('home.news.eyebrow')}
-                title={t('home.news.title')}
-                description={t('home.news.subtitle')}
-                align="split"
-                actions={
-                    <Link
-                        href={lp('/artikel')}
-                        className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
-                    >
-                        {t('home.news.cta')}
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                    </Link>
-                }
-            />
+            <GsapReveal variant="fade-up">
+                <SectionHeading
+                    eyebrow={t('home.news.eyebrow')}
+                    title={t('home.news.title')}
+                    description={t('home.news.subtitle')}
+                    align="split"
+                    actions={
+                        <Link
+                            href={lp('/artikel')}
+                            className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
+                        >
+                            {t('home.news.cta')}
+                            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        </Link>
+                    }
+                />
+            </GsapReveal>
 
             {/* Mobile View: Swiper / Carousel Only */}
             <div className="mt-8 block md:hidden">
@@ -142,7 +145,10 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
             </div>
 
             {/* Desktop Magazine Layout (Asymmetrical 5/4/3 Grid) */}
-            <div className="mt-12 hidden md:grid md:grid-cols-12 gap-8 items-stretch">
+            <GsapStaggerCascade
+                stagger={0.09}
+                className="mt-12 hidden md:grid md:grid-cols-12 gap-8 items-stretch"
+            >
                 {/* 1. Berita Utama Besar (Foto Lengkung Atas ArchImage) - 5 Kolom */}
                 {mainPost ? (
                     <article className="md:col-span-5 flex flex-col group">
@@ -274,7 +280,7 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
                         </div>
                     </div>
                 </div>
-            </div>
+            </GsapStaggerCascade>
         </Section>
     );
 }

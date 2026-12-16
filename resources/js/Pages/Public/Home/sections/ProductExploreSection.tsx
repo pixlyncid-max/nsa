@@ -1,5 +1,6 @@
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
+import { GsapCardStack, GsapReveal } from '@/Components/motion/GsapScroll';
 import Button from '@/Components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { useSiteMedia } from '@/hooks/useSiteMedia';
@@ -122,24 +123,26 @@ export default function ProductExploreSection({
             bleed={false}
             className="border-b border-line"
         >
-            <SectionHeading
-                eyebrow={t('home.explore.eyebrow')}
-                title={t('home.explore.title')}
-                description={t('home.explore.subtitle')}
-                align="split"
-                actions={
-                    <Link
-                        href={lp('/produk')}
-                        className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
-                    >
-                        {t('home.explore.cta')}
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                    </Link>
-                }
-            />
+            <GsapReveal variant="blur-focus">
+                <SectionHeading
+                    eyebrow={t('home.explore.eyebrow')}
+                    title={t('home.explore.title')}
+                    description={t('home.explore.subtitle')}
+                    align="split"
+                    actions={
+                        <Link
+                            href={lp('/produk')}
+                            className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
+                        >
+                            {t('home.explore.cta')}
+                            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        </Link>
+                    }
+                />
+            </GsapReveal>
 
             {/* Desktop: 3 Panel Tinggi yang MELEBAR saat Hover (flex-grow) */}
-            <div className="mt-12 hidden md:flex gap-4 h-[500px]">
+            <GsapCardStack className="mt-12 hidden md:flex gap-4 h-[500px]">
                 {portals.map((portal) => {
                     const Icon = portal.icon;
                     return (
@@ -217,7 +220,7 @@ export default function ProductExploreSection({
                         </div>
                     );
                 })}
-            </div>
+            </GsapCardStack>
 
             {/* Mobile: Tiga Panel Bertumpuk */}
             <div className="mt-8 space-y-4 md:hidden">

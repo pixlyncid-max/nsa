@@ -1,5 +1,6 @@
 import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
+import { GsapStaggerCascade } from '@/Components/motion/GsapScroll';
 import { useCopy } from '@/hooks/useCopy';
 import { useLocale } from '@/lib/lroute';
 import { Link } from '@inertiajs/react';
@@ -75,7 +76,10 @@ export default function ProgramsTeaserSection() {
             />
 
             {/* Tiga Program Kerja dalam Baris Horizontal Bernomor */}
-            <div className="mt-12 divide-y divide-line rounded-card border border-line bg-white shadow-soft overflow-hidden">
+            <GsapStaggerCascade
+                stagger={0.1}
+                className="mt-12 divide-y divide-line rounded-card border border-line bg-white shadow-soft overflow-hidden"
+            >
                 {defaultPrograms.map((prog) => {
                     const Icon = prog.icon;
                     return (
@@ -125,7 +129,7 @@ export default function ProgramsTeaserSection() {
                         </div>
                     );
                 })}
-            </div>
+            </GsapStaggerCascade>
         </Section>
     );
 }
