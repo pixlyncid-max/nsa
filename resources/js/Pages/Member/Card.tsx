@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import PageBanner from '@/Components/layout/PageBanner';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
 import ContourPattern from '@/Components/motion/ContourPattern';
-import QRCode from 'qrcode';
+import { QRCodeSVG } from 'qrcode.react';
 import {
     Award,
     CheckCircle2,
@@ -36,25 +36,7 @@ interface CardProps {
 }
 
 export default function MemberCard({ cardData }: CardProps) {
-    const [qrDataUrl, setQrDataUrl] = useState<string>('');
     const cardRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        if (cardData.verification_url) {
-            QRCode.toDataURL(cardData.verification_url, {
-                width: 200,
-                margin: 1,
-                color: {
-                    dark: '#014081',
-                    light: '#FFFFFF',
-                },
-            }).then((url) => {
-                setQrDataUrl(url);
-            }).catch((err) => {
-                console.error('Gagal generate QR code:', err);
-            });
-        }
-    }, [cardData.verification_url]);
 
     const handlePrintOrDownload = () => {
         window.print();
@@ -179,12 +161,15 @@ export default function MemberCard({ cardData }: CardProps) {
                                     </div>
 
                                     {/* QR Code */}
-                                    {qrDataUrl && (
-                                        <div className="bg-white p-1 rounded-lg shadow-soft shrink-0">
-                                            <img
-                                                src={qrDataUrl}
-                                                alt="QR Verifikasi KTA"
-                                                className="w-12 h-12 object-contain"
+                                    {cardData.verification_url && (
+                                        <div className="bg-white p-1.5 rounded-lg shadow-soft shrink-0">
+                                            <QRCodeSVG
+                                                value={cardData.verification_url}
+                                                size={52}
+                                                bgColor="#FFFFFF"
+                                                fgColor="#014081"
+                                                level="M"
+                                                title="QR Verifikasi KTA"
                                             />
                                         </div>
                                     )}

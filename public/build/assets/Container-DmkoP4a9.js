@@ -1,0 +1,1 @@
+import{j as t}from"./vendor-core-ClmhUQUB.js";import{c as a}from"./cx-2dOUpm6k.js";function e({children:r,className:o}){return t.jsx("div",{className:a("container-page",o),children:r})}export{e as C};
