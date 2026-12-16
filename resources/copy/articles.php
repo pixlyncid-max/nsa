@@ -57,4 +57,28 @@ return [
         'max' => 40,
         'placeholders' => ['minutes'],
     ],
+    'articles.gallery.eyebrow' => [
+        'label' => 'Eyebrow Galeri Foto Kegiatan',
+        'hint' => 'Artikel → Label kecil di atas judul Galeri Foto Kegiatan',
+        'type' => 'text',
+        'default' => 'Dokumentasi Kegiatan',
+        'max' => 60,
+        'placeholders' => [],
+    ],
+    'articles.gallery.title' => [
+        'label' => 'Headline Galeri Foto Kegiatan',
+        'hint' => 'Artikel → Judul utama bagian Galeri Foto Kegiatan',
+        'type' => 'text',
+        'default' => 'Galeri Foto Kegiatan',
+        'max' => 100,
+        'placeholders' => [],
+    ],
+    'articles.gallery.subtitle' => [
+        'label' => 'Sub-headline Galeri Foto Kegiatan',
+        'hint' => 'Artikel → Penjelasan singkat di bawah judul Galeri Foto Kegiatan',
+        'type' => 'textarea',
+        'default' => 'Dokumentasi visual kegiatan organisasi, pendampingan lapangan, dan pertemuan anggota NSA.',
+        'max' => 240,
+        'placeholders' => [],
+    ],
 ];

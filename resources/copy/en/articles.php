@@ -8,4 +8,7 @@ return [
     'articles.news.subtitle' => 'Official activity updates, partnership audiences, and NSA organizational developments across Indonesia.',
     'articles.search.placeholder' => 'Search articles or farming topics...',
     'articles.detail.read_time' => '{minutes} min read',
+    'articles.gallery.eyebrow' => 'Activity Documentation',
+    'articles.gallery.title' => 'Activity Photo Gallery',
+    'articles.gallery.subtitle' => 'Visual highlights of Nusantara Sustainable Aquatic programs, field mentoring, and member gatherings.',
 ];

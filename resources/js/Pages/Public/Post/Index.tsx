@@ -587,21 +587,9 @@ export default function Index({
                     <Container>
                         <GsapReveal variant="fade-up">
                             <SectionHeading
-                                eyebrow={
-                                    isEn
-                                        ? 'Activity Documentation'
-                                        : 'Dokumentasi Kegiatan'
-                                }
-                                title={
-                                    isEn
-                                        ? 'Activity Photo Gallery'
-                                        : 'Galeri Foto Kegiatan'
-                                }
-                                description={
-                                    isEn
-                                        ? 'Visual highlights of Nusantara Sustainable Aquatic programs, field mentoring, and member gatherings.'
-                                        : 'Dokumentasi visual kegiatan organisasi, pendampingan lapangan, dan pertemuan anggota NSA.'
-                                }
+                                eyebrow={t('articles.gallery.eyebrow')}
+                                title={t('articles.gallery.title')}
+                                description={t('articles.gallery.subtitle')}
                             />
                         </GsapReveal>
 
