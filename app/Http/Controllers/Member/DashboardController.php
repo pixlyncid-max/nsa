@@ -83,6 +83,7 @@ class DashboardController extends Controller
             'membership_type' => $user->application?->membershipType?->name
                 ?? $user->application?->membershipPlan?->name
                 ?? 'Anggota Biasa NSA',
+            'membership_tier' => $user->application?->membership_tier,
             'plan_name' => $user->application?->membershipType?->name
                 ?? $user->application?->membershipPlan?->name
                 ?? 'Anggota Biasa NSA',

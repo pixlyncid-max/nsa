@@ -145,29 +145,29 @@ class ApproveMember
     protected function resolveRegionCode(?User $user): string
     {
         if (! $user) {
-            return '00';
+            return '0000';
         }
 
         $app = $user->application;
-        $provinceId = null;
+        $regencyId = null;
 
         if ($app) {
             $bizLoc = $app->locations()->where('kind', 'business')->first();
             $domLoc = $app->locations()->where('kind', 'domicile')->first();
-            $provinceId = $bizLoc?->province_id
-                ?? $domLoc?->province_id
-                ?? ($app->identity?->ktp_address['province_id'] ?? null);
+            $regencyId = $bizLoc?->regency_id
+                ?? $domLoc?->regency_id
+                ?? ($app->identity?->ktp_address['regency_id'] ?? null);
         }
 
-        $provinceId = $provinceId
-            ?? $user->business?->province_id
-            ?? $user->profile?->province_id;
+        $regencyId = $regencyId
+            ?? $user->business?->regency_id
+            ?? $user->profile?->regency_id;
 
-        if (! $provinceId) {
-            return '00';
+        if (! $regencyId) {
+            return '0000';
         }
 
-        return str_pad((string) $provinceId, 2, '0', STR_PAD_LEFT);
+        return str_pad((string) $regencyId, 4, '0', STR_PAD_LEFT);
     }
 
     protected function resolveCategoryAbbreviation(?User $user): string

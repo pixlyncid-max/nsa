@@ -108,32 +108,11 @@ export default function AccountDashboard({
 
     return (
         <PortalLayout title="Dashboard Akun">
-            {/* 1. Banner Judul Bergradien Biru Tua */}
+            {/* 1. Banner Judul */}
             <PageBanner
                 eyebrow="AREA AKUN PENGGUNA"
                 title={`Selamat datang, ${user?.name || 'Pengguna'}`}
                 subtitle={getBannerSubtitle()}
-                action={
-                    status === 'approved' ? (
-                        <Button
-                            href="/anggota"
-                            size="md"
-                            className="!bg-aqua !text-navy hover:!bg-white font-semibold shadow-soft"
-                        >
-                            Buka Portal Anggota
-                            <ArrowRight className="h-4 w-4" />
-                        </Button>
-                    ) : status === 'non_member' ? (
-                        <Button
-                            href="/akun/keanggotaan/daftar"
-                            size="md"
-                            className="!bg-aqua !text-navy hover:!bg-white font-semibold shadow-soft"
-                        >
-                            Gabung Jadi Anggota
-                            <ArrowRight className="h-4 w-4" />
-                        </Button>
-                    ) : null
-                }
             />
 
             {/* 2. Kartu Status Keanggotaan Sesuai MembershipStatus */}
@@ -525,16 +504,14 @@ export default function AccountDashboard({
                 </div>
             </Card>
 
-            {/* Baris Kolom Bawah: Pesanan Terakhir & Kartu Butuh Bantuan */}
-            <div className="grid gap-6 lg:grid-cols-3">
-                {/* 3. Kartu Pesanan Terakhir (2 Kolom di Desktop) */}
-                <Card className="p-5 md:p-6 lg:col-span-2 border-line shadow-soft flex flex-col justify-between">
+            {/* Baris Kolom Bawah: Pesanan Terakhir (8) & Kartu Butuh Bantuan (4) */}
+            <div className="grid gap-6 lg:grid-cols-12">
+                {/* 3. Kartu Pesanan Terakhir */}
+                <Card className="p-5 md:p-6 lg:col-span-8 border-line flex flex-col justify-between">
                     <div>
                         <div className="flex items-center justify-between border-b border-line pb-4">
                             <div className="flex items-center gap-2.5">
-                                <div className="grid h-9 w-9 place-items-center rounded-control bg-ocean/10 text-ocean">
-                                    <Package className="h-5 w-5" />
-                                </div>
+                                <Package className="h-5 w-5 text-ocean" />
                                 <div>
                                     <h3 className="font-display text-base font-bold text-navy">
                                         Pesanan Terakhir
@@ -598,7 +575,7 @@ export default function AccountDashboard({
                                             </div>
 
                                             <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 shrink-0">
-                                                <span className="font-display text-sm font-bold text-navy">
+                                                <span className="font-display text-sm font-bold tabular-nums text-navy">
                                                     {formatRupiah(order.total)}
                                                 </span>
                                                 <Link
@@ -650,12 +627,10 @@ export default function AccountDashboard({
                 </Card>
 
                 {/* 4. Kartu "Butuh Bantuan?" Memakai Kontak dari Brand */}
-                <Card className="p-5 md:p-6 border-line shadow-soft flex flex-col justify-between">
+                <Card className="p-5 md:p-6 lg:col-span-4 border-line flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2.5 border-b border-line pb-4">
-                            <div className="grid h-9 w-9 place-items-center rounded-control bg-aqua/20 text-ocean">
-                                <HelpCircle className="h-5 w-5" />
-                            </div>
+                            <HelpCircle className="h-5 w-5 text-ocean" />
                             <div>
                                 <h3 className="font-display text-base font-bold text-navy">
                                     Butuh Bantuan?
@@ -678,9 +653,7 @@ export default function AccountDashboard({
                                     rel="noreferrer"
                                     className="flex items-center gap-3 rounded-control border border-line p-3 hover:border-ocean hover:bg-mist/50 transition-colors group"
                                 >
-                                    <div className="grid h-8 w-8 place-items-center rounded-full bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 transition-colors shrink-0">
-                                        <Phone className="h-4 w-4" />
-                                    </div>
+                                    <Phone className="h-4 w-4 text-success shrink-0" />
                                     <div className="min-w-0">
                                         <p className="text-[11px] text-slate font-medium">
                                             WhatsApp / Telepon
@@ -697,9 +670,7 @@ export default function AccountDashboard({
                                     href={`mailto:${brandSupport.email}`}
                                     className="flex items-center gap-3 rounded-control border border-line p-3 hover:border-ocean hover:bg-mist/50 transition-colors group"
                                 >
-                                    <div className="grid h-8 w-8 place-items-center rounded-full bg-sky/15 text-ocean group-hover:bg-sky/25 transition-colors shrink-0">
-                                        <Mail className="h-4 w-4" />
-                                    </div>
+                                    <Mail className="h-4 w-4 text-ocean shrink-0" />
                                     <div className="min-w-0">
                                         <p className="text-[11px] text-slate font-medium">
                                             Email Bantuan

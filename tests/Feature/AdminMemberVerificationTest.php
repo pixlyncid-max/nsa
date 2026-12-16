@@ -194,9 +194,9 @@ class AdminMemberVerificationTest extends TestCase
 
         $this->applicant->refresh();
 
-        // Verifikasi status dan format nomor anggota NSA-KodeWilayah-Jabatan-YYYY-00001
+        // Verifikasi status dan format nomor anggota NSA-KodeKota-Jabatan-YYYY-00001
         $this->assertEquals(MembershipStatus::Approved, $this->applicant->membership_status);
-        $this->assertMatchesRegularExpression('/^NSA-\d{2}-[A-Z]{2,4}-'.preg_quote($year, '/').'-00001$/', (string) $this->applicant->member_number);
+        $this->assertMatchesRegularExpression('/^NSA-\d{4}-[A-Z]{2,4}-'.preg_quote($year, '/').'-00001$/', (string) $this->applicant->member_number);
         $expectedNumber = $this->applicant->member_number;
 
         // Verifikasi member_applications
@@ -233,7 +233,7 @@ class AdminMemberVerificationTest extends TestCase
             'membership_tier' => 'Anggota Muda',
         ]);
         $applicant2->refresh();
-        $this->assertMatchesRegularExpression('/^NSA-\d{2}-[A-Z]{2,4}-'.preg_quote($year, '/').'-00002$/', (string) $applicant2->member_number);
+        $this->assertMatchesRegularExpression('/^NSA-\d{4}-[A-Z]{2,4}-'.preg_quote($year, '/').'-00002$/', (string) $applicant2->member_number);
     }
 
     public function test_approved_member_commodities_clear_statistic_cache_and_flow_to_statistics(): void

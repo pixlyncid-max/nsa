@@ -6,6 +6,7 @@ use App\Enums\MembershipStatus;
 use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\ContentTranslation;
 use App\Models\Order;
 use App\Models\Product;
@@ -89,8 +90,11 @@ class DashboardController extends Controller
                 ];
             });
 
+        $isSuperadmin = $request->user()?->role === Role::Superadmin;
         $translationAlert = null;
-        if ($request->user()?->role === Role::Superadmin) {
+        $superadminSummary = null;
+
+        if ($isSuperadmin) {
             $failedTranslations = ContentTranslation::query()
                 ->where('status', ContentTranslation::STATUS_FAILED)
                 ->count();
@@ -101,6 +105,12 @@ class DashboardController extends Controller
                     'threshold' => $threshold,
                 ];
             }
+
+            $superadminSummary = [
+                'admin_count' => User::whereIn('role', [Role::Admin, Role::Superadmin])->count(),
+                'recent_logs_count' => ActivityLog::where('created_at', '>=', Carbon::now()->subDay())->count(),
+                'failed_translations_count' => $failedTranslations,
+            ];
         }
 
         return Inertia::render('Admin/Dashboard', [
@@ -115,6 +125,8 @@ class DashboardController extends Controller
             'pendingMembers' => $pendingMembers,
             'pendingOrders' => $pendingOrders,
             'translationAlert' => $translationAlert,
+            'isSuperadmin' => $isSuperadmin,
+            'superadminSummary' => $superadminSummary,
         ]);
     }
 }

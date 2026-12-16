@@ -1,29 +1,33 @@
-import AdminLayout from '@/Layouts/AdminLayout';
 import CountUp from '@/Components/motion/CountUp';
-import { RevealGroup, RevealItem } from '@/Components/motion/Reveal';
-import Card from '@/Components/ui/Card';
+import ContourPattern from '@/Components/motion/ContourPattern';
+import Badge from '@/Components/ui/Badge';
 import Button from '@/Components/ui/Button';
-import Badge, { StatusBadge } from '@/Components/ui/Badge';
+import Card from '@/Components/ui/Card';
+import AdminLayout from '@/Layouts/AdminLayout';
 import { Link } from '@inertiajs/react';
 import {
-    Users,
-    Clock,
-    ShoppingBag,
-    Wallet,
+    Activity,
+    AlertCircle,
     ArrowRight,
     CheckCircle2,
-    Eye,
+    Clock,
+    Languages,
+    Package,
     PackageCheck,
-    AlertCircle,
+    PenLine,
+    Settings,
+    ShieldAlert,
+    ShoppingBag,
+    Users,
 } from 'lucide-react';
 import {
-    AreaChart,
     Area,
+    AreaChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
     XAxis,
     YAxis,
-    Tooltip,
-    ResponsiveContainer,
-    CartesianGrid,
 } from 'recharts';
 
 interface MetricItem {
@@ -64,12 +68,20 @@ interface TranslationAlert {
     threshold: number;
 }
 
+interface SuperadminSummary {
+    admin_count: number;
+    recent_logs_count: number;
+    failed_translations_count: number;
+}
+
 interface DashboardProps {
     metrics: MetricItem;
     chart: ChartItem[];
     pendingMembers: PendingMember[];
     pendingOrders: PendingOrder[];
     translationAlert?: TranslationAlert | null;
+    isSuperadmin?: boolean;
+    superadminSummary?: SuperadminSummary | null;
 }
 
 export default function Dashboard({
@@ -78,17 +90,81 @@ export default function Dashboard({
     pendingMembers,
     pendingOrders,
     translationAlert,
+    isSuperadmin = false,
+    superadminSummary,
 }: DashboardProps) {
-    const formatRupiah = (val: number) => {
-        return new Intl.NumberFormat('id-ID', {
+    const formatRupiah = (val: number) =>
+        new Intl.NumberFormat('id-ID', {
             style: 'currency',
             currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(val);
-    };
+
+    const totalAttentionCount = metrics.pending_members + metrics.pending_orders;
+
+    const superadminShortcuts = [
+        {
+            label: 'Kelola Akun Admin',
+            meta: `${superadminSummary?.admin_count ?? 0} akun aktif`,
+            href: '/admin/kelola-admin',
+            icon: ShieldAlert,
+        },
+        {
+            label: 'Log Aktivitas',
+            meta: `${superadminSummary?.recent_logs_count ?? 0} aksi 24 jam`,
+            href: '/admin/log-aktivitas',
+            icon: Activity,
+        },
+        {
+            label: 'Pusat Terjemahan',
+            meta:
+                (superadminSummary?.failed_translations_count ?? 0) > 0
+                    ? `${superadminSummary?.failed_translations_count} perlu ulang`
+                    : 'Semua sinkron',
+            href: '/admin/terjemahan',
+            icon: Languages,
+        },
+        {
+            label: 'Pengaturan & Teks',
+            meta: 'Konfigurasi situs',
+            href: '/admin/pengaturan',
+            icon: Settings,
+        },
+    ];
+
+    const adminShortcuts = [
+        {
+            label: 'Verifikasi Anggota',
+            meta: `${metrics.pending_members} antrean`,
+            href: '/admin/anggota',
+            icon: Users,
+        },
+        {
+            label: 'Pesanan Masuk',
+            meta: `${metrics.pending_orders} perlu cek`,
+            href: '/admin/pesanan',
+            icon: ShoppingBag,
+        },
+        {
+            label: 'Katalog Produk',
+            meta: `${metrics.total_products} produk`,
+            href: '/admin/produk',
+            icon: Package,
+        },
+        {
+            label: 'Berita & Artikel',
+            meta: 'Kelola publikasi',
+            href: '/admin/pos',
+            icon: PenLine,
+        },
+    ];
+
+    const shortcuts = isSuperadmin ? superadminShortcuts : adminShortcuts;
 
     return (
-        <AdminLayout title="Dasbor Pengelola NSA">
+        <AdminLayout
+            title={isSuperadmin ? 'Dasbor Superadmin NSA' : 'Dasbor Pengelola NSA'}
+        >
             <div className="space-y-8">
                 {translationAlert ? (
                     <div
@@ -112,86 +188,114 @@ export default function Dashboard({
                     </div>
                 ) : null}
 
-                {/* 4 Kartu Ringkasan (anime.js CountUp + Framer stagger) */}
-                <RevealGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    <RevealItem>
-                        <Card interactive className="flex h-full items-center gap-4 p-5">
-                            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-success/10 text-success">
-                                <Users className="h-6 w-6" strokeWidth={1.75} />
+                {/* Ringkasan Asimetris: Fokus Operasional (7) + Kendali Peran (5) */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    <div className="relative overflow-hidden rounded-card bg-navy p-6 text-white lg:col-span-7">
+                        <ContourPattern
+                            tone="white"
+                            opacity={0.07}
+                            seed={11}
+                            rings={10}
+                            animate={false}
+                            className="pointer-events-none absolute inset-0"
+                        />
+                        <div className="relative flex h-full flex-col justify-between gap-6">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <span className="t-eyebrow text-aqua">
+                                        {isSuperadmin
+                                            ? 'KENDALI PENUH SUPERADMIN'
+                                            : 'RINGKASAN OPERASIONAL'}
+                                    </span>
+                                    <h2 className="mt-1.5 font-display text-2xl font-bold text-white">
+                                        {totalAttentionCount > 0
+                                            ? `${totalAttentionCount} antrean menunggu tindakan`
+                                            : 'Seluruh antrean terverifikasi'}
+                                    </h2>
+                                </div>
+                                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+                                    {metrics.total_products} Produk Aktif
+                                </span>
                             </div>
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-slate">
-                                    Anggota Resmi
-                                </p>
-                                <p className="font-display text-2xl font-bold tabular-nums text-navy">
-                                    <CountUp to={metrics.approved_members} />
-                                </p>
-                                <span className="text-xs text-slate">Aktif terverifikasi</span>
-                            </div>
-                        </Card>
-                    </RevealItem>
 
-                    <RevealItem>
-                        <Card interactive className="flex h-full items-center gap-4 p-5">
-                            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-warning/10 text-warning">
-                                <Clock className="h-6 w-6" strokeWidth={1.75} />
+                            <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4">
+                                <div>
+                                    <span className="text-xs text-white/70">Anggota Resmi</span>
+                                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+                                        <CountUp to={metrics.approved_members} />
+                                    </p>
+                                </div>
+                                <div>
+                                    <span className="text-xs text-white/70">Verifikasi Anggota</span>
+                                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-aqua">
+                                        <CountUp to={metrics.pending_members} />
+                                    </p>
+                                </div>
+                                <div>
+                                    <span className="text-xs text-white/70">Cek Pembayaran</span>
+                                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-aqua">
+                                        <CountUp to={metrics.pending_orders} />
+                                    </p>
+                                </div>
+                                <div>
+                                    <span className="text-xs text-white/70">Omzet Terbayar</span>
+                                    <p className="mt-1 font-display text-lg font-bold tabular-nums text-white">
+                                        {formatRupiah(metrics.total_revenue)}
+                                    </p>
+                                </div>
                             </div>
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-slate">
-                                    Menunggu Verifikasi
+                        </div>
+                    </div>
+
+                    <Card className="flex flex-col justify-between p-5 lg:col-span-5">
+                        <div className="flex items-center justify-between border-b border-line pb-3">
+                            <div>
+                                <p className="t-eyebrow text-ocean">
+                                    {isSuperadmin ? 'Akses Superadmin' : 'Pintasan Pengelola'}
                                 </p>
-                                <p className="font-display text-2xl font-bold tabular-nums text-navy">
-                                    <CountUp to={metrics.pending_members} />
+                                <p className="mt-0.5 text-xs text-slate">
+                                    {isSuperadmin
+                                        ? 'Tata kelola admin, audit log, dan konfigurasi sistem'
+                                        : 'Navigasi cepat menu operasional harian'}
                                 </p>
+                            </div>
+                            {isSuperadmin ? (
                                 <Link
-                                    href="/admin/anggota?status=pending"
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-ocean hover:underline"
+                                    href="/admin/teks-website"
+                                    className="text-xs font-semibold text-ocean hover:text-navy"
                                 >
-                                    Perlu ditinjau <ArrowRight className="h-3 w-3" />
+                                    Teks Web →
                                 </Link>
-                            </div>
-                        </Card>
-                    </RevealItem>
+                            ) : null}
+                        </div>
 
-                    <RevealItem>
-                        <Card interactive className="flex h-full items-center gap-4 p-5">
-                            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-ocean/10 text-ocean">
-                                <Wallet className="h-6 w-6" strokeWidth={1.75} />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-slate">
-                                    Total Omzet Toko
-                                </p>
-                                <p className="font-display text-xl font-bold tabular-nums text-navy">
-                                    {formatRupiah(metrics.total_revenue)}
-                                </p>
-                                <span className="text-xs text-slate">Pesanan terbayar</span>
-                            </div>
-                        </Card>
-                    </RevealItem>
-
-                    <RevealItem>
-                        <Card interactive className="flex h-full items-center gap-4 p-5">
-                            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-sky/15 text-sky">
-                                <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-slate">
-                                    Pesanan Perlu Konfirmasi
-                                </p>
-                                <p className="font-display text-2xl font-bold tabular-nums text-navy">
-                                    <CountUp to={metrics.pending_orders} />
-                                </p>
-                                <Link
-                                    href="/admin/pesanan?status=pending_payment"
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-ocean hover:underline"
-                                >
-                                    Cek bukti bayar <ArrowRight className="h-3 w-3" />
-                                </Link>
-                            </div>
-                        </Card>
-                    </RevealItem>
-                </RevealGroup>
+                        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            {shortcuts.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        className="group flex items-start gap-3 rounded-control border border-line bg-white p-3 transition-colors hover:border-ocean/50 hover:bg-mist/60"
+                                    >
+                                        <Icon
+                                            className="mt-0.5 h-4 w-4 shrink-0 text-ocean"
+                                            strokeWidth={1.75}
+                                        />
+                                        <div className="min-w-0">
+                                            <p className="truncate text-xs font-bold text-navy group-hover:text-ocean">
+                                                {item.label}
+                                            </p>
+                                            <p className="truncate text-[11px] text-slate">
+                                                {item.meta}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </Card>
+                </div>
 
                 {/* Grafik Pertumbuhan Pendaftaran Anggota */}
                 <Card className="p-6">
@@ -204,31 +308,55 @@ export default function Dashboard({
                                 Perkembangan akun terdaftar dan disetujui selama 6 bulan terakhir
                             </p>
                         </div>
-                        <Badge tone="info">Data Real-time</Badge>
+                        <div className="flex items-center gap-4 text-xs font-medium text-slate">
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="h-2.5 w-2.5 rounded-full bg-ocean" />
+                                Pendaftar
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="h-2.5 w-2.5 rounded-full bg-success" />
+                                Disetujui
+                            </span>
+                        </div>
                     </div>
 
-                    <div className="h-72 w-full pt-4">
+                    <div className="h-72 w-full pt-2">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={chart} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                            <AreaChart
+                                data={chart}
+                                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                            >
                                 <defs>
                                     <linearGradient id="totalGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#056ED4" stopOpacity={0.25} />
+                                        <stop offset="5%" stopColor="#056ED4" stopOpacity={0.22} />
                                         <stop offset="95%" stopColor="#056ED4" stopOpacity={0.0} />
                                     </linearGradient>
                                     <linearGradient id="approvedGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.25} />
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0.0} />
+                                        <stop offset="5%" stopColor="#1E9E5A" stopOpacity={0.22} />
+                                        <stop offset="95%" stopColor="#1E9E5A" stopOpacity={0.0} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={{ stroke: '#cbd5e1' }} />
-                                <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    stroke="#E1E9F2"
+                                    vertical={false}
+                                />
+                                <XAxis
+                                    dataKey="month"
+                                    tick={{ fontSize: 12, fill: '#5B6B7F' }}
+                                    axisLine={{ stroke: '#E1E9F2' }}
+                                />
+                                <YAxis
+                                    tick={{ fontSize: 12, fill: '#5B6B7F' }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
                                 <Tooltip
                                     contentStyle={{
-                                        backgroundColor: '#ffffff',
-                                        borderRadius: '12px',
-                                        border: '1px solid #e2e8f0',
-                                        boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                                        backgroundColor: '#FFFFFF',
+                                        borderRadius: '10px',
+                                        border: '1px solid #E1E9F2',
+                                        boxShadow: '0 4px 12px rgba(1,64,129,0.08)',
                                         fontSize: '13px',
                                     }}
                                 />
@@ -245,7 +373,7 @@ export default function Dashboard({
                                     type="monotone"
                                     dataKey="approved"
                                     name="Disetujui"
-                                    stroke="#22c55e"
+                                    stroke="#1E9E5A"
                                     strokeWidth={2}
                                     fillOpacity={1}
                                     fill="url(#approvedGrad)"
@@ -257,11 +385,10 @@ export default function Dashboard({
 
                 {/* Bagian Perlu Tindakan */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    {/* Perlu Tindakan: Anggota Pending */}
                     <Card className="overflow-hidden p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <AlertCircle className="h-5 w-5 text-warning" />
+                                <Clock className="h-5 w-5 text-warning" />
                                 <h3 className="font-display text-base font-bold text-navy">
                                     Pendaftaran Anggota Pending
                                 </h3>
@@ -277,7 +404,7 @@ export default function Dashboard({
                                 Tidak ada pendaftaran yang perlu ditinjau.
                             </div>
                         ) : (
-                            <div className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                            <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
                                 {pendingMembers.map((m) => (
                                     <div
                                         key={m.id}
@@ -303,7 +430,6 @@ export default function Dashboard({
                         )}
                     </Card>
 
-                    {/* Perlu Tindakan: Pesanan Menunggu Pembayaran */}
                     <Card className="overflow-hidden p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -312,7 +438,11 @@ export default function Dashboard({
                                     Pesanan Menunggu Konfirmasi Bayar
                                 </h3>
                             </div>
-                            <Button href="/admin/pesanan?status=pending_payment" variant="ghost" size="sm">
+                            <Button
+                                href="/admin/pesanan?status=pending_payment"
+                                variant="ghost"
+                                size="sm"
+                            >
                                 Lihat Semua
                             </Button>
                         </div>
@@ -323,7 +453,7 @@ export default function Dashboard({
                                 Semua konfirmasi pembayaran telah diproses.
                             </div>
                         ) : (
-                            <div className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                            <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
                                 {pendingOrders.map((o) => (
                                     <div
                                         key={o.id}
@@ -336,7 +466,7 @@ export default function Dashboard({
                                                 </span>
                                                 <Badge tone="pending">Konfirmasi</Badge>
                                             </div>
-                                            <p className="mt-0.5 truncate text-xs text-slate">
+                                            <p className="mt-0.5 truncate text-xs text-slate tabular-nums">
                                                 {o.user_name} &bull; {formatRupiah(o.total)}
                                             </p>
                                         </div>

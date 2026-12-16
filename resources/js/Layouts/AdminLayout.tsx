@@ -178,12 +178,12 @@ export default function AdminLayout({
             },
             ...(isSuperadmin
                 ? [
-                      {
-                          label: 'Biaya & Iuran',
-                          href: '/admin/master-keanggotaan/biaya',
-                          icon: CreditCard,
-                      },
-                  ]
+                    {
+                        label: 'Biaya & Iuran',
+                        href: '/admin/master-keanggotaan/biaya',
+                        icon: CreditCard,
+                    },
+                ]
                 : []),
             {
                 label: 'Program Kerja',
@@ -205,7 +205,7 @@ export default function AdminLayout({
         <>
             <Head title={title} />
             <DashboardShell
-                areaLabel="Panel CMS NSA"
+                areaLabel={isSuperadmin ? 'Panel Superadmin NSA' : 'Panel Pengelola NSA'}
                 sections={sections}
                 title={title}
                 backToWebsite={true}
