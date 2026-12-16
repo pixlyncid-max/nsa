@@ -2,6 +2,7 @@ import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
 import ContactLocationMap from '@/Components/maps/ContactLocationMap';
 import ContourPattern from '@/Components/motion/ContourPattern';
+import { GsapReveal } from '@/Components/motion/GsapScroll';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import Input from '@/Components/ui/Input';
@@ -461,8 +462,8 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                     </div>
 
                     {/* PANEL KANAN (PUTIH): Formulir Kontak */}
-                    <div className="bg-white px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-16 lg:py-16">
-                        <div className="mx-auto max-w-2xl">
+                    <div className="bg-white px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-14 lg:py-16">
+                        <div className="mx-auto max-w-2xl rounded-card border border-line bg-mist/20 p-6 sm:p-8 lg:sticky lg:top-24">
                             <div>
                                 <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
                                     {t('contact.form.title')}
@@ -505,7 +506,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <div>
                                         <label
                                             htmlFor="contact-name"
-                                            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
+                                            className="mb-1.5 block text-xs font-semibold text-navy"
                                         >
                                             {isEn ? 'Full Name *' : 'Nama Lengkap *'}
                                         </label>
@@ -531,7 +532,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <div>
                                         <label
                                             htmlFor="contact-email"
-                                            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
+                                            className="mb-1.5 block text-xs font-semibold text-navy"
                                         >
                                             {isEn ? 'Email Address *' : 'Alamat Email *'}
                                         </label>
@@ -561,7 +562,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                 <div>
                                     <label
                                         htmlFor="contact-topic"
-                                        className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy"
+                                        className="mb-1.5 block text-xs font-semibold text-navy"
                                     >
                                         {isEn ? 'Topic *' : 'Topik *'}
                                     </label>
@@ -596,7 +597,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     <div className="mb-1.5 flex items-center justify-between gap-2">
                                         <label
                                             htmlFor="contact-message"
-                                            className="block text-xs font-bold uppercase tracking-wider text-navy"
+                                            className="block text-xs font-semibold text-navy"
                                         >
                                             {isEn ? 'Message *' : 'Pesan *'}
                                         </label>
@@ -711,7 +712,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                     }
                 />
 
-                <div className="mt-10">
+                <GsapReveal variant="fade-up" className="mt-10">
                     {filteredFaqs.length > 0 ? (
                         <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white shadow-soft">
                             {filteredFaqs.map((faq, idx) => {
@@ -846,7 +847,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                             />
                         </div>
                     )}
-                </div>
+                </GsapReveal>
             </Section>
         </PublicLayout>
     );

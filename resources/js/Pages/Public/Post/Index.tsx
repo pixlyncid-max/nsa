@@ -2,6 +2,7 @@ import { spring } from '@/animations/variants';
 import ArchImage from '@/Components/layout/ArchImage';
 import Container from '@/Components/layout/Container';
 import PageHeader from '@/Components/layout/PageHeader';
+import { GsapReveal, GsapStaggerCascade } from '@/Components/motion/GsapScroll';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import { useCopy } from '@/hooks/useCopy';
@@ -21,7 +22,6 @@ import {
     Clock,
     Newspaper,
     Search,
-    Sparkles,
     X,
 } from 'lucide-react';
 import React, { useState } from 'react';
@@ -325,7 +325,8 @@ export default function Index({
                         >
                             {/* Artikel Utama Besar di Atas */}
                             {leadPost ? (
-                                <article className="group grid grid-cols-1 items-center gap-8 border-b border-line pb-12 lg:grid-cols-12 lg:gap-12">
+                                <GsapReveal variant="fade-up">
+                                    <article className="group grid grid-cols-1 items-center gap-8 border-b border-line pb-12 lg:grid-cols-12 lg:gap-12">
                                     <div className="lg:col-span-7">
                                         <Link
                                             href={`${basePath}/${leadPost.slug}`}
@@ -388,176 +389,88 @@ export default function Index({
                                         </div>
                                     </div>
                                 </article>
+                                </GsapReveal>
                             ) : null}
 
-                            {/* Daftar Bergaya Baris Editorial dengan Sorotan Berkala */}
+                            {/* Grid Editorial 3 Kolom yang Bersih & Terstruktur */}
                             {listPosts.length > 0 ? (
-                                <div className="divide-y divide-line border-b border-line">
-                                    {listPosts.map((post, idx) => {
-                                        // Setiap beberapa baris (indeks 3, 7, ...) sisipkan sorotan berukuran besar
-                                        const isSpotlight = idx % 4 === 3;
-
-                                        if (isSpotlight) {
-                                            return (
-                                                <article
-                                                    key={post.id}
-                                                    className="group my-6 grid grid-cols-1 items-center gap-6 rounded-2xl bg-mist/60 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10"
-                                                >
-                                                    <div className="lg:col-span-7">
-                                                        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-0.5 font-bold text-aqua">
-                                                                <Sparkles className="h-3 w-3" />
-                                                                {isEn ? 'Editor\'s Pick' : 'Sorotan Redaksi'}
-                                                            </span>
-                                                            {post.category ? (
-                                                                <span className="font-bold text-ocean">
-                                                                    {
-                                                                        post
-                                                                            .category
-                                                                            .name
-                                                                    }
-                                                                </span>
-                                                            ) : null}
-                                                            <span className="text-slate">
-                                                                ·{' '}
-                                                                {
-                                                                    post.published_at
-                                                                }
-                                                            </span>
-                                                        </div>
-
-                                                        <h3 className="mt-3 font-display text-2xl font-extrabold text-navy transition-colors group-hover:text-ocean sm:text-3xl leading-snug">
-                                                            <Link
-                                                                href={`${basePath}/${post.slug}`}
-                                                            >
-                                                                {post.title}
-                                                            </Link>
-                                                        </h3>
-
-                                                        {post.excerpt ? (
-                                                            <p className="measure mt-3 text-sm leading-relaxed text-slate">
-                                                                {post.excerpt}
-                                                            </p>
-                                                        ) : null}
-
-                                                        <div className="mt-4 flex items-center gap-4 text-xs text-slate">
-                                                            <span className="inline-flex items-center gap-1 font-semibold text-navy">
-                                                                <Clock className="h-3.5 w-3.5 text-ocean" />
-                                                                {t('articles.detail.read_time', {
-                                                                    minutes: String(post.reading_time),
-                                                                })}
-                                                            </span>
-                                                            <Link
-                                                                href={`${basePath}/${post.slug}`}
-                                                                className="inline-flex items-center gap-1 font-bold text-ocean hover:text-navy"
-                                                            >
-                                                                {isEn ? 'Read More' : 'Baca Selengkapnya'}
-                                                                <ArrowRight className="h-3.5 w-3.5" />
-                                                            </Link>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="lg:col-span-5">
-                                                        <Link
-                                                            href={`${basePath}/${post.slug}`}
-                                                            className="block aspect-[4/3] overflow-hidden rounded-card border border-line bg-white"
-                                                        >
-                                                            {post.cover ? (
-                                                                <img
-                                                                    src={
-                                                                        post.cover
-                                                                    }
-                                                                    alt={
-                                                                        post.title
-                                                                    }
-                                                                    loading="lazy"
-                                                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                                                />
-                                                            ) : (
-                                                                <div className="flex h-full w-full items-center justify-center text-ocean/40">
-                                                                    <BookOpen className="h-10 w-10" />
-                                                                </div>
-                                                            )}
-                                                        </Link>
-                                                    </div>
-                                                </article>
-                                            );
-                                        }
-
-                                        return (
-                                            <article
-                                                key={post.id}
-                                                className="group grid grid-cols-1 items-center gap-5 py-7 transition-colors hover:bg-mist/25 md:grid-cols-12 md:gap-8"
+                                <GsapStaggerCascade
+                                    stagger={0.07}
+                                    className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3"
+                                >
+                                    {listPosts.map((post) => (
+                                        <article
+                                            key={post.id}
+                                            className="group flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/40 hover:shadow-soft"
+                                        >
+                                            <Link
+                                                href={`${basePath}/${post.slug}`}
+                                                className="relative block aspect-[16/10] w-full overflow-hidden bg-mist"
                                             >
-                                                {/* Rel Tanggal di Kiri (2 kolom) */}
-                                                <div className="flex items-center gap-3 md:col-span-2 md:flex-col md:items-start md:gap-1">
-                                                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-ocean">
-                                                        <Calendar className="h-3.5 w-3.5" />
-                                                        {post.published_at}
+                                                {post.cover ? (
+                                                    <img
+                                                        src={post.cover}
+                                                        alt={post.title}
+                                                        loading="lazy"
+                                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    />
+                                                ) : (
+                                                    <div className="flex h-full w-full items-center justify-center text-ocean/35">
+                                                        <BookOpen className="h-8 w-8" />
+                                                    </div>
+                                                )}
+                                                {post.category ? (
+                                                    <span className="absolute left-3 top-3 rounded-full bg-navy/90 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                                                        {post.category.name}
                                                     </span>
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate">
-                                                        <Clock className="h-3 w-3" />
-                                                        {post.reading_time}{' '}
-                                                        menit
-                                                    </span>
-                                                </div>
+                                                ) : null}
+                                            </Link>
 
-                                                {/* Judul Besar + Ringkasan di Tengah (7 kolom) */}
-                                                <div className="md:col-span-7">
-                                                    {post.category ? (
-                                                        <span className="text-[11px] font-bold uppercase tracking-wider text-ocean">
-                                                            {post.category.name}
+                                            <div className="flex flex-1 flex-col justify-between p-5">
+                                                <div>
+                                                    <div className="flex items-center gap-3 text-xs text-slate">
+                                                        <span className="inline-flex items-center gap-1 font-medium text-ocean">
+                                                            <Calendar className="h-3.5 w-3.5" />
+                                                            {post.published_at}
                                                         </span>
-                                                    ) : null}
+                                                        <span aria-hidden="true">·</span>
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Clock className="h-3.5 w-3.5" />
+                                                            {t('articles.detail.read_time', {
+                                                                minutes: String(post.reading_time),
+                                                            })}
+                                                        </span>
+                                                    </div>
 
-                                                    <h3 className="mt-1 font-display text-xl font-bold leading-snug text-navy transition-colors group-hover:text-ocean sm:text-2xl">
-                                                        <Link
-                                                            href={`${basePath}/${post.slug}`}
-                                                        >
+                                                    <h3 className="mt-2.5 line-clamp-2 font-display text-lg font-bold leading-snug text-navy transition-colors group-hover:text-ocean">
+                                                        <Link href={`${basePath}/${post.slug}`}>
                                                             {post.title}
                                                         </Link>
                                                     </h3>
 
                                                     {post.excerpt ? (
-                                                        <p className="measure mt-2 line-clamp-2 text-xs leading-relaxed text-slate sm:text-sm">
+                                                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate sm:text-sm">
                                                             {post.excerpt}
                                                         </p>
                                                     ) : null}
-
-                                                    <div className="mt-2.5 text-xs text-slate">
-                                                        {isEn ? 'By' : 'Oleh'}{' '}
-                                                        <span className="font-semibold text-ink">
-                                                            {post.author
-                                                                ?.name ||
-                                                                'Redaksi NSA'}
-                                                        </span>
-                                                    </div>
                                                 </div>
 
-                                                {/* Foto Kecil di Kanan (3 kolom) */}
-                                                <div className="md:col-span-3">
+                                                <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
+                                                    <span className="truncate font-medium text-slate">
+                                                        {post.author?.name || 'Redaksi NSA'}
+                                                    </span>
                                                     <Link
                                                         href={`${basePath}/${post.slug}`}
-                                                        className="block aspect-[4/3] w-full overflow-hidden rounded-control border border-line bg-mist"
+                                                        className="inline-flex shrink-0 items-center gap-1 font-semibold text-ocean hover:text-navy"
                                                     >
-                                                        {post.cover ? (
-                                                            <img
-                                                                src={post.cover}
-                                                                alt={post.title}
-                                                                loading="lazy"
-                                                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                                            />
-                                                        ) : (
-                                                            <div className="flex h-full w-full items-center justify-center text-ocean/35">
-                                                                <BookOpen className="h-8 w-8" />
-                                                            </div>
-                                                        )}
+                                                        {isEn ? 'Read' : 'Baca'}
+                                                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                                                     </Link>
                                                 </div>
-                                            </article>
-                                        );
-                                    })}
-                                </div>
+                                            </div>
+                                        </article>
+                                    ))}
+                                </GsapStaggerCascade>
                             ) : null}
 
                             {/* Paginasi */}
