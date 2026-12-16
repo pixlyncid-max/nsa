@@ -160,11 +160,17 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                     ) : null}
 
                     <Link
-                        href={lp('/artikel')}
-                        className={navLink(isActivePath(url, '/artikel'))}
+                        href={lp('/berita')}
+                        className={navLink(
+                            isActivePath(url, '/berita') ||
+                                isActivePath(url, '/artikel')
+                        )}
                     >
                         {t('global.nav.articles')}
-                        {isActivePath(url, '/artikel') ? <ActiveBar /> : null}
+                        {isActivePath(url, '/berita') ||
+                        isActivePath(url, '/artikel') ? (
+                            <ActiveBar />
+                        ) : null}
                     </Link>
 
                     <Link

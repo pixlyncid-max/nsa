@@ -272,10 +272,10 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                 </div>
                             ) : null}
 
-                            {/* 06 Artikel */}
+                            {/* 06 Artikel (langsung ke Berita Organisasi) */}
                             <div className="border-t border-line/60 pt-3">
                                 <Link
-                                    href="/artikel"
+                                    href="/berita"
                                     className="group flex items-baseline gap-4 py-2"
                                 >
                                     <span className="font-mono text-lg sm:text-xl font-bold text-ocean/50 group-hover:text-ocean transition-colors">

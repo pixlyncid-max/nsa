@@ -151,16 +151,16 @@ export default function Index({
                     {(
                         [
                             [
-                                'article',
-                                lp('/artikel'),
-                                isEn ? 'Articles & Guides' : 'Artikel & Panduan',
-                                BookOpen,
-                            ],
-                            [
                                 'news',
                                 lp('/berita'),
                                 isEn ? 'Organization News' : 'Berita Organisasi',
                                 Newspaper,
+                            ],
+                            [
+                                'article',
+                                lp('/artikel'),
+                                isEn ? 'Articles & Guides' : 'Artikel & Panduan',
+                                BookOpen,
                             ],
                         ] as const
                     ).map(([id, href, label, Icon]) => {
