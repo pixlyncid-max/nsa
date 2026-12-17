@@ -1,7 +1,10 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -59,4 +62,26 @@ test('privacy policy and terms pages sync with cms settings content', function (
         ->assertInertia(fn (Assert $page) => $page
             ->where('content', '<ol><li><strong>New Terms</strong></li></ol>')
         );
+});
+
+test('superadmin can auto-translate custom indonesian legal html to english', function () {
+    $superadmin = User::factory()->create(['role' => Role::Superadmin]);
+
+    Http::fake([
+        'translate.googleapis.com/*' => Http::response([
+            [
+                ['Custom Privacy Policy', 'Kebijakan Privasi Khusus', null, null, 1],
+            ],
+        ], 200),
+    ]);
+
+    $response = $this->actingAs($superadmin)
+        ->postJson('/admin/pengaturan/terjemahkan-legal', [
+            'content' => '<ol><li><strong>Kebijakan Privasi Khusus</strong></li></ol>',
+        ]);
+
+    $response->assertOk()
+        ->assertJson([
+            'translated' => '<ol><li><strong>Custom Privacy Policy</strong></li></ol>',
+        ]);
 });

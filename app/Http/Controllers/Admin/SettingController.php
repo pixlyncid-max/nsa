@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -54,9 +55,9 @@ class SettingController extends Controller
             'partnership_page_enabled' => filter_var(Setting::get('partnership_page_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
             'membership_statement_template' => Setting::get('membership_statement_template', 'Dengan ini menyatakan tunduk pada Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) NSA serta bersedia menjaga nama baik organisasi dan integritas budidaya perikanan berkelanjutan.'),
             'terms_content' => Setting::get('terms_content', LegalContent::defaultTermsHtml()),
-            'terms_content_en' => Setting::get('terms_content_en', LegalContent::defaultTermsEnHtml()),
+            'terms_content_en' => Setting::get('terms_content_en') ?? (Setting::get('terms_content') === null ? LegalContent::defaultTermsEnHtml() : ''),
             'privacy_policy_content' => Setting::get('privacy_policy_content', LegalContent::defaultPrivacyHtml()),
-            'privacy_policy_content_en' => Setting::get('privacy_policy_content_en', LegalContent::defaultPrivacyEnHtml()),
+            'privacy_policy_content_en' => Setting::get('privacy_policy_content_en') ?? (Setting::get('privacy_policy_content') === null ? LegalContent::defaultPrivacyEnHtml() : ''),
         ];
 
         return Inertia::render('Admin/Settings/Index', [
@@ -193,20 +194,117 @@ class SettingController extends Controller
         ]);
 
         try {
-            $result = $translator->translateBatch(
-                ['content' => $validated['content']],
-                'id',
-                'en',
-                ['format' => 'html']
-            );
+            if ($translator->driverName() !== 'fake') {
+                $result = $translator->translateBatch(
+                    ['content' => $validated['content']],
+                    'id',
+                    'en',
+                    ['format' => 'html']
+                );
+
+                return response()->json([
+                    'translated' => $result['content'] ?? '',
+                ]);
+            }
+
+            $translated = $this->translateHtmlSegments($validated['content'], 'id', 'en');
 
             return response()->json([
-                'translated' => $result['content'] ?? '',
+                'translated' => $translated,
             ]);
         } catch (\Throwable) {
             return response()->json([
                 'message' => 'Terjemahan otomatis belum tersedia atau gagal diproses. Silakan isi terjemahan secara manual.',
             ], 422);
         }
+    }
+
+    private function translateHtmlSegments(string $html, string $from, string $to): string
+    {
+        $parts = preg_split('/(<[^>]+>)/u', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (! is_array($parts)) {
+            return $html;
+        }
+
+        $textIndices = [];
+        $textValues = [];
+        foreach ($parts as $idx => $part) {
+            if ($part === '' || str_starts_with($part, '<')) {
+                continue;
+            }
+            $decoded = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (trim($decoded) === '') {
+                continue;
+            }
+            $textIndices[] = $idx;
+            $textValues[] = $decoded;
+        }
+
+        if ($textValues === []) {
+            return $html;
+        }
+
+        $separator = "\n[[[NSA_SEG]]]\n";
+        $joined = implode($separator, $textValues);
+
+        $response = Http::timeout(20)->get('https://translate.googleapis.com/translate_a/single', [
+            'client' => 'gtx',
+            'sl' => $from,
+            'tl' => $to,
+            'dt' => 't',
+            'q' => $joined,
+        ]);
+
+        if (! $response->successful()) {
+            throw new \RuntimeException('Translation request failed.');
+        }
+
+        $json = $response->json();
+        $translatedJoined = '';
+        if (is_array($json) && isset($json[0]) && is_array($json[0])) {
+            foreach ($json[0] as $chunk) {
+                if (is_array($chunk) && isset($chunk[0])) {
+                    $translatedJoined .= (string) $chunk[0];
+                }
+            }
+        }
+
+        if ($translatedJoined === '') {
+            throw new \RuntimeException('Empty translation response.');
+        }
+
+        $translatedParts = preg_split('/\s*\[\[\[NSA_SEG\]\]\]\s*/u', $translatedJoined);
+        if (! is_array($translatedParts) || count($translatedParts) !== count($textIndices)) {
+            // Fallback: terjemahkan per segmen jika pemisah berubah
+            foreach ($textIndices as $i => $partIndex) {
+                $res = Http::timeout(15)->get('https://translate.googleapis.com/translate_a/single', [
+                    'client' => 'gtx',
+                    'sl' => $from,
+                    'tl' => $to,
+                    'dt' => 't',
+                    'q' => $textValues[$i],
+                ]);
+                $segText = '';
+                $segJson = $res->json();
+                if (is_array($segJson) && isset($segJson[0]) && is_array($segJson[0])) {
+                    foreach ($segJson[0] as $chunk) {
+                        if (is_array($chunk) && isset($chunk[0])) {
+                            $segText .= (string) $chunk[0];
+                        }
+                    }
+                }
+                if ($segText !== '') {
+                    $parts[$partIndex] = htmlspecialchars($segText, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                }
+            }
+
+            return implode('', $parts);
+        }
+
+        foreach ($textIndices as $i => $partIndex) {
+            $parts[$partIndex] = htmlspecialchars(trim($translatedParts[$i]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+
+        return implode('', $parts);
     }
 }
