@@ -43,7 +43,7 @@ class LegalController extends Controller
         $locale = app()->getLocale() === 'en' ? 'en' : 'id';
         $brandShort = Brand::shortName();
 
-        $customContent = Setting::get('terms_ad_art_content');
+        $customContent = Setting::get('terms_content');
 
         $title = $locale === 'en' ? 'Terms & Conditions' : 'Syarat & Ketentuan';
         $description = $locale === 'en'
