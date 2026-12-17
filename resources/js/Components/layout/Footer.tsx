@@ -18,7 +18,7 @@ const footerLink = cx(
 export default function Footer() {
     const { props } = usePage<PageProps>();
     const { t } = useCopy();
-    const { lp } = useLocale();
+    const { isEn, lp } = useLocale();
     const brandShort = props.brand?.short_name || copy.brand.name;
 
     const footerAddress = t('footer.contact.address') || siteInfo.address;
@@ -188,14 +188,28 @@ export default function Footer() {
                     </div>
                 </div>
 
-                {/* Baris Bawah: Hak Cipta Kecil */}
+                {/* Baris Bawah: Hak Cipta, Tautan Legal, & Sosial Media */}
                 <div className="flex flex-col gap-4 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
-                    <p>
-                        {t('footer.bottom.copyright', {
-                            year: new Date().getFullYear(),
-                            brand: brandShort,
-                        })}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <p>
+                            {t('footer.bottom.copyright', {
+                                year: new Date().getFullYear(),
+                                brand: brandShort,
+                            })}
+                        </p>
+                        <Link
+                            href={lp('/kebijakan-privasi')}
+                            className={footerLink}
+                        >
+                            {isEn ? 'Privacy Policy' : 'Kebijakan Privasi'}
+                        </Link>
+                        <Link
+                            href={lp('/syarat-ketentuan')}
+                            className={footerLink}
+                        >
+                            {isEn ? 'Terms & Conditions' : 'Syarat & Ketentuan'}
+                        </Link>
+                    </div>
                     <div className="flex flex-wrap gap-x-5 gap-y-2">
                         {socialLinks.map((social) => (
                             <a

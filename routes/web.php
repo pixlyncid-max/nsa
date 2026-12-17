@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\DpcController;
 use App\Http\Controllers\Public\DppController;
 use App\Http\Controllers\Public\DpwController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\LegalController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\PartnershipController;
 use App\Http\Controllers\Public\PostController;
@@ -32,6 +33,8 @@ Route::localized(function () {
 
     // Halaman Konten Statis & Informasi
     Route::get('/tentang-kami', [AboutController::class, 'index'])->name('about');
+    Route::get('/kebijakan-privasi', [LegalController::class, 'privacy'])->name('legal.privacy');
+    Route::get('/syarat-ketentuan', [LegalController::class, 'terms'])->name('legal.terms');
 
     // Program Kerja NSA
     Route::get('/program/{slug}', [ProgramController::class, 'show'])->name('program.show');
