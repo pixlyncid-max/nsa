@@ -31,4 +31,11 @@ return [
     'emails.payment_rejected.subtitle' => 'Payment Proof Notice',
     'emails.payment_rejected.body' => 'The payment proof you uploaded could not be confirmed by the {brand} treasurer/board. Please review your bank transaction and re-upload a valid transfer receipt.',
     'emails.payment_rejected.cta' => 'Re-upload Payment Proof',
+    'emails.google_linked.subject' => 'Google Account Connected to {brand}',
+    'emails.google_linked.subtitle' => 'Account Security Notice',
+    'emails.google_linked.greeting' => 'Hello {name},',
+    'emails.google_linked.body' => 'Your Google account ({email}) was connected to your NSA account on {time}.',
+    'emails.google_linked.password_cleared' => 'For your security, the previous unverified password has been disabled and all prior login sessions have been terminated.',
+    'emails.google_linked.warning' => 'If you did not perform this action, please reset your account password immediately or contact our secretariat.',
+    'emails.google_linked.cta' => 'Reset Password',
 ];

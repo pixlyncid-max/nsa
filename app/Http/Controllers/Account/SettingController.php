@@ -24,8 +24,17 @@ class SettingController extends Controller
             'notify_programs' => (bool) ($request->session()->get("pref_{$user->id}_notify_programs", true)),
         ];
 
+        $googleAccount = $user->socialAccounts()
+            ->where('provider', 'google')
+            ->first(['id', 'email', 'created_at']);
+
         return Inertia::render('Account/Settings', [
             'preferences' => $preferences,
+            'hasPassword' => $user->hasPassword(),
+            'googleAccount' => $googleAccount ? [
+                'email' => $googleAccount->email,
+                'connected_at' => $googleAccount->created_at?->translatedFormat('d M Y, H:i'),
+            ] : null,
         ]);
     }
 

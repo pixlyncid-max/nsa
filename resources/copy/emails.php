@@ -268,4 +268,64 @@ return [
         'max' => 45,
         'placeholders' => [],
     ],
+
+    // =========================================================================
+    // Email Akun Google Dihubungkan (GoogleAccountLinkedMail)
+    // =========================================================================
+    'emails.google_linked.subject' => [
+        'label' => 'Subjek Email Akun Google Dihubungkan',
+        'hint' => 'Email → Pemberitahuan saat akun Google dihubungkan (placeholder: {brand})',
+        'type' => 'text',
+        'default' => 'Akun Google Dihubungkan ke {brand}',
+        'max' => 120,
+        'placeholders' => ['brand'],
+    ],
+    'emails.google_linked.subtitle' => [
+        'label' => 'Subjudul Email Akun Google Dihubungkan',
+        'hint' => 'Email → Subjudul header email koneksi Google',
+        'type' => 'text',
+        'default' => 'Pemberitahuan Keamanan Akun',
+        'max' => 100,
+        'placeholders' => [],
+    ],
+    'emails.google_linked.greeting' => [
+        'label' => 'Sapaan Email Akun Google Dihubungkan',
+        'hint' => 'Email → Pembuka email koneksi Google (placeholder: {name})',
+        'type' => 'text',
+        'default' => 'Halo {name},',
+        'max' => 100,
+        'placeholders' => ['name'],
+    ],
+    'emails.google_linked.body' => [
+        'label' => 'Isi Email Akun Google Dihubungkan',
+        'hint' => 'Email → Informasi akun Google dan waktu koneksi (placeholder: {email}, {time})',
+        'type' => 'textarea',
+        'default' => 'Akun Google dengan alamat {email} telah dihubungkan ke akun NSA Anda pada {time}.',
+        'max' => 300,
+        'placeholders' => ['email', 'time'],
+    ],
+    'emails.google_linked.password_cleared' => [
+        'label' => 'Catatan Password Lama Dinonaktifkan',
+        'hint' => 'Email → Ditampilkan bila akun lama belum terverifikasi saat dihubungkan ke Google',
+        'type' => 'textarea',
+        'default' => 'Untuk keamanan Anda, kata sandi lama yang belum terverifikasi telah dinonaktifkan dan seluruh sesi login sebelumnya telah diakhiri.',
+        'max' => 300,
+        'placeholders' => [],
+    ],
+    'emails.google_linked.warning' => [
+        'label' => 'Peringatan Keamanan Akun Google',
+        'hint' => 'Email → Saran mengatur ulang kata sandi bila bukan pemilik akun',
+        'type' => 'textarea',
+        'default' => 'Jika Anda tidak melakukan tindakan ini, segera atur ulang kata sandi akun Anda atau hubungi sekretariat kami.',
+        'max' => 260,
+        'placeholders' => [],
+    ],
+    'emails.google_linked.cta' => [
+        'label' => 'Tombol CTA Email Akun Google Dihubungkan',
+        'hint' => 'Email → Tombol atur ulang kata sandi',
+        'type' => 'button',
+        'default' => 'Atur Ulang Kata Sandi',
+        'max' => 45,
+        'placeholders' => [],
+    ],
 ];

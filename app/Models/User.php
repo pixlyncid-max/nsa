@@ -186,6 +186,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(MentorshipRequest::class)->latest();
     }
 
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function hasPassword(): bool
+    {
+        return filled($this->password);
+    }
+
     public function ensureVerificationToken(): string
     {
         if (empty($this->verification_token)) {

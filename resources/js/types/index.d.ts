@@ -19,6 +19,7 @@ export interface User {
     member_number?: string;
     avatar?: string;
     email_verified_at?: string;
+    has_password?: boolean;
 }
 
 export interface Brand {
@@ -110,6 +111,7 @@ export type PageProps<
     };
     copy?: Record<string, string>;
     canEditCopy?: boolean;
+    googleAuthEnabled?: boolean;
     brand: Brand;
     siteMedia?: Record<string, string | null>;
     features?: {

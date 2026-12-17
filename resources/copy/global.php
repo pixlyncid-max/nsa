@@ -52,6 +52,14 @@ return [
         'max' => 40,
         'placeholders' => [],
     ],
+    'global.nav.news' => [
+        'label' => 'Menu Berita',
+        'hint' => 'Footer → Tautan Berita Organisasi',
+        'type' => 'link',
+        'default' => 'Berita',
+        'max' => 40,
+        'placeholders' => [],
+    ],
     'global.nav.org_dpp_label' => [
         'label' => 'Submenu Organisasi: DPP',
         'hint' => 'Navbar Dropdown & Mobile Drawer → Label DPP',

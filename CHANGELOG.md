@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek ini dicatat secara terstruktur pada dokumen 
 
 ---
 
+### Masuk / Daftar dengan Google (OAuth 2.0)
+
+- Memasang konfigurasi Google Socialite (`config/services.php`, `config/social_auth.php`, `.env.example`) serta migrasi `social_accounts` dan `users.password` nullable.
+- Menambahkan model [SocialAccount.php](file:///c:/xampp/htdocs/ifaa-app/app/Models/SocialAccount.php), helper `User::hasPassword()`, Mailable [GoogleAccountLinkedMail.php](file:///c:/xampp/htdocs/ifaa-app/app/Mail/GoogleAccountLinkedMail.php), serta Action [ResolveGoogleUser.php](file:///c:/xampp/htdocs/ifaa-app/app/Actions/Auth/ResolveGoogleUser.php), [LinkGoogleAccount.php](file:///c:/xampp/htdocs/ifaa-app/app/Actions/Auth/LinkGoogleAccount.php), dan [UnlinkGoogleAccount.php](file:///c:/xampp/htdocs/ifaa-app/app/Actions/Auth/UnlinkGoogleAccount.php).
+- Menambahkan rute `/auth/google/{redirect,callback,link,unlink}` di luar grup `/en` pada [auth.php](file:///c:/xampp/htdocs/ifaa-app/routes/auth.php) dengan throttle, validasi `intended` anti open-redirect, penolakan `admin`/`superadmin`, serta pencabutan sesi & password lama bila akun lama belum terverifikasi.
+- Menambahkan komponen [GoogleButton.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Components/auth/GoogleButton.tsx), integrasi halaman Login & Register, serta kartu Akun Terhubung ([ConnectedAccountsCard.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Components/auth/ConnectedAccountsCard.tsx)) dan pembuatan/perubahan password di Pengaturan Akun & Anggota.
+
+---
+
 ### Revisi Banner Membership: Muncul Lagi Setiap Pindah Halaman
 
 - Memperbarui perilaku penutupan [MembershipPromoBar.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Components/layout/MembershipPromoBar.tsx) melalui hook baru [useDismissUntilNavigation.ts](file:///c:/xampp/htdocs/ifaa-app/resources/js/hooks/useDismissUntilNavigation.ts) yang dikelola di [PublicLayout.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Layouts/PublicLayout.tsx): tombol X hanya menutup banner untuk halaman aktif (pathname yang sama) dan otomatis muncul lagi saat berpindah halaman (klik tautan/menu, Back/Forward, refresh penuh, atau status keanggotaan berubah), sementara perubahan hash, query/filter, dan aksi di halaman yang sama tetap menjaganya tersembunyi.

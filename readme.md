@@ -339,3 +339,45 @@ Hak cipta © 2026 **NSA (Nusantara Sustainable Aquatic)**. Seluruh hak dilindung
    npm run images:logo
    ```
 3. Bila perlu menimpa mode tampilan logo di footer (`original`, `mono-white`, atau `white-badge`), atur `BRAND_LOGO_FOOTER_MODE` di `.env` atau `config/brand.php` (`logo.footer_mode`). Unggahan logo oleh Superadmin melalui Pengaturan Situs tetap menimpa logo bawaan secara otomatis.
+
+---
+
+## 10. Login dengan Google
+
+Aplikasi mendukung masuk dan pendaftaran akun khusus pengguna (`role: user`) menggunakan Google OAuth 2.0 melalui `laravel/socialite` (stateful). Akun `admin` dan `superadmin` tetap wajib masuk memakai email dan kata sandi.
+
+### Konfigurasi di Google Cloud Console
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan pilih proyek NSA, lalu masuk ke **Google Auth Platform**.
+2. **Branding:**
+   - Isi **App name** dengan `NSA (Nusantara Sustainable Aquatic)`.
+   - Isi **User support email** dan **Developer contact email** dengan email dukungan resmi NSA (`info@nsa.or.id`).
+   - Tambahkan **Authorized domain** (`nsa.or.id`) serta tautan **Privacy Policy** dan **Terms of Service** situs.
+3. **Audience:**
+   - Pilih **External**.
+   - Selama tahap **Testing**, hanya akun email yang terdaftar di **Test users** yang dapat login.
+   - Sebelum rilis ke publik, klik **Publish App** agar status berubah menjadi **In production**.
+4. **Data Access (Scopes):**
+   - Tambahkan hanya scope minimal: `openid`, `email`, dan `profile`.
+5. **Clients (OAuth 2.0 Client ID):**
+   - Buat client bertipe **Web application**.
+   - Isi **Authorized redirect URIs** persis sesuai lingkungan:
+     - Lokal: `http://localhost:8000/auth/google/callback`
+     - Staging: `https://staging.nsa.or.id/auth/google/callback` (sesuaikan domain staging)
+     - Produksi: `https://www.nsa.or.id/auth/google/callback` (dan `https://nsa.or.id/auth/google/callback` bila menggunakan non-www)
+
+### Variabel `.env`
+
+```dotenv
+GOOGLE_LOGIN_ENABLED=true
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+```
+
+> Tombol Google hanya muncul di halaman Masuk, Daftar, dan Pengaturan bila `GOOGLE_LOGIN_ENABLED=true` **dan** `GOOGLE_CLIENT_ID` terisi.
+
+### Pemecahan Masalah Umum
+
+- **`Error 400: redirect_uri_mismatch`**: Pastikan nilai `GOOGLE_REDIRECT_URI` di `.env` dan protokol HTTPS/HTTP serta domain (`www` vs non-`www`) sama persis dengan yang didaftarkan pada **Authorized redirect URIs** di Google Cloud Console. Di balik reverse proxy / Cloudflare, pastikan `APP_URL` memakai `https://` dan proxy tepercaya sudah dikonfigurasi.
+- **`Error 403: access_denied` / Aplikasi diblokir**: Umumnya terjadi karena **Audience** masih berstatus **Testing** dan akun Google pengguna belum dimasukkan ke daftar **Test users**, atau pengguna menekan tombol Batal pada layar persetujuan Google.

@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import ConnectedAccountsCard, {
+    type GoogleAccountInfo,
+} from '@/Components/auth/ConnectedAccountsCard';
+import React, { useRef, useState } from 'react';
 import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import PageBanner from '@/Components/layout/PageBanner';
 import Card from '@/Components/ui/Card';
@@ -12,9 +15,16 @@ interface SettingProps {
         name: string;
         email: string;
     };
+    hasPassword?: boolean;
+    googleAccount?: GoogleAccountInfo | null;
 }
 
-export default function MemberSettings({ user }: SettingProps) {
+export default function MemberSettings({
+    user,
+    hasPassword = true,
+    googleAccount = null,
+}: SettingProps) {
+    const passwordCardRef = useRef<HTMLDivElement>(null);
     // Password state
     const [currentPassword, setCurrentPassword] = useState('');
     const [password, setPassword] = useState('');
@@ -35,7 +45,7 @@ export default function MemberSettings({ user }: SettingProps) {
         router.post(
             '/anggota/pengaturan/password',
             {
-                current_password: currentPassword,
+                ...(hasPassword ? { current_password: currentPassword } : {}),
                 password,
                 password_confirmation: passwordConfirmation,
             },
@@ -48,6 +58,15 @@ export default function MemberSettings({ user }: SettingProps) {
                 onFinish: () => setIsUpdatingPassword(false),
             }
         );
+    };
+
+    const focusPasswordCard = () => {
+        passwordCardRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
+        const firstInput = passwordCardRef.current?.querySelector('input');
+        firstInput?.focus();
     };
 
     const handleLogoutOtherDevices = (e: React.FormEvent) => {
@@ -83,70 +102,88 @@ export default function MemberSettings({ user }: SettingProps) {
                 />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                    {/* 1. Ganti Kata Sandi */}
-                    <Card className="p-6 border-line shadow-soft">
-                        <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-line">
-                            <div className="w-8 h-8 rounded-lg bg-ocean/10 text-ocean flex items-center justify-center">
-                                <KeyRound className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <h3 className="font-display text-base font-bold text-navy">
-                                    Perbarui Kata Sandi
-                                </h3>
-                                <p className="text-xs text-slate">
-                                    Pastikan kata sandi Anda kuat untuk mengamankan data keanggotaan.
-                                </p>
-                            </div>
+                    <div className="space-y-6">
+                        <ConnectedAccountsCard
+                            googleAccount={googleAccount}
+                            hasPassword={hasPassword}
+                            onFocusPassword={focusPasswordCard}
+                        />
+
+                        {/* 1. Buat / Ganti Kata Sandi */}
+                        <div ref={passwordCardRef}>
+                            <Card className="p-6 border-line shadow-soft">
+                                <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-line">
+                                    <div className="w-8 h-8 rounded-lg bg-ocean/10 text-ocean flex items-center justify-center">
+                                        <KeyRound className="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-display text-base font-bold text-navy">
+                                            {hasPassword ? 'Perbarui Kata Sandi' : 'Buat Kata Sandi'}
+                                        </h3>
+                                        <p className="text-xs text-slate">
+                                            {hasPassword
+                                                ? 'Pastikan kata sandi Anda kuat untuk mengamankan data keanggotaan.'
+                                                : 'Buat kata sandi agar Anda juga bisa masuk dengan email dan password.'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form onSubmit={handlePasswordSubmit} className="space-y-4">
+                                    {hasPassword ? (
+                                        <div>
+                                            <label className="block text-xs font-semibold text-navy mb-1">
+                                                Kata Sandi Saat Ini
+                                            </label>
+                                            <Input
+                                                type="password"
+                                                value={currentPassword}
+                                                onChange={(e) => setCurrentPassword(e.target.value)}
+                                                required
+                                            />
+                                        </div>
+                                    ) : null}
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-navy mb-1">
+                                            Kata Sandi Baru
+                                        </label>
+                                        <Input
+                                            type="password"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-navy mb-1">
+                                            Konfirmasi Kata Sandi Baru
+                                        </label>
+                                        <Input
+                                            type="password"
+                                            value={passwordConfirmation}
+                                            onChange={(e) => setPasswordConfirmation(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="pt-2">
+                                        <Button
+                                            type="submit"
+                                            variant="primary"
+                                            disabled={isUpdatingPassword}
+                                        >
+                                            {isUpdatingPassword
+                                                ? 'Memperbarui...'
+                                                : hasPassword
+                                                  ? 'Simpan Kata Sandi Baru'
+                                                  : 'Buat Password'}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </Card>
                         </div>
-
-                        <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-1">
-                                    Kata Sandi Saat Ini
-                                </label>
-                                <Input
-                                    type="password"
-                                    value={currentPassword}
-                                    onChange={(e) => setCurrentPassword(e.target.value)}
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-1">
-                                    Kata Sandi Baru
-                                </label>
-                                <Input
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-1">
-                                    Konfirmasi Kata Sandi Baru
-                                </label>
-                                <Input
-                                    type="password"
-                                    value={passwordConfirmation}
-                                    onChange={(e) => setPasswordConfirmation(e.target.value)}
-                                    required
-                                />
-                            </div>
-
-                            <div className="pt-2">
-                                <Button
-                                    type="submit"
-                                    variant="primary"
-                                    disabled={isUpdatingPassword}
-                                >
-                                    {isUpdatingPassword ? 'Memperbarui...' : 'Simpan Kata Sandi Baru'}
-                                </Button>
-                            </div>
-                        </form>
-                    </Card>
+                    </div>
 
                     {/* 2. Preferensi Notifikasi & Logout Sesi */}
                     <div className="space-y-6">

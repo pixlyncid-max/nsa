@@ -51,7 +51,7 @@ class SettingController extends Controller
             'partnership_page_enabled' => filter_var(Setting::get('partnership_page_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
             'membership_statement_template' => Setting::get('membership_statement_template', 'Dengan ini menyatakan tunduk pada Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) NSA serta bersedia menjaga nama baik organisasi dan integritas budidaya perikanan berkelanjutan.'),
             'terms_content' => Setting::get('terms_content', "Syarat & Ketentuan Keanggotaan NSA:\n1. Calon anggota wajib mengisi data yang sah dan dapat dipertanggungjawabkan.\n2. Berkomitmen menjaga mutu dan kelestarian ekosistem akuakultur nasional.\n3. Mematuhi AD/ART dan kode etik perikanan berkelanjutan."),
-            'privacy_policy_content' => Setting::get('privacy_policy_content', "Kebijakan Privasi Anggota NSA:\n1. Data identitas dan dokumen legalitas dilindungi dan disimpan secara terenkripsi.\n2. Informasi hanya digunakan untuk verifikasi keanggotaan dan pemetaan statistik asosiasi.\n3. NSA tidak menyebarluaskan data pribadi anggota kepada pihak ketiga tanpa izin resmi."),
+            'privacy_policy_content' => Setting::get('privacy_policy_content', "Kebijakan Privasi Anggota NSA:\n1. Data identitas dan dokumen legalitas dilindungi dan disimpan secara terenkripsi.\n2. Informasi hanya digunakan untuk verifikasi keanggotaan dan pemetaan statistik asosiasi.\n3. NSA tidak menyebarluaskan data pribadi anggota kepada pihak ketiga tanpa izin resmi.\n4. Jika Anda masuk atau mendaftar menggunakan akun Google, nama dan alamat email diambil dari akun Google untuk keperluan autentikasi akun."),
         ];
 
         return Inertia::render('Admin/Settings/Index', [

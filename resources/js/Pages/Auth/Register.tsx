@@ -1,13 +1,19 @@
+import GoogleButton from '@/Components/auth/GoogleButton';
 import InputError from '@/Components/ui/InputError';
 import InputLabel from '@/Components/ui/InputLabel';
 import PrimaryButton from '@/Components/ui/PrimaryButton';
 import TextInput from '@/Components/ui/TextInput';
+import { useCopy } from '@/hooks/useCopy';
 import AuthLayout from '@/Layouts/AuthLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import type { PageProps } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff, Mail, Phone, User as UserIcon } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 export default function Register() {
+    const { props } = usePage<PageProps>();
+    const { t } = useCopy();
+    const googleAuthEnabled = props.googleAuthEnabled === true;
     const [showPassword, setShowPassword] = useState(false);
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
@@ -32,6 +38,19 @@ export default function Register() {
             subtitle="Buat akun dasar untuk mulai berbelanja produk perikanan dan mengajukan keanggotaan resmi."
         >
             <Head title="Daftar Akun" />
+
+            {googleAuthEnabled ? (
+                <>
+                    <GoogleButton variant="signup" />
+                    <div className="my-5 flex items-center gap-3">
+                        <span className="h-px flex-1 bg-line" />
+                        <span className="text-xs font-medium text-slate">
+                            {t('auth.divider')}
+                        </span>
+                        <span className="h-px flex-1 bg-line" />
+                    </div>
+                </>
+            ) : null}
 
             <form onSubmit={submit} className="space-y-4">
                 <div>

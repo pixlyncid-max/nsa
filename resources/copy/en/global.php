@@ -16,6 +16,7 @@ return [
     'global.nav.products' => 'Products',
     'global.nav.partnership' => 'Partnership',
     'global.nav.articles' => 'Articles',
+    'global.nav.news' => 'News',
     'global.nav.contact' => 'Contact',
     'global.megamenu.spotlight_badge' => 'Catalog Spotlight',
     'global.megamenu.spotlight_alt' => 'Indonesian Aquaculture Inputs and Feed',

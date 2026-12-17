@@ -48,16 +48,22 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user()?->only([
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'membership_status',
-                    'member_number',
-                    'avatar',
-                ]),
+                'user' => $request->user()
+                    ? [
+                        ...$request->user()->only([
+                            'id',
+                            'name',
+                            'email',
+                            'role',
+                            'membership_status',
+                            'member_number',
+                            'avatar',
+                        ]),
+                        'has_password' => $request->user()->hasPassword(),
+                    ]
+                    : null,
             ],
+            'googleAuthEnabled' => fn () => (bool) config('social_auth.enabled') && filled(config('services.google.client_id')),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

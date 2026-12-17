@@ -1,11 +1,15 @@
+import ConnectedAccountsCard, {
+    type GoogleAccountInfo,
+} from '@/Components/auth/ConnectedAccountsCard';
 import PageBanner from '@/Components/layout/PageBanner';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import Checkbox from '@/Components/ui/Checkbox';
+import Input from '@/Components/ui/Input';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { useForm } from '@inertiajs/react';
-import { Bell, Check, Info, ShieldCheck, UserCog } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { Bell, Check, Info, KeyRound, ShieldCheck, UserCog } from 'lucide-react';
+import { useRef, type FormEvent } from 'react';
 
 interface PreferencesData {
     notify_orders: boolean;
@@ -15,13 +19,26 @@ interface PreferencesData {
 
 interface SettingsProps {
     preferences: PreferencesData;
+    hasPassword?: boolean;
+    googleAccount?: GoogleAccountInfo | null;
 }
 
-export default function AccountSettings({ preferences }: SettingsProps) {
+export default function AccountSettings({
+    preferences,
+    hasPassword = true,
+    googleAccount = null,
+}: SettingsProps) {
+    const passwordSectionRef = useRef<HTMLDivElement>(null);
     const form = useForm({
         notify_orders: preferences?.notify_orders ?? true,
         notify_membership: preferences?.notify_membership ?? true,
         notify_programs: preferences?.notify_programs ?? true,
+    });
+
+    const passwordForm = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
     });
 
     const handleSubmit = (e: FormEvent) => {
@@ -29,6 +46,23 @@ export default function AccountSettings({ preferences }: SettingsProps) {
         form.post('/akun/pengaturan', {
             preserveScroll: true,
         });
+    };
+
+    const handlePasswordSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        passwordForm.post('/akun/profil/password', {
+            preserveScroll: true,
+            onSuccess: () => passwordForm.reset(),
+        });
+    };
+
+    const focusPasswordSection = () => {
+        passwordSectionRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
+        const firstInput = passwordSectionRef.current?.querySelector('input');
+        firstInput?.focus();
     };
 
     return (
@@ -160,6 +194,95 @@ export default function AccountSettings({ preferences }: SettingsProps) {
                         </Button>
                     </div>
                 </Card>
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                <ConnectedAccountsCard
+                    googleAccount={googleAccount}
+                    hasPassword={hasPassword}
+                    onFocusPassword={focusPasswordSection}
+                />
+
+                <div ref={passwordSectionRef}>
+                    <Card className="p-6 md:p-7 border-line shadow-soft">
+                        <div className="flex items-center gap-2.5 border-b border-line pb-4">
+                            <div className="grid h-9 w-9 place-items-center rounded-control bg-ocean/10 text-ocean">
+                                <KeyRound className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-display text-base font-bold text-navy">
+                                    {hasPassword ? 'Ubah Password' : 'Buat Password'}
+                                </h2>
+                                <p className="text-xs text-slate">
+                                    {hasPassword
+                                        ? 'Perbarui kata sandi untuk menjaga keamanan akun Anda.'
+                                        : 'Buat kata sandi agar Anda juga bisa masuk dengan email dan password.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <form onSubmit={handlePasswordSubmit} className="mt-5 space-y-4">
+                            {hasPassword ? (
+                                <div>
+                                    <label className="mb-1 block text-xs font-semibold text-navy">
+                                        Password Saat Ini
+                                    </label>
+                                    <Input
+                                        type="password"
+                                        value={passwordForm.data.current_password}
+                                        onChange={(e) =>
+                                            passwordForm.setData('current_password', e.target.value)
+                                        }
+                                        error={passwordForm.errors.current_password}
+                                        required
+                                    />
+                                </div>
+                            ) : null}
+
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-navy">
+                                    Password Baru
+                                </label>
+                                <Input
+                                    type="password"
+                                    value={passwordForm.data.password}
+                                    onChange={(e) =>
+                                        passwordForm.setData('password', e.target.value)
+                                    }
+                                    error={passwordForm.errors.password}
+                                    required
+                                />
+                            </div>
+
+                            <div>
+                                <label className="mb-1 block text-xs font-semibold text-navy">
+                                    Konfirmasi Password Baru
+                                </label>
+                                <Input
+                                    type="password"
+                                    value={passwordForm.data.password_confirmation}
+                                    onChange={(e) =>
+                                        passwordForm.setData(
+                                            'password_confirmation',
+                                            e.target.value
+                                        )
+                                    }
+                                    error={passwordForm.errors.password_confirmation}
+                                    required
+                                />
+                            </div>
+
+                            <div className="pt-2">
+                                <Button
+                                    type="submit"
+                                    loading={passwordForm.processing}
+                                >
+                                    {hasPassword ? 'Simpan Password Baru' : 'Buat Password'}
+                                </Button>
+                            </div>
+                        </form>
+                    </Card>
+                </div>
             </div>
         </PortalLayout>
     );

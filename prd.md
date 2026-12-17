@@ -47,6 +47,8 @@ Hanya ada **3 role** di database (`users.role`):
 | `admin` | Tim Verifikator & Staf CMS | Verifikasi pendaftaran anggota, konfirmasi iuran & pembayaran, kelola program, produk, pesanan, artikel, organisasi, statistik |
 | `user` | Pengguna Terdaftar | Akses dashboard sederhana, belanja, kelola profil akun, mendaftar keanggotaan NSA |
 
+> **Autentikasi Google (`Masuk / Daftar dengan Google`):** Khusus `role: user` dapat masuk atau mendaftar melalui Google OAuth 2.0 (stateful Socialite, scope `openid`, `email`, `profile`). Akun `admin` dan `superadmin` ditolak melalui jalur Google dan wajib masuk dengan email serta kata sandi. Pencocokan dilakukan via ID unik Google (`sub`) terlebih dahulu, kemudian email terverifikasi; akun lama yang belum terverifikasi emailnya akan dibersihkan password dan sesinya saat ditautkan ke Google. Pengguna dapat menghubungkan/memutuskan akun Google serta membuat/mengubah password pada menu Pengaturan (`/akun/pengaturan` & `/anggota/pengaturan`).
+
 ### 3.2 Alur Sistem Baru (Setelah Login & Sign Up ke Beranda)
 
 ```

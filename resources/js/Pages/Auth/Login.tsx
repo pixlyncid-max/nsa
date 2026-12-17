@@ -1,9 +1,12 @@
+import GoogleButton from '@/Components/auth/GoogleButton';
 import InputError from '@/Components/ui/InputError';
 import InputLabel from '@/Components/ui/InputLabel';
 import PrimaryButton from '@/Components/ui/PrimaryButton';
 import TextInput from '@/Components/ui/TextInput';
+import { useCopy } from '@/hooks/useCopy';
 import AuthLayout from '@/Layouts/AuthLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import type { PageProps } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff, Mail } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
@@ -13,6 +16,9 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword = true }: LoginProps) {
+    const { props } = usePage<PageProps>();
+    const { t } = useCopy();
+    const googleAuthEnabled = props.googleAuthEnabled === true;
     const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
@@ -39,6 +45,19 @@ export default function Login({ status, canResetPassword = true }: LoginProps) {
                     {status}
                 </div>
             )}
+
+            {googleAuthEnabled ? (
+                <>
+                    <GoogleButton variant="login" />
+                    <div className="my-5 flex items-center gap-3">
+                        <span className="h-px flex-1 bg-line" />
+                        <span className="text-xs font-medium text-slate">
+                            {t('auth.divider')}
+                        </span>
+                        <span className="h-px flex-1 bg-line" />
+                    </div>
+                </>
+            ) : null}
 
             <form onSubmit={submit} className="space-y-5">
                 <div>
@@ -146,6 +165,12 @@ export default function Login({ status, canResetPassword = true }: LoginProps) {
                         Masuk ke Akun
                     </PrimaryButton>
                 </div>
+
+                {googleAuthEnabled ? (
+                    <p className="text-center text-xs text-slate">
+                        {t('auth.google.hint')}
+                    </p>
+                ) : null}
 
                 <div className="border-t border-line pt-4 text-center text-sm text-slate">
                     Belum memiliki akun?{' '}

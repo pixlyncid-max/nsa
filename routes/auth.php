@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -57,3 +58,20 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 });
+
+Route::prefix('auth/google')
+    ->name('auth.google.')
+    ->middleware('throttle:'.config('social_auth.throttle', '10,1'))
+    ->group(function () {
+        Route::get('/redirect', [GoogleAuthController::class, 'redirect'])
+            ->middleware('guest')
+            ->name('redirect');
+        Route::get('/callback', [GoogleAuthController::class, 'callback'])
+            ->name('callback');
+        Route::get('/link', [GoogleAuthController::class, 'link'])
+            ->middleware('auth')
+            ->name('link');
+        Route::delete('/unlink', [GoogleAuthController::class, 'unlink'])
+            ->middleware('auth')
+            ->name('unlink');
+    });

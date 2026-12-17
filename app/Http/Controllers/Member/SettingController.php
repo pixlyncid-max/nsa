@@ -20,11 +20,20 @@ class SettingController extends Controller
     {
         $user = $request->user();
 
+        $googleAccount = $user->socialAccounts()
+            ->where('provider', 'google')
+            ->first(['id', 'email', 'created_at']);
+
         return Inertia::render('Member/Settings', [
             'user' => [
                 'name' => $user->name,
                 'email' => $user->email,
             ],
+            'hasPassword' => $user->hasPassword(),
+            'googleAccount' => $googleAccount ? [
+                'email' => $googleAccount->email,
+                'connected_at' => $googleAccount->created_at?->translatedFormat('d M Y, H:i'),
+            ] : null,
         ]);
     }
 
@@ -33,10 +42,16 @@ class SettingController extends Controller
      */
     public function updatePassword(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
+        $rules = [
             'password' => ['required', Password::defaults(), 'confirmed'],
-        ], [
+        ];
+
+        if ($request->user()->hasPassword()) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        $validated = $request->validate($rules, [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
             'current_password.current_password' => 'Kata sandi saat ini salah.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
