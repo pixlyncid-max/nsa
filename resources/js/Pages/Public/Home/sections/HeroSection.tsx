@@ -83,13 +83,13 @@ export default function HeroSection({
         <section
             id="hero"
             aria-label="Beranda utama"
-            className="relative flex w-full flex-col justify-start md:justify-center overflow-hidden min-h-[600px] md:min-h-[520px] lg:min-h-[clamp(520px,44vw,680px)]"
+            className="relative flex w-full flex-col justify-start md:justify-center overflow-hidden min-h-[600px] md:min-h-[540px] lg:-mt-[var(--header-h,80px)] lg:pt-[var(--header-h,80px)] lg:min-h-[clamp(620px,50vw,780px)]"
         >
             {/* Lapis 1: Gambar Latar atau Placeholder Kontur Air */}
             {hasImage && heroConfig ? (
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+                    className="pointer-events-none absolute -inset-y-6 inset-x-0 z-0 overflow-hidden"
                 >
                     <GsapParallax yPercent={10} className="h-full w-full">
                         <picture
@@ -205,7 +205,7 @@ export default function HeroSection({
 
             {/* Lapis 4: Konten Teks Tengah */}
             <div className="relative z-10 mx-auto w-full max-w-[640px] px-5 pt-10 pb-36 text-center sm:px-6 md:py-16 md:pb-28 lg:py-20 lg:pb-32">
-                <h1 className="font-display font-bold leading-[1.08] tracking-[-0.02em] [text-wrap:balance] text-[clamp(1.75rem,8vw,2.25rem)] md:text-[clamp(2rem,3.6vw,3.5rem)]">
+                <h1 className="font-display font-bold leading-[1.08] tracking-[-0.02em] [text-wrap:balance] text-[clamp(29px,8vw,37px)] md:text-[clamp(33px,3.6vw,57px)]">
                     <span className="block overflow-hidden pb-0.5 text-navy">
                         <motion.span
                             className="block will-change-transform"

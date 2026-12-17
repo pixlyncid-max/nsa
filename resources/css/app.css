@@ -20,18 +20,18 @@
     --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
     --header-h: 72px;
     --hero-overlay-desktop: radial-gradient(
-            ellipse 42% 68% at 50% 48%,
-            rgba(255, 255, 255, 0.42) 0%,
+            ellipse 34% 58% at 50% 50%,
+            rgba(255, 255, 255, 0.34) 0%,
             rgba(255, 255, 255, 0) 100%
         ),
         linear-gradient(
             90deg,
             rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0) 20%,
-            rgba(255, 255, 255, 0.88) 36%,
-            rgba(255, 255, 255, 0.92) 50%,
-            rgba(255, 255, 255, 0.88) 64%,
-            rgba(255, 255, 255, 0) 80%,
+            rgba(255, 255, 255, 0) 26%,
+            rgba(255, 255, 255, 0.82) 40%,
+            rgba(255, 255, 255, 0.88) 50%,
+            rgba(255, 255, 255, 0.82) 60%,
+            rgba(255, 255, 255, 0) 74%,
             rgba(255, 255, 255, 0) 100%
         );
     --hero-overlay-mobile: linear-gradient(
