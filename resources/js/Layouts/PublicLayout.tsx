@@ -79,7 +79,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
     return (
         <SmoothScroll>
-            <div className="flex min-h-screen flex-col bg-white">
+            <div className="flex min-h-screen flex-col bg-white pb-16 lg:pb-0">
             <OrganizationSchema />
             <a
                 href="#konten"
@@ -88,19 +88,21 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 {t('global.action.skip_to_content')}
             </a>
 
-            {/* Wadah Header Gabungan Sticky (Navbar + MembershipPromoBar) */}
+            {/* Wadah Header Gabungan Sticky: Floating Pill di Desktop, Bar Penuh di Mobile */}
             <header
                 ref={headerRef}
                 className={cx(
-                    'sticky top-0 z-50 w-full bg-white transition-shadow duration-200',
-                    scrolled ? 'shadow-soft' : ''
+                    'sticky top-0 z-50 w-full bg-white transition-shadow duration-200 lg:pointer-events-none lg:bg-transparent',
+                    scrolled ? 'shadow-soft lg:shadow-none' : ''
                 )}
             >
                 <Navbar scrolled={scrolled} />
-                <MembershipPromoBar
-                    dismissed={promoDismissed}
-                    onDismiss={dismissPromoBanner}
-                />
+                <div className="lg:pointer-events-auto lg:mx-auto lg:mt-2 lg:max-w-[1280px] lg:px-4">
+                    <MembershipPromoBar
+                        dismissed={promoDismissed}
+                        onDismiss={dismissPromoBanner}
+                    />
+                </div>
             </header>
 
             <main id="konten" tabIndex={-1} className="flex-1 focus:outline-none">

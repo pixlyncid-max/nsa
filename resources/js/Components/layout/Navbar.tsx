@@ -1,14 +1,13 @@
 import BrandLogo from '@/Components/layout/BrandLogo';
 import CartButton from '@/Components/layout/CartButton';
 import CartDrawer from '@/Components/layout/CartDrawer';
-import Container from '@/Components/layout/Container';
 import LanguageSwitcher from '@/Components/layout/LanguageSwitcher';
-import MobileDrawer from '@/Components/layout/MobileDrawer';
 import NavDropdown from '@/Components/layout/NavDropdown';
 import ProductMegaMenu from '@/Components/layout/ProductMegaMenu';
 import UserDropdown from '@/Components/layout/UserDropdown';
 import Button from '@/Components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { useScrolled } from '@/hooks/useScrolled';
 import { cx } from '@/lib/cx';
 import { useLocale } from '@/lib/lroute';
@@ -17,9 +16,21 @@ import { isActivePath } from '@/lib/navigation';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { spring } from '@/animations/variants';
-import { Link, usePage } from '@inertiajs/react';
-import { motion } from 'framer-motion';
-import { Menu, UserPlus } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+    Building2,
+    ChevronRight,
+    Handshake,
+    Home,
+    Info,
+    LayoutGrid,
+    Newspaper,
+    Package,
+    Phone,
+    UserPlus,
+    X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 function navLink(active: boolean) {
@@ -35,7 +46,7 @@ function ActiveBar() {
         <motion.span
             layoutId="navbar-active-bar"
             transition={spring}
-            className="absolute inset-x-2.5 xl:inset-x-3 bottom-2.5 h-0.5 rounded-full bg-ocean"
+            className="absolute inset-x-2.5 xl:inset-x-3 bottom-2 h-0.5 rounded-full bg-ocean"
         />
     );
 }
@@ -47,16 +58,22 @@ interface NavbarProps {
 export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
     const { url, props } = usePage<PageProps>();
     const { t } = useCopy();
-    const { lp } = useLocale();
+    const { isEn, lp } = useLocale();
     const internalScrolled = useScrolled(20);
     const scrolled = parentScrolled !== undefined ? parentScrolled : internalScrolled;
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
     const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
     const user = props.auth.user;
     const isApproved = user?.membership_status === 'approved';
     const isStaff = user?.role === 'admin' || user?.role === 'superadmin';
     const brandShort = props.brand?.short_name || 'NSA';
     const cta = resolveMembershipCta(user, props.membershipPromo, brandShort, t);
+
+    useLockBodyScroll(moreOpen);
+
+    useEffect(() => {
+        return router.on('navigate', () => setMoreOpen(false));
+    }, []);
 
     const orgMenuItems = [
         {
@@ -82,180 +99,400 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
         return () => window.removeEventListener('nsa:open-cart-drawer', handleOpenCart);
     }, []);
 
+    const productMenuItems = [
+        {
+            href: lp('/produk'),
+            label: isEn ? 'All Products' : 'Semua Produk',
+        },
+        {
+            href: lp('/produk?group=freshwater'),
+            label: isEn ? 'Freshwater' : 'Air Tawar',
+        },
+        {
+            href: lp('/produk?group=saltwater'),
+            label: isEn ? 'Brackish & Marine' : 'Air Payau & Laut',
+        },
+        {
+            href: lp('/produk?group=processed'),
+            label: isEn ? 'Processed & Equipment' : 'Olahan & Peralatan',
+        },
+    ];
+
+    const isArticleActive =
+        isActivePath(url, '/berita') || isActivePath(url, '/artikel');
+    const isMoreActive =
+        moreOpen ||
+        isActivePath(url, '/organisasi') ||
+        isActivePath(url, '/produk') ||
+        isActivePath(url, '/kemitraan');
+
     return (
-        <div
-            className={cx(
-                'w-full border-b border-line bg-white transition-[height,box-shadow] duration-200',
-                scrolled
-                    ? 'h-[60px] shadow-soft'
-                    : 'h-[64px] sm:h-[72px]'
-            )}
-        >
-            <Container className="flex h-full items-center justify-between gap-2 lg:gap-3 xl:gap-6">
-                {/* Kiri: Logo NSA */}
-                <BrandLogo variant="navbar" scrolled={scrolled} />
-
-                {/* Tengah: Menu Utama (Beranda, Organisasi, Produk, Tentang Kami, Kemitraan, Artikel, Kontak) */}
-                <nav
-                    className="hidden h-full items-center lg:flex"
-                    aria-label={t('global.nav.aria_main')}
+        <>
+            {/* Top Bar: Penuh di Mobile, Floating Pill di Desktop */}
+            <div className="w-full lg:pointer-events-none lg:px-4 lg:pt-3">
+                <div
+                    className={cx(
+                        'w-full border-b border-line bg-white transition-[height,box-shadow] duration-200 lg:pointer-events-auto lg:mx-auto lg:max-w-[1280px] lg:rounded-full lg:border lg:border-line/90 lg:px-6 lg:shadow-lift',
+                        scrolled
+                            ? 'h-[60px] shadow-soft lg:h-[60px]'
+                            : 'h-[64px] lg:h-[68px]'
+                    )}
                 >
-                    <Link href={lp('/')} className={navLink(isActivePath(url, '/'))}>
-                        {t('global.nav.home')}
-                        {isActivePath(url, '/') ? <ActiveBar /> : null}
-                    </Link>
+                    <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-6 lg:max-w-none lg:gap-3 lg:px-0 xl:gap-5">
+                        {/* Kiri: Logo NSA */}
+                        <BrandLogo variant="navbar" scrolled={scrolled} />
 
-                    {/* Dropdown Organisasi: DPP, DPW, DPC dengan satu kalimat penjelas */}
-                    <NavDropdown
-                        label={t('global.nav.organization')}
-                        active={isActivePath(url, '/organisasi')}
-                    >
-                        <ul className="w-72 p-1.5">
-                            {orgMenuItems.map((item) => (
-                                <li key={item.href}>
+                        {/* Tengah: Menu Utama Desktop */}
+                        <nav
+                            className="hidden h-full items-center lg:flex"
+                            aria-label={t('global.nav.aria_main')}
+                        >
+                            <Link
+                                href={lp('/')}
+                                className={navLink(isActivePath(url, '/'))}
+                            >
+                                {t('global.nav.home')}
+                                {isActivePath(url, '/') ? <ActiveBar /> : null}
+                            </Link>
+
+                            {/* Dropdown Organisasi: DPP, DPW, DPC */}
+                            <NavDropdown
+                                label={t('global.nav.organization')}
+                                active={isActivePath(url, '/organisasi')}
+                            >
+                                <ul className="w-72 p-1.5">
+                                    {orgMenuItems.map((item) => (
+                                        <li key={item.href}>
+                                            <Link
+                                                href={item.href}
+                                                className={cx(
+                                                    'block rounded-control px-3 py-2.5 transition-colors hover:bg-mist',
+                                                    focusRing
+                                                )}
+                                            >
+                                                <span className="block text-sm font-bold text-navy">
+                                                    {item.label}
+                                                </span>
+                                                <span className="mt-0.5 block text-xs leading-snug text-slate">
+                                                    {item.description}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </NavDropdown>
+
+                            {/* Mega-menu Produk */}
+                            <NavDropdown
+                                label={t('global.nav.products')}
+                                mega
+                                active={isActivePath(url, '/produk')}
+                            >
+                                <ProductMegaMenu />
+                            </NavDropdown>
+
+                            <Link
+                                href={lp('/tentang-kami')}
+                                className={navLink(
+                                    isActivePath(url, '/tentang-kami')
+                                )}
+                            >
+                                {t('global.nav.about')}
+                                {isActivePath(url, '/tentang-kami') ? (
+                                    <ActiveBar />
+                                ) : null}
+                            </Link>
+
+                            {props.features?.partnership_enabled ? (
+                                <Link
+                                    href={lp('/kemitraan')}
+                                    className={navLink(
+                                        isActivePath(url, '/kemitraan')
+                                    )}
+                                >
+                                    {t('global.nav.partnership')}
+                                    {isActivePath(url, '/kemitraan') ? (
+                                        <ActiveBar />
+                                    ) : null}
+                                </Link>
+                            ) : null}
+
+                            <Link
+                                href={lp('/berita')}
+                                className={navLink(isArticleActive)}
+                            >
+                                {t('global.nav.articles')}
+                                {isArticleActive ? <ActiveBar /> : null}
+                            </Link>
+
+                            <Link
+                                href={lp('/kontak')}
+                                className={navLink(isActivePath(url, '/kontak'))}
+                            >
+                                {t('global.nav.contact')}
+                                {isActivePath(url, '/kontak') ? (
+                                    <ActiveBar />
+                                ) : null}
+                            </Link>
+                        </nav>
+
+                        {/* Kanan (Selalu Tampil di Pojok Kanan Atas Mobile & Desktop): Bahasa + Keranjang + Profile/Masuk */}
+                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                            <LanguageSwitcher />
+                            <CartButton
+                                count={props.cart?.count ?? 0}
+                                onOpenDrawer={() => setCartDrawerOpen(true)}
+                            />
+
+                            {user ? (
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <UserDropdown user={user} />
+                                    {!isApproved && !isStaff && (
+                                        <div className="hidden lg:block">
+                                            <Button
+                                                href={cta.primaryHref}
+                                                size="sm"
+                                                variant="secondary"
+                                                className="px-3 text-xs font-bold"
+                                                iconLeft={
+                                                    <UserPlus className="hidden xl:block" />
+                                                }
+                                            >
+                                                {cta.primaryLabel}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
                                     <Link
-                                        href={item.href}
+                                        href="/login"
                                         className={cx(
-                                            'block rounded-control px-3 py-2.5 transition-colors hover:bg-mist',
+                                            'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control px-2.5 text-xs font-semibold text-navy transition-colors hover:bg-mist hover:text-ocean lg:px-3',
                                             focusRing
                                         )}
                                     >
-                                        <span className="block text-sm font-bold text-navy">
-                                            {item.label}
-                                        </span>
-                                        <span className="block text-xs text-slate mt-0.5 leading-snug">
-                                            {item.description}
-                                        </span>
+                                        {t('global.button.login')}
                                     </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </NavDropdown>
+                                    <div className="hidden lg:block">
+                                        <Button
+                                            href={cta.primaryHref}
+                                            size="sm"
+                                            variant="primary"
+                                            className="px-3.5 text-xs font-bold shadow-xs"
+                                            iconLeft={
+                                                <UserPlus className="hidden xl:block" />
+                                            }
+                                        >
+                                            {cta.primaryLabel}
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                    {/* Mega-menu Produk: 3 kelompok + 1 foto sorotan */}
-                    <NavDropdown
-                        label={t('global.nav.products')}
-                        mega
-                        active={isActivePath(url, '/produk')}
+            {/* Sheet "Lainnya" untuk Mobile (Organisasi & Produk) */}
+            <AnimatePresence>
+                {moreOpen ? (
+                    <div className="fixed inset-0 z-40 lg:hidden">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setMoreOpen(false)}
+                            className="fixed inset-0 bg-ink/40"
+                            aria-hidden="true"
+                        />
+
+                        <motion.div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={isEn ? 'Other navigation' : 'Menu lainnya'}
+                            initial={{ y: '100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '100%' }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="fixed inset-x-0 bottom-16 z-50 max-h-[75vh] overflow-y-auto rounded-t-2xl border-t border-line bg-white px-5 pb-6 pt-4 shadow-lift"
+                        >
+                            <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                                <span className="font-display text-base font-bold text-navy">
+                                    {isEn ? 'Explore More' : 'Jelajahi Lainnya'}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setMoreOpen(false)}
+                                    aria-label={isEn ? 'Close menu' : 'Tutup menu'}
+                                    className={cx(
+                                        'flex h-8 w-8 items-center justify-center rounded-full bg-mist text-navy',
+                                        focusRing
+                                    )}
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
+
+                            <div className="space-y-5">
+                                {/* Organisasi */}
+                                <div>
+                                    <div className="mb-2 flex items-center gap-2 text-xs font-bold text-ocean">
+                                        <Building2 className="h-4 w-4" />
+                                        <span>{t('global.nav.organization')}</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {orgMenuItems.map((item) => (
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                className="flex items-center justify-between rounded-card border border-line bg-mist/35 px-3.5 py-2.5 text-sm font-semibold text-navy transition-colors hover:border-ocean/40 hover:bg-mist"
+                                            >
+                                                <span>{item.label}</span>
+                                                <ChevronRight className="h-4 w-4 text-slate" />
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Produk */}
+                                <div>
+                                    <div className="mb-2 flex items-center gap-2 text-xs font-bold text-ocean">
+                                        <Package className="h-4 w-4" />
+                                        <span>{t('global.nav.products')}</span>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {productMenuItems.map((item) => (
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                className="flex items-center justify-between rounded-card border border-line bg-mist/35 px-3 py-2.5 text-xs font-semibold text-navy transition-colors hover:border-ocean/40 hover:bg-mist"
+                                            >
+                                                <span className="truncate">
+                                                    {item.label}
+                                                </span>
+                                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate" />
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Kemitraan (jika aktif) */}
+                                {props.features?.partnership_enabled ? (
+                                    <Link
+                                        href={lp('/kemitraan')}
+                                        className="flex items-center justify-between rounded-card border border-line bg-white px-3.5 py-3 text-sm font-semibold text-navy hover:border-ocean/40"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Handshake className="h-4 w-4 text-ocean" />
+                                            {t('global.nav.partnership')}
+                                        </span>
+                                        <ChevronRight className="h-4 w-4 text-slate" />
+                                    </Link>
+                                ) : null}
+
+                                {!isApproved && !isStaff ? (
+                                    <Button
+                                        href={cta.primaryHref}
+                                        size="md"
+                                        className="w-full justify-center font-bold"
+                                        iconLeft={<UserPlus className="h-4 w-4" />}
+                                    >
+                                        {cta.primaryLabel}
+                                    </Button>
+                                ) : null}
+                            </div>
+                        </motion.div>
+                    </div>
+                ) : null}
+            </AnimatePresence>
+
+            {/* Bottom Tab Navbar Khusus Mobile */}
+            <nav
+                aria-label={t('global.nav.aria_main')}
+                className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(1,41,84,0.08)] lg:hidden"
+            >
+                <div className="grid h-16 grid-cols-5 items-center">
+                    <Link
+                        href={lp('/')}
+                        className={cx(
+                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                            focusRing,
+                            isActivePath(url, '/')
+                                ? 'text-ocean'
+                                : 'text-slate hover:text-navy'
+                        )}
                     >
-                        <ProductMegaMenu />
-                    </NavDropdown>
+                        <Home className="h-5 w-5" strokeWidth={2} />
+                        <span>{t('global.nav.home')}</span>
+                    </Link>
 
                     <Link
                         href={lp('/tentang-kami')}
-                        className={navLink(isActivePath(url, '/tentang-kami'))}
+                        className={cx(
+                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                            focusRing,
+                            isActivePath(url, '/tentang-kami')
+                                ? 'text-ocean'
+                                : 'text-slate hover:text-navy'
+                        )}
                     >
-                        {t('global.nav.about')}
-                        {isActivePath(url, '/tentang-kami') ? <ActiveBar /> : null}
+                        <Info className="h-5 w-5" strokeWidth={2} />
+                        <span className="truncate px-1">
+                            {isEn ? 'About' : 'Tentang'}
+                        </span>
                     </Link>
-
-                    {props.features?.partnership_enabled ? (
-                        <Link
-                            href={lp('/kemitraan')}
-                            className={navLink(isActivePath(url, '/kemitraan'))}
-                        >
-                            {t('global.nav.partnership')}
-                            {isActivePath(url, '/kemitraan') ? <ActiveBar /> : null}
-                        </Link>
-                    ) : null}
 
                     <Link
                         href={lp('/berita')}
-                        className={navLink(
-                            isActivePath(url, '/berita') ||
-                                isActivePath(url, '/artikel')
+                        className={cx(
+                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                            focusRing,
+                            isArticleActive
+                                ? 'text-ocean'
+                                : 'text-slate hover:text-navy'
                         )}
                     >
-                        {t('global.nav.articles')}
-                        {isActivePath(url, '/berita') ||
-                        isActivePath(url, '/artikel') ? (
-                            <ActiveBar />
-                        ) : null}
+                        <Newspaper className="h-5 w-5" strokeWidth={2} />
+                        <span>{t('global.nav.articles')}</span>
                     </Link>
 
                     <Link
                         href={lp('/kontak')}
-                        className={navLink(isActivePath(url, '/kontak'))}
-                    >
-                        {t('global.nav.contact')}
-                        {isActivePath(url, '/kontak') ? <ActiveBar /> : null}
-                    </Link>
-                </nav>
-
-                {/* Kanan: Bahasa + Keranjang + Akun/Masuk + Tombol "Daftar Anggota" */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                    <LanguageSwitcher className="hidden sm:inline-flex" />
-                    <CartButton
-                        count={props.cart?.count ?? 0}
-                        onOpenDrawer={() => setCartDrawerOpen(true)}
-                    />
-
-                    <div className="hidden shrink-0 items-center gap-2 lg:flex">
-                        {user ? (
-                            <>
-                                <UserDropdown user={user} />
-                                {!isApproved && !isStaff && (
-                                    <Button
-                                        href={cta.primaryHref}
-                                        size="sm"
-                                        variant="secondary"
-                                        className="px-3 text-xs font-bold"
-                                        iconLeft={<UserPlus className="hidden xl:block" />}
-                                    >
-                                        {cta.primaryLabel}
-                                    </Button>
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                <Link
-                                    href="/login"
-                                    className={cx(
-                                        'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control px-3 text-xs font-semibold text-navy hover:text-ocean transition-colors',
-                                        focusRing
-                                    )}
-                                >
-                                    {t('global.button.login')}
-                                </Link>
-                                <Button
-                                    href={cta.primaryHref}
-                                    size="sm"
-                                    variant="primary"
-                                    className="px-3.5 text-xs font-bold shadow-xs"
-                                    iconLeft={<UserPlus className="hidden xl:block" />}
-                                >
-                                    {cta.primaryLabel}
-                                </Button>
-                            </>
+                        className={cx(
+                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                            focusRing,
+                            isActivePath(url, '/kontak')
+                                ? 'text-ocean'
+                                : 'text-slate hover:text-navy'
                         )}
-                    </div>
+                    >
+                        <Phone className="h-5 w-5" strokeWidth={2} />
+                        <span>{t('global.nav.contact')}</span>
+                    </Link>
 
-                    {/* Tombol Menu Mobile */}
                     <button
                         type="button"
-                        onClick={() => setDrawerOpen(true)}
-                        aria-label={t('global.action.open_menu')}
-                        aria-expanded={drawerOpen}
+                        onClick={() => setMoreOpen((prev) => !prev)}
+                        aria-expanded={moreOpen}
                         className={cx(
-                            'inline-flex h-11 w-11 items-center justify-center rounded-control text-navy hover:bg-mist lg:hidden',
-                            focusRing
+                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                            focusRing,
+                            isMoreActive
+                                ? 'text-ocean'
+                                : 'text-slate hover:text-navy'
                         )}
                     >
-                        <Menu className="h-6 w-6" strokeWidth={1.75} />
+                        <LayoutGrid className="h-5 w-5" strokeWidth={2} />
+                        <span>{isEn ? 'More' : 'Lainnya'}</span>
                     </button>
                 </div>
-            </Container>
-
-            {/* Mobile Drawer Layar Penuh dengan Menu Bernomor Besar */}
-            <MobileDrawer
-                open={drawerOpen}
-                onClose={() => setDrawerOpen(false)}
-            />
+            </nav>
 
             <CartDrawer
                 open={cartDrawerOpen}
                 onClose={() => setCartDrawerOpen(false)}
             />
-        </div>
+        </>
     );
 }

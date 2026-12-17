@@ -136,7 +136,7 @@ export default function UserDropdown({ user }: UserDropdownProps) {
                         user.name.slice(0, 1).toUpperCase()
                     )}
                 </span>
-                <span className="max-w-[130px] truncate text-ink">
+                <span className="hidden max-w-[120px] truncate text-ink sm:inline">
                     {user.name}
                 </span>
                 <ChevronDown
