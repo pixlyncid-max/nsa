@@ -205,7 +205,7 @@ export default function HeroSection({
 
             {/* Lapis 4: Konten Teks Tengah */}
             <div className="relative z-10 mx-auto w-full max-w-[640px] px-5 pt-10 pb-36 text-center sm:px-6 md:py-16 md:pb-28 lg:py-20 lg:pb-32">
-                <h1 className="font-display font-bold leading-[1.08] tracking-[-0.02em] [text-wrap:balance] text-[clamp(29px,8vw,37px)] md:text-[clamp(33px,3.6vw,57px)]">
+                <h1 className="font-display font-bold leading-[1.08] tracking-[-0.02em] [text-wrap:balance] text-[clamp(31px,8vw,39px)] md:text-[clamp(35px,calc(3.6vw_+_2px),59px)]">
                     <span className="block overflow-hidden pb-0.5 text-navy">
                         <motion.span
                             className="block will-change-transform"
