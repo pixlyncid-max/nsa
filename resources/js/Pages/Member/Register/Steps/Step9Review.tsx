@@ -1,3 +1,4 @@
+import RichText from '@/Components/ui/RichText';
 import React, { useState } from 'react';
 import { 
     CheckCircle2, 
@@ -624,8 +625,15 @@ export default function Step9Review({
                             </button>
                         </div>
 
-                        <div className="max-h-72 overflow-y-auto text-xs md:text-sm text-muted-foreground whitespace-pre-line leading-relaxed pr-2">
-                            {activeModal === 'terms' ? termsModalContent : privacyModalContent}
+                        <div className="max-h-72 overflow-y-auto pr-2">
+                            <RichText
+                                content={
+                                    activeModal === 'terms'
+                                        ? termsModalContent
+                                        : privacyModalContent
+                                }
+                                className="text-xs md:text-sm [&_ol]:list-decimal [&_ol]:space-y-3 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+                            />
                         </div>
 
                         <div className="pt-3 border-t border-border flex justify-end">

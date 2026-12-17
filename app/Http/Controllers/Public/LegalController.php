@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\Brand;
+use App\Support\LegalContent;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,7 +16,10 @@ class LegalController extends Controller
         $locale = app()->getLocale() === 'en' ? 'en' : 'id';
         $brandShort = Brand::shortName();
 
-        $customContent = Setting::get('privacy_policy_content');
+        $savedContent = Setting::get('privacy_policy_content');
+        $content = is_string($savedContent) && trim($savedContent) !== ''
+            ? $savedContent
+            : LegalContent::defaultPrivacyHtml($brandShort);
 
         $title = $locale === 'en' ? 'Privacy Policy' : 'Kebijakan Privasi';
         $description = $locale === 'en'
@@ -23,7 +27,7 @@ class LegalController extends Controller
             : "Kebijakan Privasi dan perlindungan data pribadi anggota serta pengguna {$brandShort}.";
 
         return Inertia::render('Public/Legal/Privacy', [
-            'customContent' => is_string($customContent) && trim($customContent) !== '' ? $customContent : null,
+            'content' => $content,
         ])->withViewData('seo', [
             'title' => "{$title} | {$brandShort}",
             'description' => $description,
@@ -41,9 +45,13 @@ class LegalController extends Controller
     public function terms(): Response
     {
         $locale = app()->getLocale() === 'en' ? 'en' : 'id';
+        $brandName = Brand::name();
         $brandShort = Brand::shortName();
 
-        $customContent = Setting::get('terms_content');
+        $savedContent = Setting::get('terms_content');
+        $content = is_string($savedContent) && trim($savedContent) !== ''
+            ? $savedContent
+            : LegalContent::defaultTermsHtml($brandName, $brandShort);
 
         $title = $locale === 'en' ? 'Terms & Conditions' : 'Syarat & Ketentuan';
         $description = $locale === 'en'
@@ -51,7 +59,7 @@ class LegalController extends Controller
             : "Syarat dan ketentuan penggunaan situs, keanggotaan, dan layanan katalog {$brandShort}.";
 
         return Inertia::render('Public/Legal/Terms', [
-            'customContent' => is_string($customContent) && trim($customContent) !== '' ? $customContent : null,
+            'content' => $content,
         ])->withViewData('seo', [
             'title' => "{$title} | {$brandShort}",
             'description' => $description,

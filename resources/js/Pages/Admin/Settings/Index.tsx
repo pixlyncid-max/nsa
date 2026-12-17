@@ -2,6 +2,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
 import Input from '@/Components/ui/Input';
+import RichTextEditor from '@/Components/ui/RichTextEditor';
 import Textarea from '@/Components/ui/Textarea';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -549,23 +550,45 @@ export default function SettingsIndex({
                                 helperText="Tampil pada Langkah 9 (Pemeriksaan & Pengiriman) sebagai klausul persetujuan."
                             />
 
-                            <Textarea
-                                label="Teks Lengkap Syarat & Ketentuan Keanggotaan"
-                                value={termsContent}
-                                onChange={(e) => setTermsContent(e.target.value)}
-                                placeholder="Rincian syarat dan ketentuan pendaftaran asosiasi..."
-                                rows={4}
-                                helperText="Dapat dibaca calon anggota lewat modal dialog di formulir pendaftaran."
-                            />
+                            <div>
+                                <label
+                                    htmlFor="terms-content-editor"
+                                    className="mb-1.5 block text-xs font-semibold text-navy"
+                                >
+                                    Teks Lengkap Syarat &amp; Ketentuan
+                                </label>
+                                <RichTextEditor
+                                    id="terms-content-editor"
+                                    value={termsContent}
+                                    onChange={setTermsContent}
+                                    placeholder="Tulis rincian syarat dan ketentuan lengkap (mendukung penomoran, heading, tebal/miring)..."
+                                    minHeightClass="min-h-[220px]"
+                                    ariaLabel="Teks Lengkap Syarat & Ketentuan"
+                                />
+                                <p className="mt-1.5 text-xs text-slate">
+                                    Tersinkron langsung ke halaman Syarat &amp; Ketentuan di footer serta modal pendaftaran anggota.
+                                </p>
+                            </div>
 
-                            <Textarea
-                                label="Teks Lengkap Kebijakan Privasi & Perlindungan Data"
-                                value={privacyPolicyContent}
-                                onChange={(e) => setPrivacyPolicyContent(e.target.value)}
-                                placeholder="Komitmen perlindungan kerahasiaan data anggota..."
-                                rows={4}
-                                helperText="Dapat dibaca calon anggota lewat modal dialog kebijakan privasi."
-                            />
+                            <div>
+                                <label
+                                    htmlFor="privacy-content-editor"
+                                    className="mb-1.5 block text-xs font-semibold text-navy"
+                                >
+                                    Teks Lengkap Kebijakan Privasi &amp; Perlindungan Data
+                                </label>
+                                <RichTextEditor
+                                    id="privacy-content-editor"
+                                    value={privacyPolicyContent}
+                                    onChange={setPrivacyPolicyContent}
+                                    placeholder="Tulis kebijakan privasi lengkap (mendukung penomoran, heading, tebal/miring)..."
+                                    minHeightClass="min-h-[220px]"
+                                    ariaLabel="Teks Lengkap Kebijakan Privasi"
+                                />
+                                <p className="mt-1.5 text-xs text-slate">
+                                    Tersinkron langsung ke halaman Kebijakan Privasi di footer serta modal pendaftaran anggota.
+                                </p>
+                            </div>
                         </div>
                     </Card>
 
