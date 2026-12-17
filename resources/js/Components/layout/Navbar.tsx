@@ -132,7 +132,7 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
             <div className="w-full lg:pointer-events-none lg:px-4 lg:pt-3">
                 <div
                     className={cx(
-                        'w-full border-b border-line bg-white transition-[height,box-shadow] duration-200 lg:pointer-events-auto lg:mx-auto lg:max-w-[1280px] lg:rounded-full lg:border lg:border-line/90 lg:px-6 lg:shadow-lift',
+                        'relative w-full border-b border-line bg-white transition-[height,box-shadow] duration-200 lg:pointer-events-auto lg:mx-auto lg:max-w-[1280px] lg:rounded-full lg:border lg:border-line/90 lg:px-6 lg:shadow-lift',
                         scrolled
                             ? 'h-[60px] shadow-soft lg:h-[60px]'
                             : 'h-[64px] lg:h-[68px]'

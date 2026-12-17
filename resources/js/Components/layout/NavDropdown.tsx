@@ -102,12 +102,14 @@ export default function NavDropdown({
                         className={cx(
                             'absolute z-50',
                             mega
-                                ? 'inset-x-0 top-full border-b border-line bg-white shadow-lift'
-                                : 'left-0 top-full w-72 pt-1'
+                                ? 'inset-x-0 top-full pt-2'
+                                : 'left-0 top-full w-72 pt-2'
                         )}
                     >
                         {mega ? (
-                            children
+                            <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-lift">
+                                {children}
+                            </div>
                         ) : (
                             <div className="rounded-card border border-line bg-white p-2 shadow-lift">
                                 {children}
