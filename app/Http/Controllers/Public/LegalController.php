@@ -16,10 +16,14 @@ class LegalController extends Controller
         $locale = app()->getLocale() === 'en' ? 'en' : 'id';
         $brandShort = Brand::shortName();
 
-        $savedContent = Setting::get('privacy_policy_content');
+        $savedContent = $locale === 'en'
+            ? Setting::get('privacy_policy_content_en')
+            : Setting::get('privacy_policy_content');
         $content = is_string($savedContent) && trim($savedContent) !== ''
             ? $savedContent
-            : LegalContent::defaultPrivacyHtml($brandShort);
+            : ($locale === 'en'
+                ? LegalContent::defaultPrivacyEnHtml($brandShort)
+                : LegalContent::defaultPrivacyHtml($brandShort));
 
         $title = $locale === 'en' ? 'Privacy Policy' : 'Kebijakan Privasi';
         $description = $locale === 'en'
@@ -48,10 +52,14 @@ class LegalController extends Controller
         $brandName = Brand::name();
         $brandShort = Brand::shortName();
 
-        $savedContent = Setting::get('terms_content');
+        $savedContent = $locale === 'en'
+            ? Setting::get('terms_content_en')
+            : Setting::get('terms_content');
         $content = is_string($savedContent) && trim($savedContent) !== ''
             ? $savedContent
-            : LegalContent::defaultTermsHtml($brandName, $brandShort);
+            : ($locale === 'en'
+                ? LegalContent::defaultTermsEnHtml($brandName, $brandShort)
+                : LegalContent::defaultTermsHtml($brandName, $brandShort));
 
         $title = $locale === 'en' ? 'Terms & Conditions' : 'Syarat & Ketentuan';
         $description = $locale === 'en'

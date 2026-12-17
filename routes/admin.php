@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\ActivityPhotoController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -18,7 +19,6 @@ use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProgramController;
 use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\ActivityPhotoController;
 use App\Http\Controllers\Admin\SiteMediaController;
 use App\Http\Controllers\Admin\SiteTextController;
 use App\Http\Controllers\Admin\StatisticController;
@@ -209,6 +209,7 @@ Route::middleware(['role:superadmin'])->group(function () {
     Route::prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
         Route::post('/', [SettingController::class, 'update'])->name('update');
+        Route::post('/terjemahkan-legal', [SettingController::class, 'translateLegal'])->name('translateLegal');
     });
 
     // Teks Website (Khusus Superadmin)

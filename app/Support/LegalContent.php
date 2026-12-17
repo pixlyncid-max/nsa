@@ -29,4 +29,30 @@ HTML;
 </ol>
 HTML;
     }
+
+    public static function defaultPrivacyEnHtml(string $brandShort = 'NSA'): string
+    {
+        return <<<HTML
+<ol>
+<li><strong>Data We Collect</strong><br>We collect personal and business information that you voluntarily provide when registering an account, applying for {$brandShort} membership, placing catalog orders, or contacting our secretariat—including your name, email address, phone number, business profile, and verification documents.</li>
+<li><strong>Sign-In with Google</strong><br>When you sign in or register using Google, {$brandShort} obtains only your name and email address from your Google account (scopes: openid, email, profile) to authenticate and identify your account. We do not store your Google access/refresh tokens or import your Google profile photo.</li>
+<li><strong>How We Use Information</strong><br>Your information is used strictly for account authentication, membership application verification, issuing digital Member Cards (KTA), processing catalog orders, delivering official notices, and compiling aggregate aquaculture statistics without exposing personal data publicly.</li>
+<li><strong>Data Protection &amp; Retention</strong><br>Sensitive identity numbers and verification documents are encrypted and accessible only to authorized verification officers. {$brandShort} does not sell or share your personal data with third parties without your explicit consent or legal obligation.</li>
+<li><strong>Your Rights &amp; Contact</strong><br>You may update your profile, manage connected Google accounts in Settings, or request data correction and account deletion by contacting our secretariat.</li>
+</ol>
+HTML;
+    }
+
+    public static function defaultTermsEnHtml(string $brandName = 'NSA (Nusantara Sustainable Aquatic)', string $brandShort = 'NSA'): string
+    {
+        return <<<HTML
+<ol>
+<li><strong>Acceptance of Terms</strong><br>By accessing or using the {$brandName} website, member portal, or product catalog, you agree to comply with these Terms &amp; Conditions and all applicable laws in Indonesia.</li>
+<li><strong>Accounts &amp; Security</strong><br>You are responsible for maintaining the confidentiality of your account credentials—whether signing in with email/password or Google—and for all activities conducted under your account.</li>
+<li><strong>Membership Application &amp; Verification</strong><br>Applicants for {$brandShort} membership must provide accurate personal, business, and legal documents. {$brandShort} reserves the right to request revisions, approve, or reject applications based on organizational standards and AD/ART.</li>
+<li><strong>Catalog Orders &amp; Payments</strong><br>Product prices, member pricing eligibility, and order availability are subject to confirmation. Orders are processed after payment verification in accordance with our secretariat procedures.</li>
+<li><strong>Intellectual Property &amp; Acceptable Use</strong><br>All trademarks, logos, digital Member Card designs, and editorial content on this site belong to {$brandShort}. Users may not misuse, scrape, or reproduce content without written permission.</li>
+</ol>
+HTML;
+    }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Contracts\Translator;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Setting;
 use App\Services\SiteMediaService;
 use App\Support\Brand;
 use App\Support\LegalContent;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -52,7 +54,9 @@ class SettingController extends Controller
             'partnership_page_enabled' => filter_var(Setting::get('partnership_page_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
             'membership_statement_template' => Setting::get('membership_statement_template', 'Dengan ini menyatakan tunduk pada Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) NSA serta bersedia menjaga nama baik organisasi dan integritas budidaya perikanan berkelanjutan.'),
             'terms_content' => Setting::get('terms_content', LegalContent::defaultTermsHtml()),
+            'terms_content_en' => Setting::get('terms_content_en', LegalContent::defaultTermsEnHtml()),
             'privacy_policy_content' => Setting::get('privacy_policy_content', LegalContent::defaultPrivacyHtml()),
+            'privacy_policy_content_en' => Setting::get('privacy_policy_content_en', LegalContent::defaultPrivacyEnHtml()),
         ];
 
         return Inertia::render('Admin/Settings/Index', [
@@ -91,7 +95,9 @@ class SettingController extends Controller
             'partnership_page_enabled' => ['nullable', 'boolean'],
             'membership_statement_template' => ['nullable', 'string'],
             'terms_content' => ['nullable', 'string'],
+            'terms_content_en' => ['nullable', 'string'],
             'privacy_policy_content' => ['nullable', 'string'],
+            'privacy_policy_content_en' => ['nullable', 'string'],
             'logo' => ['nullable', 'image', 'max:2048'],
             'logo_light' => ['nullable', 'image', 'max:2048'],
             'logo_dark' => ['nullable', 'image', 'max:2048'],
@@ -144,8 +150,14 @@ class SettingController extends Controller
         if (isset($validated['terms_content'])) {
             Setting::set('terms_content', $validated['terms_content']);
         }
+        if (isset($validated['terms_content_en'])) {
+            Setting::set('terms_content_en', $validated['terms_content_en']);
+        }
         if (isset($validated['privacy_policy_content'])) {
             Setting::set('privacy_policy_content', $validated['privacy_policy_content']);
+        }
+        if (isset($validated['privacy_policy_content_en'])) {
+            Setting::set('privacy_policy_content_en', $validated['privacy_policy_content_en']);
         }
 
         if ($request->hasFile('logo_light')) {
@@ -172,5 +184,29 @@ class SettingController extends Controller
         );
 
         return back()->with('success', 'Pengaturan situs berhasil disimpan.');
+    }
+
+    public function translateLegal(Request $request, Translator $translator): JsonResponse
+    {
+        $validated = $request->validate([
+            'content' => ['required', 'string'],
+        ]);
+
+        try {
+            $result = $translator->translateBatch(
+                ['content' => $validated['content']],
+                'id',
+                'en',
+                ['format' => 'html']
+            );
+
+            return response()->json([
+                'translated' => $result['content'] ?? '',
+            ]);
+        } catch (\Throwable) {
+            return response()->json([
+                'message' => 'Terjemahan otomatis belum tersedia atau gagal diproses. Silakan isi terjemahan secara manual.',
+            ], 422);
+        }
     }
 }

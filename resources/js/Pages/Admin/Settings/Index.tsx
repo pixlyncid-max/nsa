@@ -5,13 +5,17 @@ import Input from '@/Components/ui/Input';
 import RichTextEditor from '@/Components/ui/RichTextEditor';
 import Textarea from '@/Components/ui/Textarea';
 import { router } from '@inertiajs/react';
+import axios from 'axios';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
     Settings,
     Save,
     Building2,
     CreditCard,
     Globe,
+    Languages,
+    Loader2,
     UploadCloud,
     Phone,
     Mail,
@@ -49,7 +53,9 @@ interface SettingsProps {
         partnership_page_enabled?: boolean;
         membership_statement_template?: string;
         terms_content?: string;
+        terms_content_en?: string;
         privacy_policy_content?: string;
+        privacy_policy_content_en?: string;
     };
     logoUrl?: string | null;
     logoLightUrl?: string | null;
@@ -105,9 +111,18 @@ export default function SettingsIndex({
     const [termsContent, setTermsContent] = useState<string>(
         settings.terms_content || ''
     );
+    const [termsContentEn, setTermsContentEn] = useState<string>(
+        settings.terms_content_en || ''
+    );
     const [privacyPolicyContent, setPrivacyPolicyContent] = useState<string>(
         settings.privacy_policy_content || ''
     );
+    const [privacyPolicyContentEn, setPrivacyPolicyContentEn] = useState<string>(
+        settings.privacy_policy_content_en || ''
+    );
+    const [showTermsEn, setShowTermsEn] = useState(false);
+    const [showPrivacyEn, setShowPrivacyEn] = useState(false);
+    const [translatingField, setTranslatingField] = useState<'terms' | 'privacy' | null>(null);
 
     const [logoLightFile, setLogoLightFile] = useState<File | null>(null);
     const [logoLightPreview, setLogoLightPreview] = useState<string | null>(
@@ -133,6 +148,37 @@ export default function SettingsIndex({
         const file = e.target.files[0];
         setLogoDarkFile(file);
         setLogoDarkPreview(URL.createObjectURL(file));
+    };
+
+    const handleAutoTranslateLegal = async (target: 'terms' | 'privacy') => {
+        const sourceHtml = target === 'terms' ? termsContent : privacyPolicyContent;
+        if (!sourceHtml.trim()) {
+            toast.error('Isi teks Bahasa Indonesia terlebih dahulu sebelum menerjemahkan.');
+            return;
+        }
+
+        setTranslatingField(target);
+        try {
+            const res = await axios.post<{ translated?: string }>(
+                '/admin/pengaturan/terjemahkan-legal',
+                { content: sourceHtml }
+            );
+            const translated = res.data?.translated ?? '';
+            if (target === 'terms') {
+                setTermsContentEn(translated);
+            } else {
+                setPrivacyPolicyContentEn(translated);
+            }
+            toast.success('Terjemahan Bahasa Inggris berhasil diisi. Silakan tinjau atau sesuaikan.');
+        } catch (err: unknown) {
+            const msg =
+                axios.isAxiosError(err) && err.response?.data?.message
+                    ? String(err.response.data.message)
+                    : 'Gagal menerjemahkan otomatis. Silakan isi terjemahan secara manual.';
+            toast.error(msg);
+        } finally {
+            setTranslatingField(null);
+        }
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -164,7 +210,9 @@ export default function SettingsIndex({
         formData.append('partnership_page_enabled', partnershipPageEnabled ? '1' : '0');
         formData.append('membership_statement_template', membershipStatementTemplate);
         formData.append('terms_content', termsContent);
+        formData.append('terms_content_en', termsContentEn);
         formData.append('privacy_policy_content', privacyPolicyContent);
+        formData.append('privacy_policy_content_en', privacyPolicyContentEn);
 
         if (logoLightFile) {
             formData.append('logo_light', logoLightFile);
@@ -550,13 +598,24 @@ export default function SettingsIndex({
                                 helperText="Tampil pada Langkah 9 (Pemeriksaan & Pengiriman) sebagai klausul persetujuan."
                             />
 
-                            <div>
-                                <label
-                                    htmlFor="terms-content-editor"
-                                    className="mb-1.5 block text-xs font-semibold text-navy"
-                                >
-                                    Teks Lengkap Syarat &amp; Ketentuan
-                                </label>
+                            <div className="space-y-3 rounded-card border border-line bg-mist/20 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <label
+                                        htmlFor="terms-content-editor"
+                                        className="block text-xs font-semibold text-navy"
+                                    >
+                                        Teks Lengkap Syarat &amp; Ketentuan (Bahasa Indonesia)
+                                    </label>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={() => setShowTermsEn((prev) => !prev)}
+                                        iconLeft={<Languages className="h-3.5 w-3.5" />}
+                                    >
+                                        {showTermsEn ? 'Tutup Terjemahan EN' : 'Translate / Edit EN'}
+                                    </Button>
+                                </div>
                                 <RichTextEditor
                                     id="terms-content-editor"
                                     value={termsContent}
@@ -565,18 +624,67 @@ export default function SettingsIndex({
                                     minHeightClass="min-h-[220px]"
                                     ariaLabel="Teks Lengkap Syarat & Ketentuan"
                                 />
-                                <p className="mt-1.5 text-xs text-slate">
-                                    Tersinkron langsung ke halaman Syarat &amp; Ketentuan di footer serta modal pendaftaran anggota.
+                                {showTermsEn ? (
+                                    <div className="mt-4 space-y-2 rounded-card border border-ocean/25 bg-white p-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <label
+                                                htmlFor="terms-content-en-editor"
+                                                className="block text-xs font-semibold text-ocean"
+                                            >
+                                                English Translation (Syarat &amp; Ketentuan - EN)
+                                            </label>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="secondary"
+                                                disabled={translatingField === 'terms'}
+                                                onClick={() => void handleAutoTranslateLegal('terms')}
+                                                iconLeft={
+                                                    translatingField === 'terms' ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : (
+                                                        <Languages className="h-3.5 w-3.5" />
+                                                    )
+                                                }
+                                            >
+                                                {translatingField === 'terms'
+                                                    ? 'Menerjemahkan...'
+                                                    : 'Terjemahkan Otomatis (ID → EN)'}
+                                            </Button>
+                                        </div>
+                                        <RichTextEditor
+                                            id="terms-content-en-editor"
+                                            value={termsContentEn}
+                                            onChange={setTermsContentEn}
+                                            placeholder="Write or edit the English Terms & Conditions..."
+                                            minHeightClass="min-h-[200px]"
+                                            ariaLabel="English Terms & Conditions"
+                                        />
+                                    </div>
+                                ) : null}
+                                <p className="text-xs text-slate">
+                                    Tersinkron langsung ke halaman Syarat &amp; Ketentuan (ID &amp; EN) di footer serta modal pendaftaran anggota.
                                 </p>
                             </div>
 
-                            <div>
-                                <label
-                                    htmlFor="privacy-content-editor"
-                                    className="mb-1.5 block text-xs font-semibold text-navy"
-                                >
-                                    Teks Lengkap Kebijakan Privasi &amp; Perlindungan Data
-                                </label>
+                            <div className="space-y-3 rounded-card border border-line bg-mist/20 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <label
+                                        htmlFor="privacy-content-editor"
+                                        className="block text-xs font-semibold text-navy"
+                                    >
+                                        Teks Lengkap Kebijakan Privasi &amp; Perlindungan Data (Bahasa Indonesia)
+                                    </label>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={() => setShowPrivacyEn((prev) => !prev)}
+                                        iconLeft={<Languages className="h-3.5 w-3.5" />}
+                                    >
+                                        {showPrivacyEn ? 'Tutup Terjemahan EN' : 'Translate / Edit EN'}
+                                    </Button>
+                                </div>
                                 <RichTextEditor
                                     id="privacy-content-editor"
                                     value={privacyPolicyContent}
@@ -585,8 +693,46 @@ export default function SettingsIndex({
                                     minHeightClass="min-h-[220px]"
                                     ariaLabel="Teks Lengkap Kebijakan Privasi"
                                 />
-                                <p className="mt-1.5 text-xs text-slate">
-                                    Tersinkron langsung ke halaman Kebijakan Privasi di footer serta modal pendaftaran anggota.
+                                {showPrivacyEn ? (
+                                    <div className="mt-4 space-y-2 rounded-card border border-ocean/25 bg-white p-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <label
+                                                htmlFor="privacy-content-en-editor"
+                                                className="block text-xs font-semibold text-ocean"
+                                            >
+                                                English Translation (Kebijakan Privasi - EN)
+                                            </label>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="secondary"
+                                                disabled={translatingField === 'privacy'}
+                                                onClick={() => void handleAutoTranslateLegal('privacy')}
+                                                iconLeft={
+                                                    translatingField === 'privacy' ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : (
+                                                        <Languages className="h-3.5 w-3.5" />
+                                                    )
+                                                }
+                                            >
+                                                {translatingField === 'privacy'
+                                                    ? 'Menerjemahkan...'
+                                                    : 'Terjemahkan Otomatis (ID → EN)'}
+                                            </Button>
+                                        </div>
+                                        <RichTextEditor
+                                            id="privacy-content-en-editor"
+                                            value={privacyPolicyContentEn}
+                                            onChange={setPrivacyPolicyContentEn}
+                                            placeholder="Write or edit the English Privacy Policy..."
+                                            minHeightClass="min-h-[200px]"
+                                            ariaLabel="English Privacy Policy"
+                                        />
+                                    </div>
+                                ) : null}
+                                <p className="text-xs text-slate">
+                                    Tersinkron langsung ke halaman Kebijakan Privasi (ID &amp; EN) di footer serta modal pendaftaran anggota.
                                 </p>
                             </div>
                         </div>
