@@ -1,6 +1,5 @@
 import ArchImage from '@/Components/layout/ArchImage';
 import Container from '@/Components/layout/Container';
-import ImageMask from '@/Components/layout/ImageMask';
 import PageHeader from '@/Components/layout/PageHeader';
 import SectionHeading from '@/Components/layout/SectionHeading';
 import ContourPattern from '@/Components/motion/ContourPattern';
@@ -794,51 +793,32 @@ export default function About({
 
                             {team.length > 0 ? (
                                 <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-                                    {team.map((member, idx) => {
-                                        const isArch = idx % 2 === 0;
-                                        const isStaggered = idx % 3 === 1;
+                                    {team.map((member) => (
+                                        <article
+                                            key={member.id}
+                                            className="group flex flex-col"
+                                        >
+                                            <ArchImage
+                                                src={member.photo}
+                                                alt={`${member.name}, ${member.position}`}
+                                                aspectRatio="aspect-[4/5]"
+                                            />
 
-                                        return (
-                                            <article
-                                                key={member.id}
-                                                className={cx(
-                                                    'group flex flex-col',
-                                                    isStaggered
-                                                        ? 'lg:mt-8'
-                                                        : ''
-                                                )}
-                                            >
-                                                {isArch ? (
-                                                    <ArchImage
-                                                        src={member.photo}
-                                                        alt={`${member.name}, ${member.position}`}
-                                                        aspectRatio="aspect-[4/5]"
-                                                    />
-                                                ) : (
-                                                    <ImageMask
-                                                        src={member.photo}
-                                                        alt={`${member.name}, ${member.position}`}
-                                                        shape="tall"
-                                                        aspectRatio="aspect-[3/4]"
-                                                    />
-                                                )}
-
-                                                <div className="mt-4">
-                                                    <p className="text-xs font-bold uppercase tracking-wider text-ocean">
-                                                        {member.position}
+                                            <div className="mt-4">
+                                                <p className="text-xs font-bold uppercase tracking-wider text-ocean">
+                                                    {member.position}
+                                                </p>
+                                                <h3 className="mt-1 font-display text-xl font-bold text-navy">
+                                                    {member.name}
+                                                </h3>
+                                                {member.bio ? (
+                                                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate">
+                                                        {member.bio}
                                                     </p>
-                                                    <h3 className="mt-1 font-display text-xl font-bold text-navy">
-                                                        {member.name}
-                                                    </h3>
-                                                    {member.bio ? (
-                                                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate">
-                                                            {member.bio}
-                                                        </p>
-                                                    ) : null}
-                                                </div>
-                                            </article>
-                                        );
-                                    })}
+                                                ) : null}
+                                            </div>
+                                        </article>
+                                    ))}
                                 </div>
                             ) : null}
 
