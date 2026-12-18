@@ -102,3 +102,30 @@ test('user can mark notifications as read and non-admin cannot access admin noti
 
     expect($notif2->fresh()->read_at)->not->toBeNull();
 });
+
+test('publishing a new article or news automatically notifies all user accounts', function () {
+    $admin = User::factory()->create(['role' => Role::Admin]);
+    $user1 = User::factory()->create(['role' => Role::User]);
+    $user2 = User::factory()->create(['role' => Role::User]);
+
+    $this->actingAs($admin)
+        ->post('/admin/pos', [
+            'title' => 'Panduan Budidaya Berkelanjutan',
+            'type' => 'news',
+            'body' => '<p>Isi berita budidaya berkelanjutan.</p>',
+            'status' => 'published',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('user_notifications', [
+        'user_id' => $user1->id,
+        'type' => 'new_post',
+        'title' => 'Berita Baru: Panduan Budidaya Berkelanjutan',
+        'action_url' => '/berita/panduan-budidaya-berkelanjutan',
+    ]);
+    $this->assertDatabaseHas('user_notifications', [
+        'user_id' => $user2->id,
+        'type' => 'new_post',
+        'title' => 'Berita Baru: Panduan Budidaya Berkelanjutan',
+    ]);
+});

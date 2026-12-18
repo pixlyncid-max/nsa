@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\User;
 use App\Services\StatisticService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -120,6 +122,10 @@ class PostController extends Controller
 
         app(StatisticService::class)->clearCache();
 
+        if ($post->status === 'published') {
+            $this->notifyUsersOfNewPost($post, $request->user()->id);
+        }
+
         return redirect()->route('admin.posts.index')->with('success', "Pos {$post->title} berhasil disimpan.");
     }
 
@@ -171,6 +177,8 @@ class PostController extends Controller
             default => null,
         };
 
+        $wasPublished = $post->status === 'published';
+
         $post->update([
             'title' => $validated['title'],
             'type' => $validated['type'],
@@ -191,6 +199,10 @@ class PostController extends Controller
         );
 
         app(StatisticService::class)->clearCache();
+
+        if (! $wasPublished && $post->status === 'published') {
+            $this->notifyUsersOfNewPost($post, $request->user()->id);
+        }
 
         return redirect()->route('admin.posts.index')->with('success', "Pos {$post->title} berhasil diperbarui.");
     }
@@ -213,5 +225,36 @@ class PostController extends Controller
         app(StatisticService::class)->clearCache();
 
         return redirect()->route('admin.posts.index')->with('success', "Pos {$title} berhasil dihapus.");
+    }
+
+    protected function notifyUsersOfNewPost(Post $post, int $senderId): void
+    {
+        $userIds = User::pluck('id');
+        if ($userIds->isEmpty()) {
+            return;
+        }
+
+        $postType = $post->type instanceof PostType ? $post->type->value : (string) $post->type;
+        $prefix = $postType === 'news' ? 'Berita Baru: ' : 'Artikel Baru: ';
+        $actionPath = $postType === 'news' ? "/berita/{$post->slug}" : "/artikel/{$post->slug}";
+        $excerpt = filled($post->excerpt)
+            ? trim((string) $post->excerpt)
+            : Str::limit(trim(strip_tags((string) $post->body)), 140);
+
+        $now = now();
+        $rows = $userIds->map(fn (int $uid) => [
+            'user_id' => $uid,
+            'sender_id' => $senderId,
+            'type' => 'new_post',
+            'title' => $prefix.$post->title,
+            'message' => $excerpt !== '' ? $excerpt : 'Baca selengkapnya di halaman artikel & berita NSA.',
+            'action_url' => $actionPath,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->all();
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('user_notifications')->insert($chunk);
+        }
     }
 }

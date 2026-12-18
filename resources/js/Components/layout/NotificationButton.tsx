@@ -3,7 +3,7 @@ import { focusRing } from '@/lib/ui';
 import type { PageProps, UserNotificationItem } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Bell, CheckCheck, ExternalLink, Megaphone } from 'lucide-react';
+import { AlertTriangle, Bell, CheckCheck, ExternalLink, Megaphone, Newspaper } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface NotificationButtonProps {
@@ -152,6 +152,7 @@ export default function NotificationButton({
                             ) : (
                                 items.map((item) => {
                                     const isExpiry = item.type === 'expiry_warning';
+                                    const isNewPost = item.type === 'new_post';
                                     const isUnread = !item.read_at;
 
                                     return (
@@ -169,11 +170,15 @@ export default function NotificationButton({
                                                     'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
                                                     isExpiry
                                                         ? 'bg-amber-50 text-amber-600'
-                                                        : 'bg-ocean/10 text-ocean',
+                                                        : isNewPost
+                                                            ? 'bg-emerald-50 text-emerald-600'
+                                                            : 'bg-ocean/10 text-ocean',
                                                 )}
                                             >
                                                 {isExpiry ? (
                                                     <AlertTriangle className="h-4 w-4" />
+                                                ) : isNewPost ? (
+                                                    <Newspaper className="h-4 w-4" />
                                                 ) : (
                                                     <Megaphone className="h-4 w-4" />
                                                 )}
