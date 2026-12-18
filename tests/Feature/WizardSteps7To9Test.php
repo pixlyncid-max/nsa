@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Admin\ApproveMember;
 use App\Enums\MembershipStatus;
 use App\Enums\ProgramCategory;
 use App\Enums\Role;
@@ -534,5 +535,184 @@ class WizardSteps7To9Test extends TestCase
         });
 
         Mail::assertSent(AdminNewMembershipNotification::class);
+    }
+
+    public function test_anggota_muda_requires_ktp_and_student_card_on_submit(): void
+    {
+        Mail::fake();
+        Setting::set('membership.require_initial_verification', '1');
+
+        $mudaType = MembershipType::firstOrCreate(
+            ['slug' => 'anggota-muda'],
+            ['category_id' => $this->category->id, 'name' => 'Anggota Muda', 'is_active' => true]
+        );
+
+        $app = $this->setupFullApplication($this->user, 'wni', false);
+        $app->update(['membership_type_id' => $mudaType->id]);
+
+        MemberDocument::create([
+            'user_id' => $this->user->id,
+            'type' => 'ktp',
+            'path' => 'documents/test_ktp.jpg',
+            'original_name' => 'ktp.jpg',
+            'status' => 'pending',
+        ]);
+
+        // Gagal karena belum ada student_card
+        $this->actingAs($this->user)
+            ->post(route('account.membership.submit'), [
+                'agree_terms' => true,
+                'agree_privacy' => true,
+            ])
+            ->assertSessionHasErrors(['doc_student_card']);
+
+        // Tambah student_card -> berhasil submit
+        MemberDocument::create([
+            'user_id' => $this->user->id,
+            'type' => 'student_card',
+            'path' => 'documents/test_ktm.jpg',
+            'original_name' => 'ktm.jpg',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('account.membership.submit'), [
+                'agree_terms' => true,
+                'agree_privacy' => true,
+            ])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_region_code_source_choice_affects_member_number(): void
+    {
+        $app = $this->setupFullApplication($this->user, 'wni', false);
+
+        $bizRegency = Regency::firstOrCreate(
+            ['id' => 3273],
+            ['province_id' => $this->province->id, 'name' => 'Kota Bandung', 'slug' => 'kota-bandung']
+        );
+        $bizDistrict = District::firstOrCreate(
+            ['id' => 327301],
+            ['regency_id' => $bizRegency->id, 'name' => 'Coblong']
+        );
+        $bizVillage = Village::firstOrCreate(
+            ['id' => 32730101],
+            ['district_id' => $bizDistrict->id, 'name' => 'Dago']
+        );
+
+        $this->actingAs($this->user)
+            ->patch(route('account.membership.saveStep', ['slug' => 'lokasi-dokumen']), [
+                'domicile' => [
+                    'province_id' => $this->province->id,
+                    'regency_id' => $this->regency->id,
+                    'district_id' => $this->district->id,
+                    'village_id' => $this->village->id,
+                    'postal_code' => '16911',
+                    'address' => 'Jl. Domisili Bogor',
+                ],
+                'is_business_address_different' => true,
+                'region_code_source' => 'domicile',
+                'business_address' => [
+                    'province_id' => $this->province->id,
+                    'regency_id' => $bizRegency->id,
+                    'district_id' => $bizDistrict->id,
+                    'village_id' => $bizVillage->id,
+                    'address' => 'Jl. Usaha Bandung',
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $app->refresh();
+        $this->assertEquals('domicile', $app->region_code_source);
+
+        $approver = app(ApproveMember::class);
+        $numDomicile = $approver->generateMemberNumber($this->user->fresh());
+        $this->assertStringContainsString('-3201-', $numDomicile);
+
+        $this->actingAs($this->user)
+            ->patch(route('account.membership.saveStep', ['slug' => 'lokasi-dokumen']), [
+                'domicile' => [
+                    'province_id' => $this->province->id,
+                    'regency_id' => $this->regency->id,
+                    'district_id' => $this->district->id,
+                    'village_id' => $this->village->id,
+                    'postal_code' => '16911',
+                    'address' => 'Jl. Domisili Bogor',
+                ],
+                'is_business_address_different' => true,
+                'region_code_source' => 'business',
+                'business_address' => [
+                    'province_id' => $this->province->id,
+                    'regency_id' => $bizRegency->id,
+                    'district_id' => $bizDistrict->id,
+                    'village_id' => $bizVillage->id,
+                    'address' => 'Jl. Usaha Bandung',
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $app->refresh();
+        $this->assertEquals('business', $app->region_code_source);
+        $numBusiness = $approver->generateMemberNumber($this->user->fresh());
+        $this->assertStringContainsString('-3273-', $numBusiness);
+    }
+
+    public function test_anggota_muda_receives_student_price_on_step_8(): void
+    {
+        $mudaType = MembershipType::firstOrCreate(
+            ['slug' => 'anggota-muda'],
+            ['category_id' => $this->category->id, 'name' => 'Anggota Muda', 'is_active' => true]
+        );
+
+        $pkg = MembershipFeeItem::create([
+            'code' => 'PAKET_1_TAHUN',
+            'name' => 'Paket Keanggotaan 1 Tahun',
+            'amount' => 300000,
+            'student_amount' => 100000,
+            'type' => 'one_year',
+            'is_active' => true,
+            'order' => 10,
+        ]);
+
+        $app = $this->setupFullApplication($this->user, 'wni', false);
+        $app->update(['membership_type_id' => $mudaType->id]);
+
+        $this->actingAs($this->user)
+            ->patch(route('account.membership.saveStep', ['slug' => 'paket-administrasi']), [
+                'items' => [
+                    ['fee_item_id' => $pkg->id, 'selected' => true, 'qty' => 1],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $invoice = MemberInvoice::where('application_id', $app->id)->where('status', 'unpaid')->first();
+        $this->assertNotNull($invoice);
+        $item = $invoice->items()->where('fee_item_id', $pkg->id)->first();
+        $this->assertNotNull($item);
+        $this->assertEquals(100000, (float) $item->amount_snapshot);
+    }
+
+    public function test_superadmin_can_create_fee_item_with_new_types_and_student_amount(): void
+    {
+        $superadmin = User::factory()->create(['role' => Role::Superadmin]);
+
+        $this->actingAs($superadmin)
+            ->post('/admin/master-keanggotaan/biaya', [
+                'code' => 'PAKET_LIFETIME',
+                'name' => 'Keanggotaan Lifetime',
+                'amount' => 1500000,
+                'student_amount' => 500000,
+                'type' => 'lifetime',
+                'is_active' => true,
+                'order' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('membership_fee_items', [
+            'code' => 'PAKET_LIFETIME',
+            'type' => 'lifetime',
+            'amount' => 1500000,
+            'student_amount' => 500000,
+        ]);
     }
 }

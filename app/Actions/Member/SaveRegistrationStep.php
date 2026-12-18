@@ -398,6 +398,11 @@ class SaveRegistrationStep
                 'address' => $targetAddress,
             ]);
         }
+
+        $regionCodeSource = ($isBusinessDifferent && ($data['region_code_source'] ?? 'domicile') === 'business')
+            ? 'business'
+            : 'domicile';
+        $application->update(['region_code_source' => $regionCodeSource]);
     }
 
     /**
@@ -426,9 +431,11 @@ class SaveRegistrationStep
         $invoice->items()->delete();
         $total = 0;
 
+        $isAnggotaMuda = $application->isAnggotaMuda();
+
         foreach ($feeItems as $feeItem) {
             $userInput = $itemsInput->get($feeItem->id);
-            $isRequired = in_array($feeItem->type, ['required', 'recurring'], true);
+            $isRequired = in_array($feeItem->type, ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'], true);
             $isSelected = $isRequired || ! empty($userInput['selected']);
 
             if ($isSelected) {
@@ -436,7 +443,9 @@ class SaveRegistrationStep
                 $size = $feeItem->has_size_option
                     ? ($userInput['size'] ?? ($feeItem->size_options[0] ?? null))
                     : null;
-                $amount = (float) $feeItem->amount;
+                $amount = ($isAnggotaMuda && $feeItem->student_amount !== null)
+                    ? (float) $feeItem->student_amount
+                    : (float) $feeItem->amount;
                 $total += $amount * $qty;
 
                 $invoice->items()->create([

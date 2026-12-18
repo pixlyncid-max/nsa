@@ -15,7 +15,8 @@ interface FeeItem {
     name: string;
     description: string | null;
     amount: string | number;
-    type: 'one_time' | 'annual' | 'monthly';
+    student_amount: string | number | null;
+    type: 'one_year' | 'three_years' | 'lifetime' | 'one_time' | 'annual' | 'monthly';
     has_size_option: boolean;
     size_options: string[] | null;
     is_active: boolean;
@@ -35,7 +36,8 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [amount, setAmount] = useState<number | string>('');
-    const [type, setType] = useState<'one_time' | 'annual' | 'monthly'>('one_time');
+    const [studentAmount, setStudentAmount] = useState<number | string>('');
+    const [type, setType] = useState<'one_year' | 'three_years' | 'lifetime' | 'one_time' | 'annual' | 'monthly'>('one_year');
     const [hasSizeOption, setHasSizeOption] = useState(false);
     const [sizeOptionsStr, setSizeOptionsStr] = useState('');
     const [isActive, setIsActive] = useState(true);
@@ -47,7 +49,8 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
         setName('');
         setDescription('');
         setAmount('');
-        setType('one_time');
+        setStudentAmount('');
+        setType('one_year');
         setHasSizeOption(false);
         setSizeOptionsStr('S, M, L, XL, XXL');
         setIsActive(true);
@@ -61,6 +64,7 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
         setName(item.name);
         setDescription(item.description || '');
         setAmount(item.amount);
+        setStudentAmount(item.student_amount ?? '');
         setType(item.type);
         setHasSizeOption(item.has_size_option);
         setSizeOptionsStr(Array.isArray(item.size_options) ? item.size_options.join(', ') : '');
@@ -80,6 +84,7 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
             name,
             description: description || null,
             amount: Number(amount),
+            student_amount: studentAmount !== '' ? Number(studentAmount) : null,
             type,
             has_size_option: hasSizeOption,
             size_options: sizeOptions,
@@ -110,6 +115,12 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
 
     const getTypeBadge = (itemType: string) => {
         switch (itemType) {
+            case 'one_year':
+                return <span className="px-2 py-0.5 rounded text-xs bg-ocean/10 text-ocean font-medium">1 Tahun</span>;
+            case 'three_years':
+                return <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-medium">3 Tahun</span>;
+            case 'lifetime':
+                return <span className="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-medium">Lifetime</span>;
             case 'one_time':
                 return <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-medium">Sekali Bayar</span>;
             case 'annual':
@@ -183,7 +194,12 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 font-semibold text-navy">
-                                                {formatCurrency(item.amount)}
+                                                <div>{formatCurrency(item.amount)}</div>
+                                                {item.student_amount !== null && item.student_amount !== undefined && (
+                                                    <div className="text-xs font-normal text-ocean mt-0.5">
+                                                        Mahasiswa: {formatCurrency(item.student_amount)}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {getTypeBadge(item.type)}
@@ -255,9 +271,9 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
                                 value={type}
                                 onChange={(e) => setType(e.target.value as any)}
                                 options={[
-                                    { value: 'one_time', label: 'Sekali Bayar (Pendaftaran)' },
-                                    { value: 'annual', label: 'Tahunan (Iuran Wajib)' },
-                                    { value: 'monthly', label: 'Bulanan' },
+                                    { value: 'one_year', label: '1 Tahun' },
+                                    { value: 'three_years', label: '3 Tahun' },
+                                    { value: 'lifetime', label: 'Lifetime (Seumur Hidup)' },
                                 ]}
                                 required
                             />
@@ -271,14 +287,21 @@ export default function FeeItems({ feeItems }: FeeItemsProps) {
                             required
                         />
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <Input
-                                label="Nominal (Rp)"
+                                label="Nominal Normal (Rp)"
                                 type="number"
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
                                 placeholder="150000"
                                 required
+                            />
+                            <Input
+                                label="Harga Mahasiswa / Anggota Muda (Rp)"
+                                type="number"
+                                value={studentAmount}
+                                onChange={(e) => setStudentAmount(e.target.value)}
+                                placeholder="Opsional (kosongkan jika sama)"
                             />
                             <Input
                                 label="Nomor Urutan Tampil"

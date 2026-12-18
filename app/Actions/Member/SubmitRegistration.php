@@ -221,7 +221,14 @@ class SubmitRegistration
         // 7. Validasi Dokumen Persyaratan (Langkah 7)
         $userDocTypes = MemberDocument::where('user_id', $user->id)->pluck('type')->toArray();
 
-        if ($identity && $identity->nationality === 'wni') {
+        if ($application->isAnggotaMuda()) {
+            if (! in_array('ktp', $userDocTypes, true)) {
+                $errors['doc_ktp'] = 'Dokumen KTP wajib diunggah untuk Anggota Muda.';
+            }
+            if (! in_array('student_card', $userDocTypes, true)) {
+                $errors['doc_student_card'] = 'Kartu Tanda Mahasiswa / Kartu Pelajar wajib diunggah untuk Anggota Muda.';
+            }
+        } elseif ($identity && $identity->nationality === 'wni') {
             $requireKtp = (bool) Setting::get('membership.require_ktp_for_wni', true);
             if ($requireKtp && ! in_array('ktp', $userDocTypes, true)) {
                 $errors['doc_ktp'] = 'Dokumen KTP wajib diunggah.';

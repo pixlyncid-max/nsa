@@ -19,6 +19,7 @@ class MembershipFeeItem extends Model
         'name',
         'description',
         'amount',
+        'student_amount',
         'type',
         'has_size_option',
         'size_options',
@@ -30,6 +31,7 @@ class MembershipFeeItem extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'student_amount' => 'decimal:2',
             'has_size_option' => 'boolean',
             'size_options' => 'array',
             'is_active' => 'boolean',

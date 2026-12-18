@@ -31,6 +31,7 @@ interface RegisterIndexProps {
     userDocuments?: any[];
     requiredDocsList?: any[];
     membershipFeeItems?: any[];
+    isAnggotaMuda?: boolean;
     requireInitialVerification?: boolean;
     termsModalContent?: string;
     privacyModalContent?: string;
@@ -66,6 +67,7 @@ export default function Index({
     userDocuments = [],
     requiredDocsList = [],
     membershipFeeItems = [],
+    isAnggotaMuda = false,
     requireInitialVerification = true,
     termsModalContent = '',
     privacyModalContent = '',
@@ -305,6 +307,7 @@ export default function Index({
                             userDocuments={userDocuments}
                             requiredDocsList={requiredDocsList}
                             membershipFeeItems={membershipFeeItems}
+                            isAnggotaMuda={isAnggotaMuda}
                             requireInitialVerification={requireInitialVerification}
                             termsModalContent={termsModalContent}
                             privacyModalContent={privacyModalContent}

@@ -69,7 +69,7 @@ return [
         'label' => 'Petunjuk Login Google',
         'hint' => 'Autentikasi → Teks bantuan di bawah form login email/password',
         'type' => 'text',
-        'default' => 'Pernah mendaftar dengan Google? Gunakan tombol di atas.',
+        'default' => 'Pernah mendaftar dengan Google? Gunakan tombol di bawah.',
         'max' => 120,
         'placeholders' => [],
     ],

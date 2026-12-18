@@ -154,9 +154,14 @@ class ApproveMember
         if ($app) {
             $bizLoc = $app->locations()->where('kind', 'business')->first();
             $domLoc = $app->locations()->where('kind', 'domicile')->first();
-            $regencyId = $bizLoc?->regency_id
-                ?? $domLoc?->regency_id
-                ?? ($app->identity?->ktp_address['regency_id'] ?? null);
+
+            if ($app->region_code_source === 'business' && $bizLoc?->regency_id) {
+                $regencyId = $bizLoc->regency_id;
+            } else {
+                $regencyId = $domLoc?->regency_id
+                    ?? ($app->identity?->ktp_address['regency_id'] ?? null)
+                    ?? $bizLoc?->regency_id;
+            }
         }
 
         $regencyId = $regencyId

@@ -43,13 +43,15 @@ class MembershipFeeItemController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'type' => ['required', 'string', Rule::in(['one_time', 'annual', 'monthly'])],
+            'student_amount' => ['nullable', 'numeric', 'min:0'],
+            'type' => ['required', 'string', Rule::in(['one_year', 'three_years', 'lifetime', 'one_time', 'annual', 'monthly'])],
             'has_size_option' => ['boolean'],
             'size_options' => ['nullable', 'array'],
             'is_active' => ['boolean'],
             'order' => ['integer', 'min:0'],
         ]);
 
+        $validated['student_amount'] = $request->filled('student_amount') ? $validated['student_amount'] : null;
         $validated['has_size_option'] = $validated['has_size_option'] ?? false;
         $validated['is_active'] = $validated['is_active'] ?? true;
         $validated['order'] = $validated['order'] ?? 0;
@@ -77,13 +79,15 @@ class MembershipFeeItemController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'type' => ['required', 'string', Rule::in(['one_time', 'annual', 'monthly'])],
+            'student_amount' => ['nullable', 'numeric', 'min:0'],
+            'type' => ['required', 'string', Rule::in(['one_year', 'three_years', 'lifetime', 'one_time', 'annual', 'monthly'])],
             'has_size_option' => ['boolean'],
             'size_options' => ['nullable', 'array'],
             'is_active' => ['boolean'],
             'order' => ['integer', 'min:0'],
         ]);
 
+        $validated['student_amount'] = $request->filled('student_amount') ? $validated['student_amount'] : null;
         $feeItem->update($validated);
 
         ActivityLog::log(

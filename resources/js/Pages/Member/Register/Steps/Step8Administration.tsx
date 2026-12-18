@@ -21,7 +21,10 @@ interface FeeItemState {
     name: string;
     description?: string;
     amount: number;
-    type: 'required' | 'optional' | 'recurring';
+    normal_amount?: number;
+    student_amount?: number | null;
+    is_student_price?: boolean;
+    type: string;
     has_size_option: boolean;
     size_options?: string[];
     selected: boolean;
@@ -38,6 +41,7 @@ interface Step8Props {
     errors?: Record<string, string>;
     membershipFeeItems?: any[];
     requireInitialVerification?: boolean;
+    isAnggotaMuda?: boolean;
     [key: string]: any;
 }
 
@@ -47,6 +51,7 @@ export default function Step8Administration({
     errors = {},
     membershipFeeItems = [],
     requireInitialVerification = true,
+    isAnggotaMuda = false,
 }: Step8Props) {
     // Gabungkan data tersimpan dengan daftar resmi dari server
     const items: FeeItemState[] = useMemo(() => {
@@ -54,7 +59,7 @@ export default function Step8Administration({
 
         return membershipFeeItems.map((fee) => {
             const saved = savedMap.get(fee.id);
-            const isRequired = fee.type === 'required' || fee.type === 'recurring';
+            const isRequired = ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'].includes(fee.type);
             const defaultSize = fee.has_size_option && Array.isArray(fee.size_options) && fee.size_options.length > 0
                 ? fee.size_options[0]
                 : undefined;
@@ -65,6 +70,9 @@ export default function Step8Administration({
                 name: fee.name,
                 description: fee.description,
                 amount: parseFloat(fee.amount) || 0,
+                normal_amount: fee.normal_amount !== undefined ? parseFloat(fee.normal_amount) : undefined,
+                student_amount: fee.student_amount !== undefined && fee.student_amount !== null ? parseFloat(fee.student_amount) : null,
+                is_student_price: Boolean(fee.is_student_price),
                 type: fee.type,
                 has_size_option: Boolean(fee.has_size_option),
                 size_options: fee.size_options || ['S', 'M', 'L', 'XL', 'XXL'],
@@ -136,9 +144,16 @@ export default function Step8Administration({
                 </div>
 
                 {/* Daftar Item Biaya dari membership_fee_items */}
+                {isAnggotaMuda && (
+                    <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/25 flex items-center gap-2.5 text-xs text-primary font-medium">
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                        <span>Anda terdaftar sebagai <strong>Anggota Muda</strong> — tarif paket khusus mahasiswa / pelajar otomatis diterapkan.</span>
+                    </div>
+                )}
+
                 <div className="space-y-3.5">
                     {items.map((item) => {
-                        const isRequired = item.type === 'required' || item.type === 'recurring';
+                        const isRequired = ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'].includes(item.type);
 
                         return (
                             <div
@@ -175,12 +190,27 @@ export default function Step8Administration({
                                                 <h4 className="text-sm md:text-base font-semibold text-foreground">
                                                     {item.name}
                                                 </h4>
+                                                {item.type === 'one_year' && (
+                                                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-primary/10 text-primary">
+                                                        Paket 1 Tahun
+                                                    </span>
+                                                )}
+                                                {item.type === 'three_years' && (
+                                                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-primary/10 text-primary">
+                                                        Paket 3 Tahun
+                                                    </span>
+                                                )}
+                                                {item.type === 'lifetime' && (
+                                                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-emerald-500/15 text-emerald-700">
+                                                        Lifetime
+                                                    </span>
+                                                )}
                                                 {item.type === 'required' && (
                                                     <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-primary/10 text-primary">
                                                         Wajib
                                                     </span>
                                                 )}
-                                                {item.type === 'recurring' && (
+                                                {(item.type === 'recurring' || item.type === 'annual') && (
                                                     <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-secondary text-secondary-foreground">
                                                         Iuran Tahunan
                                                     </span>
@@ -201,7 +231,14 @@ export default function Step8Administration({
 
                                     {/* Kolom Harga Nominal */}
                                     <div className="text-right sm:shrink-0 sm:pl-4">
-                                        <span className="text-xs text-muted-foreground block">Tarif Satuan</span>
+                                        <span className="text-xs text-muted-foreground block">
+                                            {item.is_student_price ? 'Tarif Mahasiswa' : 'Tarif Satuan'}
+                                        </span>
+                                        {item.is_student_price && item.normal_amount && item.normal_amount !== item.amount && (
+                                            <span className="text-xs text-muted-foreground line-through mr-1.5 tabular-nums">
+                                                {formatCurrency(item.normal_amount)}
+                                            </span>
+                                        )}
                                         <span className="text-sm md:text-base font-bold text-foreground tabular-nums">
                                             {formatCurrency(item.amount)}
                                         </span>

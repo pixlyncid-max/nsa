@@ -58,6 +58,7 @@ class MemberApplication extends Model
         'previous_organization',
         'recommender_name',
         'join_reason',
+        'region_code_source',
     ];
 
     protected function casts(): array
@@ -277,5 +278,16 @@ class MemberApplication extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(MemberDocument::class, 'user_id', 'user_id');
+    }
+
+    public function isAnggotaMuda(): bool
+    {
+        $typeSlug = strtolower((string) ($this->membershipType?->slug ?? ''));
+        $typeName = strtolower((string) ($this->membershipType?->name ?? ''));
+        $category = strtolower((string) ($this->membership_category ?? ''));
+
+        return str_contains($typeSlug, 'muda')
+            || str_contains($typeName, 'muda')
+            || str_contains($category, 'muda');
     }
 }

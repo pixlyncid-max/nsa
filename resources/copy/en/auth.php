@@ -9,7 +9,7 @@ return [
     'auth.google.login' => 'Sign in with Google',
     'auth.google.signup' => 'Sign up with Google',
     'auth.google.link' => 'Connect Google',
-    'auth.google.hint' => 'Signed up with Google before? Use the button above.',
+    'auth.google.hint' => 'Signed up with Google before? Use the button below.',
     'auth.google.linked' => 'Google account connected successfully.',
     'auth.google.unlinked' => 'Google account disconnected successfully.',
     'auth.google.error.cancelled' => 'Google sign-in was cancelled.',

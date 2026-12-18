@@ -412,6 +412,47 @@ export default function Step7LocationDocuments({
                                         />
                                     </div>
                                 </div>
+
+                                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-2.5">
+                                    <label className="block text-xs font-semibold text-foreground">
+                                        Pilihan Kode Wilayah Nomor Anggota (NTA)
+                                    </label>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Pilih kota/kabupaten yang akan digunakan sebagai kode wilayah pada nomor kartu anggota (NTA) Anda.
+                                    </p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                                        <label className={`flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition ${
+                                            (data.region_code_source || 'domicile') === 'domicile'
+                                                ? 'border-primary bg-primary/10 text-foreground font-semibold'
+                                                : 'border-border bg-background text-muted-foreground hover:bg-muted/40'
+                                        }`}>
+                                            <input
+                                                type="radio"
+                                                name="region_code_source"
+                                                value="domicile"
+                                                checked={(data.region_code_source || 'domicile') === 'domicile'}
+                                                onChange={() => onChange({ ...data, region_code_source: 'domicile' })}
+                                                className="text-primary focus:ring-primary"
+                                            />
+                                            <span className="text-xs">Ikuti Domisili KTP</span>
+                                        </label>
+                                        <label className={`flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition ${
+                                            data.region_code_source === 'business'
+                                                ? 'border-primary bg-primary/10 text-foreground font-semibold'
+                                                : 'border-border bg-background text-muted-foreground hover:bg-muted/40'
+                                        }`}>
+                                            <input
+                                                type="radio"
+                                                name="region_code_source"
+                                                value="business"
+                                                checked={data.region_code_source === 'business'}
+                                                onChange={() => onChange({ ...data, region_code_source: 'business' })}
+                                                className="text-primary focus:ring-primary"
+                                            />
+                                            <span className="text-xs">Ikuti Alamat Operasional / Usaha</span>
+                                        </label>
+                                    </div>
+                                </div>
                             </motion.div>
                         )}
                     </AnimatePresence>

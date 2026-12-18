@@ -39,19 +39,6 @@ export default function Register() {
         >
             <Head title="Daftar Akun" />
 
-            {googleAuthEnabled ? (
-                <>
-                    <GoogleButton variant="signup" />
-                    <div className="my-5 flex items-center gap-3">
-                        <span className="h-px flex-1 bg-line" />
-                        <span className="text-xs font-medium text-slate">
-                            {t('auth.divider')}
-                        </span>
-                        <span className="h-px flex-1 bg-line" />
-                    </div>
-                </>
-            ) : null}
-
             <form onSubmit={submit} className="space-y-4">
                 <div>
                     <InputLabel htmlFor="name" value="Nama Lengkap" required />
@@ -197,6 +184,19 @@ export default function Register() {
                         Buat Akun Saya
                     </PrimaryButton>
                 </div>
+
+                {googleAuthEnabled ? (
+                    <div className="space-y-3 border-t border-line pt-4">
+                        <div className="flex items-center gap-3">
+                            <span className="h-px flex-1 bg-line" />
+                            <span className="text-xs font-medium text-slate">
+                                {t('auth.divider')}
+                            </span>
+                            <span className="h-px flex-1 bg-line" />
+                        </div>
+                        <GoogleButton variant="signup" />
+                    </div>
+                ) : null}
 
                 <div className="border-t border-line pt-4 text-center text-sm text-slate">
                     Sudah memiliki akun?{' '}

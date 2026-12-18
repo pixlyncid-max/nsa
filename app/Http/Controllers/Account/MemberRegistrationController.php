@@ -39,6 +39,7 @@ use App\Models\Province;
 use App\Models\Setting;
 use App\Support\ActivityFormRules;
 use App\Support\Brand;
+use App\Support\PublicMediaUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -295,8 +296,22 @@ class MemberRegistrationController extends Controller
         ]);
 
         // Daftar dokumen wajib dinamis dari Langkah 1-3
+        $isAnggotaMuda = $application->isAnggotaMuda();
         $requiredDocsList = [];
-        if ($identity && $identity->nationality === 'wna') {
+        if ($isAnggotaMuda) {
+            $requiredDocsList[] = [
+                'type' => 'ktp',
+                'title' => 'Kartu Tanda Penduduk (KTP)',
+                'description' => 'Foto atau pindaian e-KTP asli yang jelas dan terbaca (wajib untuk Anggota Muda).',
+                'required' => true,
+            ];
+            $requiredDocsList[] = [
+                'type' => 'student_card',
+                'title' => 'Kartu Tanda Mahasiswa / Kartu Pelajar',
+                'description' => 'Foto atau scan Kartu Tanda Mahasiswa (KTM) / Kartu Pelajar yang masih berlaku (wajib untuk Anggota Muda).',
+                'required' => true,
+            ];
+        } elseif ($identity && $identity->nationality === 'wna') {
             $requiredDocsList[] = [
                 'type' => 'passport',
                 'title' => 'Paspor (Warga Negara Asing)',
@@ -366,7 +381,7 @@ class MemberRegistrationController extends Controller
         $draft = [
             // 9 Langkah Baru
             'identitas' => [
-                'avatar_url' => $user->avatar ? \App\Support\PublicMediaUrl::resolve($user->avatar) : null,
+                'avatar_url' => $user->avatar ? PublicMediaUrl::resolve($user->avatar) : null,
                 'nationality' => $identity?->nationality ?? 'wni',
                 'full_name' => $identity?->full_name ?? $user->name,
                 'gender' => $identity?->gender ?? 'male',
@@ -449,6 +464,7 @@ class MemberRegistrationController extends Controller
                     'address' => $domicileLocation?->address ?? $identity?->ktp_address['address'] ?? '',
                 ],
                 'is_business_address_different' => $isDifferent,
+                'region_code_source' => $application->region_code_source ?? 'domicile',
                 'business_address' => [
                     'province_id' => $businessLocation?->province_id ?? null,
                     'regency_id' => $businessLocation?->regency_id ?? null,
@@ -597,13 +613,19 @@ class MemberRegistrationController extends Controller
                 'code' => $fee->code,
                 'name' => $fee->tr('name', $locale),
                 'description' => $fee->tr('description', $locale),
-                'amount' => $fee->amount,
+                'amount' => ($isAnggotaMuda && $fee->student_amount !== null)
+                    ? (float) $fee->student_amount
+                    : (float) $fee->amount,
+                'normal_amount' => (float) $fee->amount,
+                'student_amount' => $fee->student_amount !== null ? (float) $fee->student_amount : null,
+                'is_student_price' => $isAnggotaMuda && $fee->student_amount !== null,
                 'type' => $fee->type,
                 'has_size_option' => $fee->has_size_option,
                 'size_options' => $fee->size_options,
                 'is_active' => $fee->is_active,
                 'order' => $fee->order,
             ]),
+            'isAnggotaMuda' => $isAnggotaMuda,
             'requireInitialVerification' => $requireInitialVerification,
             'termsModalContent' => Setting::get(
                 'membership_terms_content',

@@ -144,6 +144,18 @@ return [
         'allowed_extensions' => ['pdf', 'jpg', 'jpeg', 'png'],
     ],
 
+    'student_card' => [
+        'type' => 'student_card',
+        'title' => 'Kartu Tanda Mahasiswa / Kartu Pelajar',
+        'description' => 'Foto atau scan Kartu Tanda Mahasiswa (KTM) / Kartu Pelajar yang masih berlaku (wajib untuk Anggota Muda).',
+        'required' => true,
+        'multiple' => false,
+        'max_files' => 1,
+        'max_size_kb' => 2048,
+        'allowed_mimes' => ['application/pdf', 'image/jpeg', 'image/png'],
+        'allowed_extensions' => ['pdf', 'jpg', 'jpeg', 'png'],
+    ],
+
     'other' => [
         'type' => 'other',
         'title' => 'Dokumen Pendukung Lainnya',
