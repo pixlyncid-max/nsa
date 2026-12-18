@@ -86,16 +86,16 @@ Route::localized(function () {
     Route::prefix('keranjang')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::get('/data', [CartController::class, 'data'])->name('data');
-        Route::post('/tambah', [CartController::class, 'add'])->name('add');
-        Route::patch('/item/{cartItem}', [CartController::class, 'update'])->name('update');
-        Route::delete('/item/{cartItem}', [CartController::class, 'remove'])->name('remove');
-        Route::post('/kosongkan', [CartController::class, 'clear'])->name('clear');
+        Route::post('/tambah', [CartController::class, 'add'])->middleware('throttle:60,1')->name('add');
+        Route::patch('/item/{cartItem}', [CartController::class, 'update'])->middleware('throttle:60,1')->name('update');
+        Route::delete('/item/{cartItem}', [CartController::class, 'remove'])->middleware('throttle:60,1')->name('remove');
+        Route::post('/kosongkan', [CartController::class, 'clear'])->middleware('throttle:30,1')->name('clear');
     });
 
     // Checkout (Wajib Login)
     Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function () {
         Route::get('/', [CheckoutController::class, 'index'])->name('index');
-        Route::post('/', [CheckoutController::class, 'store'])->name('store');
+        Route::post('/', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('store');
         Route::get('/sukses/{order:code}', [CheckoutController::class, 'success'])->name('success');
     });
 });
@@ -108,9 +108,11 @@ Route::get('/sitemap-posts.xml', [SitemapController::class, 'posts'])->name('sit
 Route::get('/sitemap-products.xml', [SitemapController::class, 'products'])->name('sitemap.products');
 
 // API Wilayah Indonesia (Cascading)
-Route::get('/api/wilayah/{level}', [RegionController::class, 'wilayah'])->name('api.wilayah');
+Route::get('/api/wilayah/{level}', [RegionController::class, 'wilayah'])
+    ->middleware('throttle:120,1')
+    ->name('api.wilayah');
 
-Route::prefix('api/regions')->name('api.regions.')->group(function () {
+Route::prefix('api/regions')->middleware('throttle:120,1')->name('api.regions.')->group(function () {
     Route::get('/provinces', [RegionController::class, 'provinces'])->name('provinces');
     Route::get('/regencies', [RegionController::class, 'regencies'])->name('regencies');
     Route::get('/districts', [RegionController::class, 'districts'])->name('districts');

@@ -20,17 +20,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware(['web', 'auth'])
+            Route::middleware(['web', 'auth', 'throttle:120,1'])
                 ->prefix('akun')
                 ->name('account.')
                 ->group(base_path('routes/account.php'));
 
-            Route::middleware(['web', 'auth', 'member.approved'])
+            Route::middleware(['web', 'auth', 'member.approved', 'throttle:120,1'])
                 ->prefix('anggota')
                 ->name('member.')
                 ->group(base_path('routes/member.php'));
 
-            Route::middleware(['web', 'auth', 'role:admin,superadmin'])
+            Route::middleware(['web', 'auth', 'role:admin,superadmin', 'throttle:120,1'])
                 ->prefix('admin')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));

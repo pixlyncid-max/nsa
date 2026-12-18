@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class TranslationUsageDaily extends Model
 {
@@ -35,11 +34,10 @@ class TranslationUsageDaily extends Model
 
         static::query()
             ->where('id', $record->id)
-            ->update([
-                'chars' => DB::raw('chars + '.max(0, $chars)),
-                'requests' => DB::raw('requests + '.max(0, $requests)),
-                'updated_at' => now(),
-            ]);
+            ->incrementEach([
+                'chars' => max(0, $chars),
+                'requests' => max(0, $requests),
+            ], ['updated_at' => now()]);
     }
 
     public static function todayChars(?string $provider = null): int

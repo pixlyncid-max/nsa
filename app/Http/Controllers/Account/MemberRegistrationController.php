@@ -817,7 +817,12 @@ class MemberRegistrationController extends Controller
             app(SubmitApplicationRequest::class);
         }
 
-        $action->execute($user, $request->all());
+        $action->execute($user, $request->only([
+            'agree_terms',
+            'agree_privacy',
+            'signature_data',
+            'signature',
+        ]));
 
         if ($request->wantsJson()) {
             return response()->json([
