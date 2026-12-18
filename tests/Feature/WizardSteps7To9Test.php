@@ -715,4 +715,47 @@ class WizardSteps7To9Test extends TestCase
             'student_amount' => 500000,
         ]);
     }
+
+    public function test_step_8_bills_only_one_selected_membership_package(): void
+    {
+        $pkg1 = MembershipFeeItem::create([
+            'code' => 'PKG_1Y',
+            'name' => 'Paket 1 Tahun',
+            'amount' => 100000,
+            'type' => 'one_year',
+            'is_active' => true,
+            'order' => 20,
+        ]);
+
+        $pkg2 = MembershipFeeItem::create([
+            'code' => 'PKG_3Y',
+            'name' => 'Paket 3 Tahun',
+            'amount' => 250000,
+            'type' => 'three_years',
+            'is_active' => true,
+            'order' => 21,
+        ]);
+
+        $app = $this->setupFullApplication($this->user, 'wni', false);
+
+        $this->actingAs($this->user)
+            ->patch(route('account.membership.saveStep', ['slug' => 'paket-administrasi']), [
+                'items' => [
+                    ['fee_item_id' => $pkg1->id, 'selected' => false, 'qty' => 1],
+                    ['fee_item_id' => $pkg2->id, 'selected' => true, 'qty' => 1],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $invoice = MemberInvoice::where('application_id', $app->id)->where('status', 'unpaid')->first();
+        $this->assertNotNull($invoice);
+        $this->assertDatabaseMissing('member_invoice_items', [
+            'invoice_id' => $invoice->id,
+            'fee_item_id' => $pkg1->id,
+        ]);
+        $this->assertDatabaseHas('member_invoice_items', [
+            'invoice_id' => $invoice->id,
+            'fee_item_id' => $pkg2->id,
+        ]);
+    }
 }

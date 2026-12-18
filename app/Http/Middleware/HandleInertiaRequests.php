@@ -6,6 +6,7 @@ use App\Enums\MembershipStatus;
 use App\Enums\Role;
 use App\Models\MemberApplication;
 use App\Models\Setting;
+use App\Models\UserNotification;
 use App\Services\CartService;
 use App\Services\CopyService;
 use App\Services\SiteMediaService;
@@ -74,6 +75,33 @@ class HandleInertiaRequests extends Middleware
                     $request->session()->getId(),
                 ),
             ],
+            'notifications' => function () use ($request) {
+                $user = $request->user();
+                if (! $user) {
+                    return null;
+                }
+
+                $items = UserNotification::where('user_id', $user->id)
+                    ->with('sender:id,name,role')
+                    ->latest()
+                    ->limit(15)
+                    ->get()
+                    ->map(fn (UserNotification $n) => [
+                        'id' => $n->id,
+                        'type' => $n->type,
+                        'title' => $n->title,
+                        'message' => $n->message,
+                        'action_url' => $n->action_url,
+                        'read_at' => $n->read_at?->toIso8601String(),
+                        'created_at' => $n->created_at?->toIso8601String(),
+                        'sender_name' => $n->sender?->name ?? 'Admin NSA',
+                    ]);
+
+                return [
+                    'unread_count' => UserNotification::where('user_id', $user->id)->whereNull('read_at')->count(),
+                    'items' => $items,
+                ];
+            },
             'membershipPromo' => function () use ($request) {
                 $user = $request->user();
                 if (! $user || $user->role !== Role::User || $user->membership_status === MembershipStatus::Approved) {

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MembershipCategoryController;
 use App\Http\Controllers\Admin\MembershipFeeItemController;
 use App\Http\Controllers\Admin\MembershipTypeController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\PageController;
@@ -168,6 +169,12 @@ Route::prefix('pesan')->name('messages.')->group(function () {
     Route::get('/', [ContactMessageController::class, 'index'])->name('index');
     Route::patch('/{message}/baca', [ContactMessageController::class, 'markAsRead'])->name('read');
     Route::delete('/{message}', [ContactMessageController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('notifikasi')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/', [NotificationController::class, 'store'])->name('store');
+    Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('destroy');
 });
 
 // ========================================================

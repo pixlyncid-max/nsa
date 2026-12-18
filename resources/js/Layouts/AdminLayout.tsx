@@ -4,6 +4,7 @@ import type { PageProps } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
 import {
     Activity,
+    Bell,
     Building2,
     Calendar,
     Camera,
@@ -122,6 +123,11 @@ const mainSections: SidebarSection[] = [
                 label: 'Pesan Kontak',
                 href: '/admin/pesan',
                 icon: Inbox,
+            },
+            {
+                label: 'Notifikasi & Pengumuman',
+                href: '/admin/notifikasi',
+                icon: Bell,
             },
         ],
     },

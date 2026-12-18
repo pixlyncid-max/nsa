@@ -432,14 +432,34 @@ class SaveRegistrationStep
         $total = 0;
 
         $isAnggotaMuda = $application->isAnggotaMuda();
+        $packageTypes = ['one_year', 'three_years', 'lifetime'];
+        $fixedRequiredTypes = ['required', 'recurring', 'annual', 'monthly', 'one_time'];
+
+        $selectedPackageId = null;
+        foreach ($feeItems as $feeItem) {
+            if (in_array($feeItem->type, $packageTypes, true)) {
+                $userInput = $itemsInput->get($feeItem->id);
+                if (! empty($userInput['selected'])) {
+                    $selectedPackageId = $feeItem->id;
+                    break;
+                }
+            }
+        }
+        if ($selectedPackageId === null) {
+            $firstPackage = $feeItems->first(fn ($f) => in_array($f->type, $packageTypes, true));
+            $selectedPackageId = $firstPackage?->id;
+        }
 
         foreach ($feeItems as $feeItem) {
             $userInput = $itemsInput->get($feeItem->id);
-            $isRequired = in_array($feeItem->type, ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'], true);
-            $isSelected = $isRequired || ! empty($userInput['selected']);
+            $isPackage = in_array($feeItem->type, $packageTypes, true);
+            $isRequired = in_array($feeItem->type, $fixedRequiredTypes, true);
+            $isSelected = $isPackage
+                ? ($feeItem->id === $selectedPackageId)
+                : ($isRequired || ! empty($userInput['selected']));
 
             if ($isSelected) {
-                $qty = $isRequired ? 1 : max(1, (int) ($userInput['qty'] ?? 1));
+                $qty = ($isRequired || $isPackage) ? 1 : max(1, (int) ($userInput['qty'] ?? 1));
                 $size = $feeItem->has_size_option
                     ? ($userInput['size'] ?? ($feeItem->size_options[0] ?? null))
                     : null;

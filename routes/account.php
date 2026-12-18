@@ -5,6 +5,7 @@ use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\DocumentController;
 use App\Http\Controllers\Account\MemberRegistrationController;
 use App\Http\Controllers\Account\MembershipRegistrationController;
+use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\SettingController;
@@ -22,8 +23,12 @@ Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
 Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+// Pengaturan Akun & Notifikasi
 Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
 Route::post('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+
+Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'markRead'])->name('notifications.read');
 
 // Keanggotaan NSA (Pendaftaran, Wizard, Status, dan Formulir)
 Route::get('/keanggotaan', [MembershipRegistrationController::class, 'status'])->name('membership.status');

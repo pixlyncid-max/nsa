@@ -3,6 +3,7 @@ import CartButton from '@/Components/layout/CartButton';
 import CartDrawer from '@/Components/layout/CartDrawer';
 import LanguageSwitcher from '@/Components/layout/LanguageSwitcher';
 import NavDropdown from '@/Components/layout/NavDropdown';
+import NotificationButton from '@/Components/layout/NotificationButton';
 import ProductMegaMenu from '@/Components/layout/ProductMegaMenu';
 import UserDropdown from '@/Components/layout/UserDropdown';
 import Button from '@/Components/ui/Button';
@@ -236,9 +237,15 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                             </Link>
                         </nav>
 
-                        {/* Kanan (Selalu Tampil di Pojok Kanan Atas Mobile & Desktop): Bahasa + Keranjang + Profile/Masuk */}
+                        {/* Kanan (Selalu Tampil di Pojok Kanan Atas Mobile & Desktop): Bahasa + Notifikasi + Keranjang + Profile/Masuk */}
                         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                             <LanguageSwitcher />
+                            {user && props.notifications && (
+                                <NotificationButton
+                                    unreadCount={props.notifications.unread_count}
+                                    items={props.notifications.items}
+                                />
+                            )}
                             <CartButton
                                 count={props.cart?.count ?? 0}
                                 onOpenDrawer={() => setCartDrawerOpen(true)}

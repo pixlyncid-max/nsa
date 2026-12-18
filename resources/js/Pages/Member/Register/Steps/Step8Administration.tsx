@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     CreditCard, 
@@ -45,6 +45,9 @@ interface Step8Props {
     [key: string]: any;
 }
 
+const PACKAGE_TYPES = ['one_year', 'three_years', 'lifetime'];
+const FIXED_REQUIRED_TYPES = ['required', 'recurring', 'annual', 'monthly', 'one_time'];
+
 export default function Step8Administration({
     data = {},
     onChange,
@@ -56,13 +59,22 @@ export default function Step8Administration({
     // Gabungkan data tersimpan dengan daftar resmi dari server
     const items: FeeItemState[] = useMemo(() => {
         const savedMap = new Map((data.items || []).map((it) => [it.fee_item_id, it]));
+        const hasSavedPackage = membershipFeeItems.some(
+            (fee) => PACKAGE_TYPES.includes(fee.type) && savedMap.get(fee.id)?.selected,
+        );
+        const firstPackageId = membershipFeeItems.find((fee) => PACKAGE_TYPES.includes(fee.type))?.id;
 
         return membershipFeeItems.map((fee) => {
             const saved = savedMap.get(fee.id);
-            const isRequired = ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'].includes(fee.type);
+            const isPackage = PACKAGE_TYPES.includes(fee.type);
+            const isRequired = FIXED_REQUIRED_TYPES.includes(fee.type);
             const defaultSize = fee.has_size_option && Array.isArray(fee.size_options) && fee.size_options.length > 0
                 ? fee.size_options[0]
                 : undefined;
+
+            const selected = isPackage
+                ? (hasSavedPackage ? Boolean(saved?.selected) : fee.id === firstPackageId)
+                : (isRequired ? true : Boolean(saved?.selected));
 
             return {
                 fee_item_id: fee.id,
@@ -76,12 +88,27 @@ export default function Step8Administration({
                 type: fee.type,
                 has_size_option: Boolean(fee.has_size_option),
                 size_options: fee.size_options || ['S', 'M', 'L', 'XL', 'XXL'],
-                selected: isRequired ? true : Boolean(saved?.selected),
-                qty: isRequired ? 1 : Math.max(1, saved?.qty || 1),
+                selected,
+                qty: (isRequired || isPackage) ? 1 : Math.max(1, saved?.qty || 1),
                 size: saved?.size || defaultSize,
             };
         });
     }, [membershipFeeItems, data.items]);
+
+    useEffect(() => {
+        if (items.length > 0 && (!data.items || data.items.length === 0)) {
+            onChange({ ...data, items });
+        }
+    }, [items.length]);
+
+    const selectPackage = (feeId: number) => {
+        const updated = items.map((it) =>
+            PACKAGE_TYPES.includes(it.type)
+                ? { ...it, selected: it.fee_item_id === feeId, qty: 1 }
+                : it,
+        );
+        onChange({ ...data, items: updated });
+    };
 
     const updateItem = (feeId: number, patch: Partial<FeeItemState>) => {
         const updated = items.map((it) => (it.fee_item_id === feeId ? { ...it, ...patch } : it));
@@ -152,23 +179,40 @@ export default function Step8Administration({
                 )}
 
                 <div className="space-y-3.5">
+                    {items.some((it) => PACKAGE_TYPES.includes(it.type)) && (
+                        <p className="text-xs font-semibold text-foreground">
+                            Pilih salah satu paket keanggotaan:
+                        </p>
+                    )}
                     {items.map((item) => {
-                        const isRequired = ['required', 'recurring', 'one_year', 'three_years', 'lifetime', 'annual', 'monthly'].includes(item.type);
+                        const isPackage = PACKAGE_TYPES.includes(item.type);
+                        const isRequired = FIXED_REQUIRED_TYPES.includes(item.type);
 
                         return (
                             <div
                                 key={item.fee_item_id}
+                                onClick={isPackage ? () => selectPackage(item.fee_item_id) : undefined}
                                 className={`p-4 md:p-5 rounded-xl border transition-all ${
+                                    isPackage ? 'cursor-pointer' : ''
+                                } ${
                                     item.selected
-                                        ? 'border-primary/40 bg-card shadow-xs'
-                                        : 'border-border/60 bg-muted/10 opacity-75'
+                                        ? 'border-primary bg-primary/[0.03] shadow-xs ring-1 ring-primary/20'
+                                        : 'border-border/60 bg-muted/10 opacity-80 hover:opacity-100'
                                 }`}
                             >
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div className="flex items-start gap-3.5 flex-1">
-                                        {/* Checkbox / Lock Icon */}
+                                        {/* Radio / Checkbox / Lock Icon */}
                                         <div className="pt-0.5">
-                                            {isRequired ? (
+                                            {isPackage ? (
+                                                <input
+                                                    type="radio"
+                                                    name="membership_package_choice"
+                                                    checked={item.selected}
+                                                    onChange={() => selectPackage(item.fee_item_id)}
+                                                    className="w-4 h-4 text-primary focus:ring-primary cursor-pointer"
+                                                />
+                                            ) : isRequired ? (
                                                 <div
                                                     className="w-5 h-5 rounded-md bg-primary text-primary-foreground flex items-center justify-center cursor-not-allowed"
                                                     title="Wajib (Bagian dari ketetapan resmi organisasi)"
