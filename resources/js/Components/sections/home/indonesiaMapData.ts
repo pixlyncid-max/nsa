@@ -294,3 +294,45 @@ export const INDONESIA_PROVINCES: ProvinceMapItem[] = [
         path: 'M 868 205 L 938 208 L 932 265 L 875 260 Z',
     },
 ];
+
+/** Koordinat pin [x, y] pada Peta_Indonesia.svg (viewBox 0 0 1672 940) */
+export const PROVINCE_PIN_COORDS: Record<number, [number, number]> = {
+    11: [126, 333], // Aceh
+    12: [193, 400], // Sumatera Utara
+    13: [235, 514], // Sumatera Barat
+    14: [283, 474], // Riau
+    21: [365, 454], // Kepulauan Riau
+    15: [311.5, 543], // Jambi
+    16: [377, 607], // Sumatera Selatan
+    19: [441.5, 582], // Kepulauan Bangka Belitung
+    17: [294.5, 609], // Bengkulu
+    18: [393.5, 661], // Lampung
+    36: [424, 717], // Banten
+    31: [455, 700], // DKI Jakarta
+    32: [489, 742], // Jawa Barat
+    33: [559.5, 735], // Jawa Tengah
+    34: [582, 762], // DI Yogyakarta
+    35: [665, 762], // Jawa Timur
+    51: [744, 782], // Bali
+    52: [825, 789], // Nusa Tenggara Barat
+    53: [982, 789], // Nusa Tenggara Timur
+    61: [602.5, 507], // Kalimantan Barat
+    62: [679.5, 568], // Kalimantan Tengah
+    63: [751, 605], // Kalimantan Selatan
+    64: [786.5, 480], // Kalimantan Timur
+    65: [772, 395], // Kalimantan Utara
+    71: [1072, 447], // Sulawesi Utara
+    75: [993, 460], // Gorontalo
+    72: [957.5, 538], // Sulawesi Tengah
+    76: [874.5, 584], // Sulawesi Barat
+    73: [906.5, 649], // Sulawesi Selatan
+    74: [996, 632], // Sulawesi Tenggara
+    82: [1186, 456], // Maluku Utara
+    81: [1208, 598], // Maluku
+    92: [1326, 528], // Papua Barat Daya
+    91: [1381, 583], // Papua Barat
+    95: [1474.5, 632], // Papua Tengah
+    96: [1600.5, 648], // Papua Pegunungan
+    93: [1560, 570], // Papua
+    94: [1603, 746], // Papua Selatan
+};

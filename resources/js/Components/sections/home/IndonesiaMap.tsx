@@ -1,5 +1,6 @@
 import {
     INDONESIA_PROVINCES,
+    PROVINCE_PIN_COORDS,
     type ProvinceMapItem,
 } from '@/Components/sections/home/indonesiaMapData';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -75,25 +76,22 @@ export default function IndonesiaMap({
         };
     }, [activeCategory, reduced]);
 
-    const getFillClass = (count: number, isSelected: boolean) => {
+    const getPinFillClass = (count: number, isSelected: boolean) => {
         if (isSelected) {
-            return 'fill-aqua stroke-navy stroke-[2] drop-shadow-md';
+            return 'fill-aqua stroke-navy stroke-[2.5] drop-shadow-[0_2px_8px_rgba(56,189,248,0.85)]';
         }
         if (count === 0) {
-            return 'fill-mist/80 stroke-line hover:fill-sky/30';
+            return 'fill-white/90 stroke-navy/60 hover:fill-aqua hover:stroke-navy';
         }
 
         const ratio = count / maxCount;
         if (ratio > 0.65) {
-            return 'fill-navy stroke-ocean hover:fill-ocean';
+            return 'fill-amber-300 stroke-navy hover:fill-aqua';
         }
         if (ratio > 0.35) {
-            return 'fill-ocean stroke-sky hover:fill-sky';
+            return 'fill-sky-300 stroke-navy hover:fill-aqua';
         }
-        if (ratio > 0.1) {
-            return 'fill-sky/60 stroke-line hover:fill-ocean/80';
-        }
-        return 'fill-sky/30 stroke-line hover:fill-sky/70';
+        return 'fill-white stroke-navy/80 hover:fill-aqua';
     };
 
     const handleMouseEnter = (
@@ -143,26 +141,32 @@ export default function IndonesiaMap({
                 </span>
                 <div className="flex items-center gap-3">
                     <span className="flex items-center gap-1.5 text-slate">
-                        <span className="h-2.5 w-2.5 rounded-sm border border-line bg-mist" />
-                        0
+                        <span className="h-2.5 w-2.5 rounded-full border border-navy/40 bg-white" />
+                        Terdaftar
                     </span>
                     <span className="flex items-center gap-1.5 text-slate">
-                        <span className="h-2.5 w-2.5 rounded-sm bg-sky/50" />
+                        <span className="h-2.5 w-2.5 rounded-full border border-navy/40 bg-sky-300" />
                         Sedang
                     </span>
                     <span className="flex items-center gap-1.5 text-slate">
-                        <span className="h-2.5 w-2.5 rounded-sm bg-navy" />
+                        <span className="h-2.5 w-2.5 rounded-full border border-navy/40 bg-amber-300" />
                         Tinggi
                     </span>
                 </div>
             </div>
 
-            <div className="relative aspect-[980/400] w-full">
+            <div className="relative aspect-[1672/940] w-full overflow-hidden rounded-xl bg-[#164873]">
+                <img
+                    src="/images/logo%20utama/Peta_Indonesia.svg"
+                    alt="Peta Interaktif Indonesia"
+                    className="h-full w-full select-none object-cover pointer-events-none"
+                    draggable={false}
+                />
+
                 <svg
                     ref={svgRef}
-                    viewBox="0 0 980 400"
-                    className="h-full w-full overflow-visible transition-all duration-300"
-                    style={{ transformOrigin: 'center' }}
+                    viewBox="0 0 1672 940"
+                    className="absolute inset-0 h-full w-full overflow-visible"
                 >
                     {INDONESIA_PROVINCES.map((prov) => {
                         const stat = statMap.get(prov.id);
@@ -171,29 +175,43 @@ export default function IndonesiaMap({
                               stat.farmer_count)
                             : 0;
                         const isSelected = selectedProvinceId === prov.id;
+                        const coords = PROVINCE_PIN_COORDS[prov.id];
+                        if (!coords) return null;
+                        const [pinX, pinY] = coords;
 
                         return (
-                            <path
+                            <g
                                 key={prov.id}
-                                d={prov.path}
-                                data-id={prov.id}
-                                data-name={prov.name}
-                                className={cx(
-                                    'province-path cursor-pointer transition-colors duration-150',
-                                    getFillClass(count, isSelected)
+                                transform={`translate(${pinX} ${pinY})`}
+                            >
+                                {isSelected && (
+                                    <circle
+                                        cx={0}
+                                        cy={12}
+                                        r={20}
+                                        className="fill-aqua/30 animate-ping pointer-events-none"
+                                    />
                                 )}
-                                strokeWidth="1"
-                                strokeLinejoin="round"
-                                strokeLinecap="round"
-                                onMouseEnter={(e) => handleMouseEnter(prov, e)}
-                                onMouseMove={handleMouseMove}
-                                onMouseLeave={handleMouseLeave}
-                                onClick={() =>
-                                    onSelectProvince(
-                                        isSelected ? null : (stat ?? null)
-                                    )
-                                }
-                            />
+                                <path
+                                    d="M0 30.5 C-3 23 -11.7 20 -11.7 11 A11.7 11.7 0 1 1 11.7 11 C11.7 20 3 23 0 30.5Z"
+                                    data-id={prov.id}
+                                    data-name={prov.name}
+                                    className={cx(
+                                        'province-path cursor-pointer transition-all duration-150',
+                                        getPinFillClass(count, isSelected)
+                                    )}
+                                    strokeWidth="1.5"
+                                    strokeLinejoin="round"
+                                    onMouseEnter={(e) => handleMouseEnter(prov, e)}
+                                    onMouseMove={handleMouseMove}
+                                    onMouseLeave={handleMouseLeave}
+                                    onClick={() =>
+                                        onSelectProvince(
+                                            isSelected ? null : (stat ?? null)
+                                        )
+                                    }
+                                />
+                            </g>
                         );
                     })}
                 </svg>
