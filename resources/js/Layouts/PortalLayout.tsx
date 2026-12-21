@@ -183,17 +183,21 @@ export default function PortalLayout({
     const statusBadge = getProfileStatusBadge(user?.membership_status);
 
     const sidebarContent = (
-        <div className="relative flex h-full flex-col justify-between overflow-y-auto p-4 text-white">
+        <div className="sidebar-scroll relative flex h-full flex-col justify-between overflow-y-auto bg-navy p-4 text-white">
             <ContourPattern
                 tone="white"
                 opacity={0.06}
                 seed={5}
                 rings={11}
                 animate={false}
-                className="pointer-events-none absolute inset-0"
+                className="pointer-events-none fixed inset-0 lg:absolute"
             />
 
-            <div className="relative space-y-6">
+            <div className="relative space-y-5">
+                <div className="px-2 pt-3">
+                    <Logo tone="light" />
+                </div>
+
                 {/* Kartu Profil Pengguna */}
                 <div className="rounded-card border border-white/10 bg-navy-900/70 p-4 shadow-soft backdrop-blur-sm">
                     <div className="flex items-center gap-3">
@@ -305,17 +309,17 @@ export default function PortalLayout({
                 </nav>
             </div>
 
-            {/* Bawah Sidebar: Tombol Keluar & Ke Web Utama di Mobile */}
+            {/* Bawah Sidebar: Kembali ke Website & Keluar dari Akun */}
             <div className="relative mt-6 space-y-2 border-t border-white/10 pt-4">
                 <Link
                     href="/"
                     className={cx(
-                        'flex h-10 w-full items-center justify-center gap-2 rounded-control border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:border-aqua hover:bg-white/15 lg:hidden',
+                        'flex h-11 w-full items-center justify-center gap-2.5 rounded-control border border-white/20 bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:border-aqua hover:bg-white/15',
                         focusRing
                     )}
                 >
                     <Home className="h-4 w-4 text-aqua" strokeWidth={1.75} />
-                    <span>Ke Web Utama</span>
+                    <span>Kembali ke Website</span>
                 </Link>
 
                 <Link
@@ -335,138 +339,125 @@ export default function PortalLayout({
     );
 
     return (
-        <div className="min-h-screen bg-slate-50 text-ink">
+        <div className="min-h-screen bg-white text-ink lg:flex">
             <Head title={title} />
             <AppToaster />
 
-            {/* Header Putih (White Header) Bersama */}
-            <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 shadow-xs md:px-8">
-                {/* Bagian Kiri: Drawer Toggle (Mobile) + Logo + Teks "Portal Anggota" */}
-                <div className="flex items-center gap-3 md:gap-4">
-                    <button
-                        type="button"
-                        onClick={() => setDrawerOpen(true)}
-                        aria-label="Buka menu navigasi"
-                        className={cx(
-                            'inline-flex h-10 w-10 items-center justify-center rounded-control text-navy hover:bg-mist lg:hidden',
-                            focusRing
-                        )}
-                    >
-                        <Menu className="h-5 w-5" strokeWidth={2} />
-                    </button>
+            {/* Sidebar Desktop Penuh dari Atas ke Bawah (Sama seperti Admin/Superadmin) */}
+            <aside className="sticky top-0 hidden h-screen w-72 shrink-0 bg-navy lg:block">
+                {sidebarContent}
+            </aside>
 
+            {/* Kolom Kanan: Header Putih + Konten */}
+            <div className="flex min-w-0 flex-1 flex-col bg-slate-50/50">
+                {/* Header Mobile */}
+                <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
                     <Logo tone="dark" />
-
-                    <span
-                        className="hidden h-5 w-px bg-line sm:inline-block"
-                        aria-hidden="true"
-                    />
-
-                    <span className="hidden font-display text-sm font-semibold tracking-tight text-navy sm:inline-block md:text-base">
-                        Portal Anggota
-                    </span>
-                </div>
-
-                {/* Bagian Kanan: Pemilih Bahasa + Tombol "Ke Web Utama" + Info Pengguna Ringkas */}
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                    <LanguageSwitcher />
-                    <Link
-                        href="/"
-                        className={cx(
-                            'inline-flex h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 text-xs font-semibold text-navy shadow-xs transition-colors hover:border-ocean/40 hover:bg-mist md:text-sm',
-                            focusRing
-                        )}
-                    >
-                        <Home className="h-4 w-4 text-ocean" strokeWidth={2} />
-                        <span>Ke Web Utama</span>
-                    </Link>
-
-                    {user ? (
-                        <div className="hidden items-center gap-2.5 border-l border-line pl-3 md:flex">
-                            {user.avatar ? (
-                                <img
-                                    src={user.avatar}
-                                    alt={user.name}
-                                    className="h-8 w-8 rounded-full object-cover ring-1 ring-line"
-                                />
-                            ) : (
-                                <span
-                                    aria-hidden="true"
-                                    className="grid h-8 w-8 place-items-center rounded-full bg-navy font-display text-xs font-bold text-white"
-                                >
-                                    {user.name.slice(0, 1).toUpperCase()}
-                                </span>
+                    <div className="flex items-center gap-2">
+                        <LanguageSwitcher />
+                        <button
+                            type="button"
+                            onClick={() => setDrawerOpen(true)}
+                            aria-label="Buka menu navigasi"
+                            className={cx(
+                                'inline-flex h-11 w-11 items-center justify-center rounded-control text-navy hover:bg-mist',
+                                focusRing
                             )}
-                            <span className="max-w-[120px] truncate text-xs font-semibold text-navy">
-                                {user.name}
-                            </span>
-                        </div>
-                    ) : null}
+                        >
+                            <Menu className="h-6 w-6" strokeWidth={1.75} />
+                        </button>
+                    </div>
                 </div>
-            </header>
 
-            {/* Wadah Dua Kolom: Sidebar Kiri & Konten Kanan */}
-            <div className="flex min-h-[calc(100vh-4rem)]">
-                {/* Sidebar Desktop */}
-                <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 bg-navy lg:block">
-                    {sidebarContent}
-                </aside>
-
-                {/* Drawer Mobile */}
-                <AnimatePresence>
-                    {drawerOpen ? (
-                        <>
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                onClick={() => setDrawerOpen(false)}
-                                className="fixed inset-0 z-40 bg-navy/60 lg:hidden"
-                                aria-hidden="true"
-                            />
-                            <motion.div
-                                initial={{ x: '-100%' }}
-                                animate={{ x: 0 }}
-                                exit={{ x: '-100%' }}
-                                transition={{
-                                    type: 'spring',
-                                    damping: 25,
-                                    stiffness: 250,
-                                }}
-                                className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-navy lg:hidden shadow-xl"
-                            >
-                                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 text-white">
-                                    <span className="font-display text-sm font-bold text-aqua">
-                                        Menu Navigasi
+                {/* Header Desktop (Hanya di Area Kanan, Tidak Menutupi Sidebar) */}
+                <header className="hidden items-center justify-between gap-4 border-b border-line bg-white px-6 py-5 md:px-10 lg:flex">
+                    <h1 className="t-h3 md:text-[28px]">{title}</h1>
+                    <div className="flex items-center gap-3">
+                        <LanguageSwitcher />
+                        {user ? (
+                            <span className="flex items-center gap-3 border-l border-line pl-3 text-sm">
+                                <span className="text-right">
+                                    <span className="block font-semibold text-ink">
+                                        {user.name}
                                     </span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setDrawerOpen(false)}
-                                        aria-label="Tutup menu"
-                                        className={cx(
-                                            'grid h-9 w-9 place-items-center rounded-control text-white/80 hover:bg-white/10 hover:text-white',
-                                            focusRing
-                                        )}
+                                    <span className="block text-xs text-slate">
+                                        {areaLabel}
+                                    </span>
+                                </span>
+                                {user.avatar ? (
+                                    <img
+                                        src={user.avatar}
+                                        alt={user.name}
+                                        className="h-10 w-10 rounded-full object-cover ring-1 ring-line"
+                                    />
+                                ) : (
+                                    <span
+                                        aria-hidden="true"
+                                        className="grid h-10 w-10 place-items-center rounded-full bg-navy font-display text-sm font-bold text-white"
                                     >
-                                        <X className="h-5 w-5" />
-                                    </button>
-                                </div>
-                                <div className="flex-1 overflow-y-auto">
-                                    {sidebarContent}
-                                </div>
-                            </motion.div>
-                        </>
-                    ) : null}
-                </AnimatePresence>
+                                        {user.name.slice(0, 1).toUpperCase()}
+                                    </span>
+                                )}
+                            </span>
+                        ) : null}
+                    </div>
+                </header>
 
                 {/* Konten Kanan */}
-                <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+                <main className="flex-1 p-4 sm:p-6 lg:p-8">
                     <div className="mx-auto max-w-7xl space-y-6">
                         <ContentTransition>{children}</ContentTransition>
                     </div>
                 </main>
             </div>
+
+            {/* Drawer Mobile */}
+            <AnimatePresence>
+                {drawerOpen ? (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={() => setDrawerOpen(false)}
+                            className="fixed inset-0 z-40 bg-navy/60 lg:hidden"
+                            aria-hidden="true"
+                        />
+                        <motion.div
+                            initial={{ x: '-100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '-100%' }}
+                            transition={{
+                                type: 'spring',
+                                damping: 25,
+                                stiffness: 250,
+                            }}
+                            className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-navy shadow-xl lg:hidden"
+                        >
+                            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 text-white">
+                                <span className="font-display text-sm font-bold text-aqua">
+                                    Menu Navigasi
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setDrawerOpen(false)}
+                                    aria-label="Tutup menu"
+                                    className={cx(
+                                        'grid h-9 w-9 place-items-center rounded-control text-white/80 hover:bg-white/10 hover:text-white',
+                                        focusRing
+                                    )}
+                                >
+                                    <X className="h-5 w-5" />
+                                </button>
+                            </div>
+                            <div className="flex-1 overflow-y-auto">
+                                {sidebarContent}
+                            </div>
+                        </motion.div>
+                    </>
+                ) : null}
+            </AnimatePresence>
         </div>
     );
 }
