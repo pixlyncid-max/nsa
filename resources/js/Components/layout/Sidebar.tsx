@@ -7,6 +7,7 @@ import { isActivePath } from '@/lib/navigation';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import { Globe, LifeBuoy, LogOut, type LucideIcon } from 'lucide-react';
 
 export interface SidebarItem {
@@ -78,22 +79,39 @@ export default function Sidebar({
                                                 active ? 'page' : undefined
                                             }
                                             className={cx(
-                                                'flex h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors',
+                                                'relative flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200',
                                                 focusRing,
                                                 active
-                                                    ? 'bg-ocean text-white shadow-soft'
+                                                    ? 'text-white'
                                                     : 'text-white/80 hover:bg-white/10 hover:text-white'
                                             )}
                                         >
+                                            {active ? (
+                                                <motion.span
+                                                    layoutId="admin-sidebar-active"
+                                                    aria-hidden="true"
+                                                    transition={{
+                                                        type: 'spring',
+                                                        stiffness: 380,
+                                                        damping: 32,
+                                                    }}
+                                                    className="absolute inset-0 rounded-xl border-l-4 border-aqua bg-white/15 shadow-soft"
+                                                />
+                                            ) : null}
                                             <item.icon
-                                                className="h-5 w-5 shrink-0"
+                                                className={cx(
+                                                    'relative z-10 h-5 w-5 shrink-0 transition-colors',
+                                                    active
+                                                        ? 'text-aqua'
+                                                        : 'text-white/70'
+                                                )}
                                                 strokeWidth={1.75}
                                             />
-                                            <span className="flex-1 truncate">
+                                            <span className="relative z-10 flex-1 truncate">
                                                 {item.label}
                                             </span>
                                             {item.badge ? (
-                                                <span className="rounded-full bg-aqua px-2 py-0.5 text-xs font-bold text-navy">
+                                                <span className="relative z-10 rounded-full bg-aqua px-2 py-0.5 text-xs font-bold text-navy">
                                                     {item.badge}
                                                 </span>
                                             ) : null}
