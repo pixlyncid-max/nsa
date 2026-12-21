@@ -50,11 +50,10 @@ export default function Sidebar({
 
             <div className="relative px-6 pb-5 pt-7">
                 <Logo tone="light" />
-                <p className="t-eyebrow mt-3 text-aqua">{areaLabel}</p>
             </div>
 
             <nav
-                className="relative flex-1 space-y-6 overflow-y-auto px-4 pb-4"
+                className="sidebar-scroll relative flex-1 space-y-6 overflow-y-auto px-4 pb-4"
                 aria-label={areaLabel}
             >
                 {sections.map((section, index) => (

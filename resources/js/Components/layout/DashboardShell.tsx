@@ -12,7 +12,7 @@ import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, Globe, Home, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface DashboardShellProps {
@@ -68,21 +68,6 @@ export default function DashboardShell({
                 <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 md:px-10">
                     <h1 className="t-h3 md:text-[28px]">{title}</h1>
                     <div className="flex items-center gap-3">
-                        {backToWebsite ? (
-                            <Link
-                                href="/"
-                                className={cx(
-                                    'inline-flex items-center gap-1.5 rounded-control border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy transition-colors hover:border-ocean hover:bg-mist',
-                                    focusRing
-                                )}
-                            >
-                                <Home
-                                    className="h-3.5 w-3.5 text-ocean"
-                                    strokeWidth={2}
-                                />
-                                <span>Ke Web Utama</span>
-                            </Link>
-                        ) : null}
                         {user ? (
                             <span className="hidden items-center gap-3 text-sm sm:flex">
                                 <span className="text-right">
