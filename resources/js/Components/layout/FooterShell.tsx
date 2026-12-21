@@ -15,11 +15,9 @@ export default function FooterShell() {
 
     return (
         <div className="relative mt-14 sm:mt-16">
-            <WaveDivider
-                fill={showStrip ? 'ocean' : 'navy'}
-                tone="aqua"
-                className="-mb-px"
-            />
+            {!showStrip ? (
+                <WaveDivider fill="navy" tone="aqua" className="-mb-px" />
+            ) : null}
             {showStrip && joinStrip ? (
                 <FooterJoinStrip
                     ctaLabel={joinStrip.ctaLabel}

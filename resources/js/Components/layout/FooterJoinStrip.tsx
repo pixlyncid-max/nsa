@@ -1,5 +1,6 @@
 import Container from '@/Components/layout/Container';
 import ContourPattern from '@/Components/motion/ContourPattern';
+import WaveDivider from '@/Components/motion/WaveDivider';
 import Button from '@/Components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -41,8 +42,15 @@ export default function FooterJoinStrip({
         <section
             ref={sectionRef}
             aria-label="Ajakan keanggotaan NSA"
-            className="relative flex items-center overflow-hidden bg-ocean text-white md:min-h-[144px]"
+            className="relative flex items-center overflow-hidden bg-ocean pt-6 text-white md:min-h-[168px]"
         >
+            {/* Gelombang atas menyatu langsung dengan gambar/latar strip */}
+            <WaveDivider
+                fill="white"
+                tone="aqua"
+                flip
+                className="pointer-events-none absolute inset-x-0 -top-px z-[2]"
+            />
             {/* Lapis Latar: Gambar <picture> (jika tersedia) atau Fallback Kontur Putih */}
             {hasImage && media ? (
                 <>
