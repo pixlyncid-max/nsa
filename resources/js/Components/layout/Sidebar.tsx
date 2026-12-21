@@ -9,6 +9,9 @@ import type { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { Globe, LifeBuoy, LogOut, type LucideIcon } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
+
+const sidebarScrollPositions = new Map<string, number>();
 
 export interface SidebarItem {
     label: string;
@@ -37,6 +40,16 @@ export default function Sidebar({
 }: SidebarProps) {
     const { url, props } = usePage<PageProps>();
     const user = props.auth.user;
+    const navRef = useRef<HTMLElement>(null);
+
+    useLayoutEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return;
+        const saved = sidebarScrollPositions.get(areaLabel);
+        if (saved !== undefined) {
+            nav.scrollTop = saved;
+        }
+    }, [areaLabel, url]);
 
     return (
         <div className="relative flex h-full flex-col overflow-hidden bg-navy text-white">
@@ -54,6 +67,10 @@ export default function Sidebar({
             </div>
 
             <nav
+                ref={navRef}
+                onScroll={(e) => {
+                    sidebarScrollPositions.set(areaLabel, e.currentTarget.scrollTop);
+                }}
                 className="sidebar-scroll relative flex-1 space-y-6 overflow-y-auto px-4 pb-4"
                 aria-label={areaLabel}
             >
