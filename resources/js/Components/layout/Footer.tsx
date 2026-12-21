@@ -20,6 +20,7 @@ export default function Footer() {
     const { t } = useCopy();
     const { isEn, lp } = useLocale();
     const brandShort = props.brand?.short_name || copy.brand.name;
+    const footerBgUrl = props.siteMedia?.footer_bg;
 
     const footerAddress = t('footer.contact.address') || siteInfo.address;
     const footerPhone = t('footer.contact.phone') || siteInfo.phone;
@@ -66,15 +67,36 @@ export default function Footer() {
 
     return (
         <footer className="relative overflow-hidden bg-navy text-white">
-            {/* Kontur Air Halus Latar Belakang */}
-            <ContourPattern
-                tone="white"
-                opacity={0.06}
-                seed={5}
-                rings={14}
-                animate={false}
-                className="pointer-events-none absolute inset-0"
-            />
+            {/* Gambar Latar Footer (dari CMS Gambar Website) atau Kontur Air Bawaan */}
+            {footerBgUrl ? (
+                <>
+                    <img
+                        src={footerBgUrl}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                            background:
+                                'linear-gradient(180deg, rgba(1, 64, 129, 0.82) 0%, rgba(1, 45, 92, 0.92) 100%)',
+                        }}
+                    />
+                </>
+            ) : (
+                <ContourPattern
+                    tone="white"
+                    opacity={0.06}
+                    seed={5}
+                    rings={14}
+                    animate={false}
+                    className="pointer-events-none absolute inset-0"
+                />
+            )}
 
             <Container className="relative pt-12 pb-10">
                 {/* Tiga Kolom: Ringkas Tentang, Menu, dan Kontak */}
