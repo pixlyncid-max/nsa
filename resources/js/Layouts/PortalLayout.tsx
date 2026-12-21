@@ -247,9 +247,6 @@ export default function PortalLayout({
 
                 {/* Navigasi Menu */}
                 <nav aria-label={areaLabel}>
-                    <p className="t-eyebrow mb-2.5 px-3 text-xs font-bold uppercase tracking-wider text-aqua">
-                        {areaLabel}
-                    </p>
                     <ul className="space-y-1">
                         {menuItems.map((item) => {
                             const active = isActivePath(
