@@ -57,7 +57,7 @@ export default function StoriesPartnersSection({
                             src={partner.logo}
                             alt={partner.name}
                             title={partner.name}
-                            className="h-14 w-auto max-w-[210px] object-contain opacity-85 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 sm:h-16"
+                            className="h-16 w-auto max-w-[240px] object-contain opacity-85 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 sm:h-20"
                             loading="lazy"
                         />
                     ) : (
