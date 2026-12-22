@@ -181,6 +181,18 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                                 {isActivePath(url, '/') ? <ActiveBar /> : null}
                             </Link>
 
+                            <Link
+                                href={lp('/tentang-kami')}
+                                className={navLink(
+                                    isActivePath(url, '/tentang-kami')
+                                )}
+                            >
+                                {t('global.nav.about')}
+                                {isActivePath(url, '/tentang-kami') ? (
+                                    <ActiveBar />
+                                ) : null}
+                            </Link>
+
                             {/* Dropdown Organisasi: DPP, DPW, DPC */}
                             <NavDropdown
                                 label={t('global.nav.organization')}
@@ -206,15 +218,6 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                                         </li>
                                     ))}
                                 </ul>
-                            </NavDropdown>
-
-                            {/* Mega-menu Produk */}
-                            <NavDropdown
-                                label={t('global.nav.products')}
-                                mega
-                                active={isActivePath(url, '/produk')}
-                            >
-                                <ProductMegaMenu />
                             </NavDropdown>
 
                             {/* Dropdown Tinjau Kami: Program Kerja, Wilayah Binaan, Laporan Keuangan */}
@@ -254,17 +257,14 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                                 </ul>
                             </NavDropdown>
 
-                            <Link
-                                href={lp('/tentang-kami')}
-                                className={navLink(
-                                    isActivePath(url, '/tentang-kami')
-                                )}
+                            {/* Mega-menu Produk */}
+                            <NavDropdown
+                                label={t('global.nav.products')}
+                                mega
+                                active={isActivePath(url, '/produk')}
                             >
-                                {t('global.nav.about')}
-                                {isActivePath(url, '/tentang-kami') ? (
-                                    <ActiveBar />
-                                ) : null}
-                            </Link>
+                                <ProductMegaMenu />
+                            </NavDropdown>
 
                             {props.features?.partnership_enabled ? (
                                 <Link
