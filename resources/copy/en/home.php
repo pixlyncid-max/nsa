@@ -49,6 +49,7 @@ return [
     'home.programs.title' => 'Flagship Work Programs',
     'home.programs.subtitle' => 'Strategic initiatives to strengthen seed quality standards, feed operational efficiency, and farmers\' bargaining power in open markets.',
     'home.programs.cta' => 'View All Programs',
+    'home.programs.empty' => 'No public work programs have been published by the NSA secretariat yet.',
     'home.programs.p1.category' => 'Standardization & Certification',
     'home.programs.p1.schedule' => 'Continuous Cycle 2025/2026',
     'home.programs.p1.title' => 'Quality Certification & Independent CBIB Standardization',

@@ -385,10 +385,18 @@ return [
     ],
     'home.programs.cta' => [
         'label' => 'Tautan Lihat Semua Program',
-        'hint' => 'Beranda → Bab 06 tautan ke halaman Tentang Kami',
+        'hint' => 'Beranda → Bab 06 tautan ke halaman Program Kerja',
         'type' => 'button',
         'default' => 'Lihat Semua Program Kerja',
         'max' => 50,
+        'placeholders' => [],
+    ],
+    'home.programs.empty' => [
+        'label' => 'Pesan Kosong Program Kerja Beranda',
+        'hint' => 'Beranda → Bab 06 saat belum ada program kerja publik',
+        'type' => 'text',
+        'default' => 'Belum ada program kerja publik yang diterbitkan oleh sekretariat NSA.',
+        'max' => 140,
         'placeholders' => [],
     ],
     'home.programs.p1.category' => [

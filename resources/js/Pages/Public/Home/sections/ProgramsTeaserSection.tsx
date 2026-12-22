@@ -120,11 +120,7 @@ export default function ProgramsTeaserSection({
                     <EmptyState
                         icon={<ClipboardCheck className="h-6 w-6 text-ocean" />}
                         title={t('home.programs.title')}
-                        description={
-                            isEn
-                                ? 'No public work programs have been published in the CMS yet.'
-                                : 'Belum ada program kerja publik yang diterbitkan di CMS.'
-                        }
+                        description={t('home.programs.empty')}
                     />
                 </div>
             )}
