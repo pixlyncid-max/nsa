@@ -19,7 +19,7 @@ class FinancialReportAccessRequestPolicy
 
     public function create(User $user): bool
     {
-        if ($user->isStaff()) {
+        if (! $user->isApprovedMember()) {
             return false;
         }
 

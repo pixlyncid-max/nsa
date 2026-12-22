@@ -56,6 +56,9 @@ Route::localized(function () {
         Route::get('/wilayah-binaan', [ReviewController::class, 'coachedAreas'])->name('coached_areas');
         Route::get('/wilayah-binaan/{slug}', [ReviewController::class, 'coachedAreaShow'])->name('coached_area_show');
         Route::get('/laporan-keuangan', [ReviewController::class, 'financialReports'])->name('financial_reports');
+        Route::post('/laporan-keuangan/ajukan-akses', [ReviewController::class, 'requestFinancialAccess'])
+            ->middleware('auth')
+            ->name('financial_reports.request_access');
     });
 
     // Verifikasi Publik Kartu Anggota NSA (KTA)
@@ -115,6 +118,13 @@ Route::localized(function () {
         Route::get('/sukses/{order:code}', [CheckoutController::class, 'success'])->name('success');
     });
 });
+
+// Unduhan Laporan Keuangan (Ringkas terbuka sesuai Policy; Detail wajib URL bertanda tangan + Policy)
+Route::get('/tinjau-kami/laporan-keuangan/unduh/{financialReport}', [ReviewController::class, 'downloadSummaryReport'])
+    ->name('review.financial_reports.download_summary');
+Route::get('/tinjau-kami/laporan-keuangan/detail-unduh/{financialReport}', [ReviewController::class, 'downloadDetailReport'])
+    ->middleware(['auth', 'signed'])
+    ->name('review.financial_reports.download_detail');
 
 // Sitemap XML (memuat sitemap_index.xml, sitemap.xml gabungan, dan sub-sitemap per kategori)
 Route::get('/sitemap_index.xml', [SitemapController::class, 'sitemapIndex'])->name('sitemap.index');

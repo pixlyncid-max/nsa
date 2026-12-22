@@ -10,6 +10,7 @@ import {
     Camera,
     ChartColumn,
     CreditCard,
+    FileText,
     Fish,
     FolderTree,
     Handshake,
@@ -103,6 +104,11 @@ const mainSections: SidebarSection[] = [
                 label: 'Wilayah Binaan',
                 href: '/admin/wilayah-binaan',
                 icon: MapPin,
+            },
+            {
+                label: 'Laporan Keuangan',
+                href: '/admin/laporan-keuangan',
+                icon: FileText,
             },
             {
                 label: 'Statistik Budidaya',
@@ -211,6 +217,11 @@ export default function AdminLayout({
                 label: 'Wilayah Binaan',
                 href: '/admin/wilayah-binaan',
                 icon: MapPin,
+            },
+            {
+                label: 'Laporan Keuangan',
+                href: '/admin/laporan-keuangan',
+                icon: FileText,
             },
         ],
     };

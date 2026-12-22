@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\CoachedAreaController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinancialReportController;
 use App\Http\Controllers\Admin\FishCategoryController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MembershipCategoryController;
@@ -112,6 +113,20 @@ Route::post('wilayah-binaan/{coachedArea}/updates', [CoachedAreaController::clas
     ->name('coached-areas.updates.store');
 Route::delete('wilayah-binaan/{coachedArea}/updates/{update}', [CoachedAreaController::class, 'destroyUpdate'])
     ->name('coached-areas.updates.destroy');
+
+// ========================================================
+// Modul Laporan Keuangan & Antrean Akses Detail
+// ========================================================
+Route::prefix('laporan-keuangan')->name('financial-reports.')->group(function () {
+    Route::get('/permintaan-akses', [FinancialReportController::class, 'accessRequests'])->name('access-requests');
+    Route::post('/permintaan-akses/{accessRequest}/setujui', [FinancialReportController::class, 'approveAccess'])->name('access-requests.approve');
+    Route::post('/permintaan-akses/{accessRequest}/tolak', [FinancialReportController::class, 'rejectAccess'])->name('access-requests.reject');
+    Route::get('/{financialReport}/unduh', [FinancialReportController::class, 'download'])->name('download');
+});
+Route::resource('laporan-keuangan', FinancialReportController::class)
+    ->parameters(['laporan-keuangan' => 'financialReport'])
+    ->names('financial-reports')
+    ->except(['show']);
 
 // ========================================================
 // Modul Berita & Artikel

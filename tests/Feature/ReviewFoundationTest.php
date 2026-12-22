@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\CoachedAreaStatus;
 use App\Enums\FinancialReportAccessStatus;
 use App\Enums\FinancialReportType;
+use App\Enums\MembershipStatus;
 use App\Enums\Role;
 use App\Models\CoachedArea;
 use App\Models\CoachedAreaUpdate;
@@ -126,7 +127,10 @@ class ReviewFoundationTest extends TestCase
 
     public function test_only_one_active_financial_report_access_request_is_allowed_per_user(): void
     {
-        $user = User::factory()->create(['role' => Role::User]);
+        $user = User::factory()->create([
+            'role' => Role::User,
+            'membership_status' => MembershipStatus::Approved,
+        ]);
         $staff = User::factory()->create(['role' => Role::Admin]);
 
         $this->assertTrue($user->can('create', FinancialReportAccessRequest::class));
@@ -147,7 +151,10 @@ class ReviewFoundationTest extends TestCase
 
     public function test_user_can_create_new_request_after_previous_request_is_rejected(): void
     {
-        $user = User::factory()->create(['role' => Role::User]);
+        $user = User::factory()->create([
+            'role' => Role::User,
+            'membership_status' => MembershipStatus::Approved,
+        ]);
         $staff = User::factory()->create(['role' => Role::Admin]);
 
         $first = FinancialReportAccessRequest::factory()->create([

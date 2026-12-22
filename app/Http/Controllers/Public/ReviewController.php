@@ -2,25 +2,34 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\FinancialReportType;
 use App\Enums\ProgramCategory;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Public\StoreFinancialReportAccessRequest;
 use App\Models\CoachedArea;
+use App\Models\FinancialReport;
 use App\Models\Program;
 use App\Services\CoachedAreaService;
+use App\Services\FinancialReportService;
 use App\Services\PublicProgramService;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReviewController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         private readonly PublicProgramService $programService,
         private readonly CoachedAreaService $coachedAreaService,
+        private readonly FinancialReportService $financialReportService,
     ) {}
 
     public function programs(Request $request): Response
@@ -175,10 +184,44 @@ class ReviewController extends Controller
     {
         $locale = app()->getLocale();
         $title = $locale === 'en' ? 'Financial Reports' : 'Laporan Keuangan';
+        $payload = $this->financialReportService->publicPayload($request->user(), $locale);
 
-        return Inertia::render('Public/Review/FinancialReports')->withViewData('seo', [
+        return Inertia::render('Public/Review/FinancialReports', $payload)->withViewData('seo', [
             'title' => $title.' | '.Brand::shortName(),
             'url' => LocaleUrl::canonical($request, $locale),
         ]);
+    }
+
+    public function requestFinancialAccess(StoreFinancialReportAccessRequest $request): RedirectResponse
+    {
+        $this->financialReportService->submitAccessRequest(
+            $request->user(),
+            (string) $request->validated('reason'),
+        );
+
+        $locale = app()->getLocale();
+
+        return back()->with(
+            'success',
+            $locale === 'en'
+                ? 'Your detailed financial report access request has been submitted.'
+                : 'Permintaan akses laporan keuangan detail berhasil dikirim.'
+        );
+    }
+
+    public function downloadSummaryReport(FinancialReport $financialReport, Request $request): StreamedResponse
+    {
+        abort_unless($financialReport->type === FinancialReportType::Ringkas, 404);
+        $this->authorize('download', $financialReport);
+
+        return $this->financialReportService->streamDownload($financialReport, $request->user());
+    }
+
+    public function downloadDetailReport(FinancialReport $financialReport, Request $request): StreamedResponse
+    {
+        abort_unless($financialReport->type === FinancialReportType::Detail, 404);
+        $this->authorize('download', $financialReport);
+
+        return $this->financialReportService->streamDownload($financialReport, $request->user());
     }
 }
