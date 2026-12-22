@@ -153,7 +153,7 @@ export default function Home({
             {/* 06 PROGRAM KERJA (Teaser) */}
             <ProgramsTeaserSection />
 
-            {/* 07 CERITA ANGGOTA & MITRA */}
+            {/* 07 MITRA STRATEGIS */}
             <StoriesPartnersSection partners={partners} />
         </PublicLayout>
     );
