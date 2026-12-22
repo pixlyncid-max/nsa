@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\CoachedAreaStatus;
 use App\Enums\FinancialReportAccessStatus;
-use App\Enums\FinancialReportType;
 use App\Enums\MembershipStatus;
 use App\Enums\Role;
 use App\Models\CoachedArea;

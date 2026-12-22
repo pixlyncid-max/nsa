@@ -8,7 +8,6 @@ use App\Enums\MembershipStatus;
 use App\Enums\Role;
 use App\Mail\FinancialReportAccessRequestedMail;
 use App\Mail\FinancialReportAccessReviewedMail;
-use App\Models\ActivityLog;
 use App\Models\FinancialReport;
 use App\Models\FinancialReportAccessRequest;
 use App\Models\User;

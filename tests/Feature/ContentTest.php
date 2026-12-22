@@ -9,7 +9,6 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Post;
 use App\Models\PostCategory;
-use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;

@@ -4,6 +4,23 @@ Semua perubahan penting pada proyek ini dicatat secara terstruktur pada dokumen 
 
 ---
 
+### Modul "Tinjau Kami": Program Kerja, Wilayah Binaan Kami, & Laporan Keuangan
+
+- **Pondasi, Navbar, Rute, & Database (Step 1)**:
+  - Menambahkan dropdown **"Tinjau Kami"** (`Program Kerja`, `Wilayah Binaan Kami`, `Laporan Keuangan`) dengan penanda menu aktif pada [Navbar.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Components/layout/Navbar.tsx) dan [MobileDrawer.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Components/layout/MobileDrawer.tsx), menggunakan registry teks kelompok `review` dan `global` (`id` & `en`) serta rute `lroute()`.
+  - Menambahkan migrasi, model (`HasAutoTranslations`), enum, policy, factory, dan seeder untuk `coached_areas`, `coached_area_updates`, `financial_reports`, dan `financial_report_access_requests` (maksimal satu permintaan aktif per user).
+- **Program Kerja (Step 2)**:
+  - Membangun `/tinjau-kami/program-kerja` (filter kategori `ProgramCategory`) dan `/tinjau-kami/program-kerja/{slug}` melalui [PublicProgramService.php](file:///c:/xampp/htdocs/ifaa-app/app/Services/PublicProgramService.php) & [ReviewController.php](file:///c:/xampp/htdocs/ifaa-app/app/Http/Controllers/Public/ReviewController.php).
+  - Mengubah bagian Program Kerja di [About.tsx](file:///c:/xampp/htdocs/ifaa-app/resources/js/Pages/Public/About.tsx) menjadi pratinjau 4 program unggulan dengan tombol *Lihat semua program*, memperbarui tautan program di Beranda/Footer/Dashboard, dan mengalihkan rute lama `/program/{slug}` (`301`).
+- **Wilayah Binaan Kami (Step 3)**:
+  - Membangun `/tinjau-kami/wilayah-binaan` dengan pemilih wilayah bertingkat (`RegionSelect`), filter hierarki turunannya, query string shareable, animasi pergantian hasil, dan halaman detail (`/tinjau-kami/wilayah-binaan/{slug}`) beserta linimasa & galeri foto.
+  - Menambahkan modul CMS Admin (`/admin/wilayah-binaan`) di [CoachedAreaController.php](file:///c:/xampp/htdocs/ifaa-app/app/Http/Controllers/Admin/CoachedAreaController.php) untuk CRUD, unggah foto sampul & galeri, dan pembaruan progres.
+- **Laporan Keuangan Dua Tingkat & QA/Keamanan (Step 4–5)**:
+  - Membangun `/tinjau-kami/laporan-keuangan` dengan laporan **Ringkas** terbuka untuk publik dan laporan **Detail** khusus anggota `approved` dengan persetujuan admin, URL bertanda tangan berumur pendek (`5 menit`), pencatatan unduhan ke `activity_logs`, disk `private`, rate limit `throttle:5,1`, serta notifikasi email dua bahasa (`FinancialReportAccessRequestedMail` & `FinancialReportAccessReviewedMail`).
+  - Menambahkan modul CMS Admin (`/admin/laporan-keuangan` & `/admin/laporan-keuangan/permintaan-akses`) di [FinancialReportController.php](file:///c:/xampp/htdocs/ifaa-app/app/Http/Controllers/Admin/FinancialReportController.php).
+
+---
+
 ### Masuk / Daftar dengan Google (OAuth 2.0)
 
 - Memasang konfigurasi Google Socialite (`config/services.php`, `config/social_auth.php`, `.env.example`) serta migrasi `social_accounts` dan `users.password` nullable.

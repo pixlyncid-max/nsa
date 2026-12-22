@@ -244,7 +244,7 @@ class DynamicContentTranslationTest extends TestCase
 
         // Partner: nama mitra tetap, jenis mitra berubah
         Setting::set('partnership_page_enabled', '1');
-        \App\Models\Setting::set('partnership_page_enabled', '1');
+        Setting::set('partnership_page_enabled', '1');
         $this->get('/en/kemitraan')
             ->assertOk()
             ->assertInertia(fn ($page) => $page

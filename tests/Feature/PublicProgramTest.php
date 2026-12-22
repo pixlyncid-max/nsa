@@ -87,11 +87,11 @@ class PublicProgramTest extends TestCase
             'order' => 1,
         ]);
 
-        $response = $this->get("/program/{$program->slug}");
+        $response = $this->get("/tinjau-kami/program-kerja/{$program->slug}");
 
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('Public/Program/Show')
+            ->component('Public/Review/ProgramShow')
             ->where('program.title', 'Pelatihan Budidaya Air Tawar')
             ->where('program.category_label', 'Pelatihan')
             ->where('isRegistered', false)
@@ -111,7 +111,7 @@ class PublicProgramTest extends TestCase
         ]);
 
         // Guest dialihkan ke login
-        $guestResponse = $this->get("/program/{$program->slug}");
+        $guestResponse = $this->get("/tinjau-kami/program-kerja/{$program->slug}");
         $guestResponse->assertRedirect(route('login'));
 
         // Pengguna non-approved dialihkan ke /akun dengan error
@@ -120,7 +120,7 @@ class PublicProgramTest extends TestCase
             'membership_status' => MembershipStatus::NonMember,
         ]);
 
-        $userResponse = $this->actingAs($regularUser)->get("/program/{$program->slug}");
+        $userResponse = $this->actingAs($regularUser)->get("/tinjau-kami/program-kerja/{$program->slug}");
         $userResponse->assertRedirect(route('account.index'));
         $userResponse->assertSessionHas('error');
 
@@ -130,10 +130,10 @@ class PublicProgramTest extends TestCase
             'membership_status' => MembershipStatus::Approved,
         ]);
 
-        $memberResponse = $this->actingAs($approvedMember)->get("/program/{$program->slug}");
+        $memberResponse = $this->actingAs($approvedMember)->get("/tinjau-kami/program-kerja/{$program->slug}");
         $memberResponse->assertStatus(200);
         $memberResponse->assertInertia(fn (Assert $page) => $page
-            ->component('Public/Program/Show')
+            ->component('Public/Review/ProgramShow')
             ->where('canRegister', true)
         );
     }

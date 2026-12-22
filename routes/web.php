@@ -51,13 +51,13 @@ Route::localized(function () {
         Route::get('/program-kerja', [ReviewController::class, 'programs'])->name('programs');
         Route::get('/program-kerja/{slug}', [ReviewController::class, 'programShow'])->name('program_show');
         Route::post('/program-kerja/{slug}/daftar', [ProgramController::class, 'register'])
-            ->middleware('auth')
+            ->middleware(['auth', 'throttle:10,1'])
             ->name('program_register');
         Route::get('/wilayah-binaan', [ReviewController::class, 'coachedAreas'])->name('coached_areas');
         Route::get('/wilayah-binaan/{slug}', [ReviewController::class, 'coachedAreaShow'])->name('coached_area_show');
         Route::get('/laporan-keuangan', [ReviewController::class, 'financialReports'])->name('financial_reports');
         Route::post('/laporan-keuangan/ajukan-akses', [ReviewController::class, 'requestFinancialAccess'])
-            ->middleware('auth')
+            ->middleware(['auth', 'throttle:5,1'])
             ->name('financial_reports.request_access');
     });
 
@@ -121,9 +121,10 @@ Route::localized(function () {
 
 // Unduhan Laporan Keuangan (Ringkas terbuka sesuai Policy; Detail wajib URL bertanda tangan + Policy)
 Route::get('/tinjau-kami/laporan-keuangan/unduh/{financialReport}', [ReviewController::class, 'downloadSummaryReport'])
+    ->middleware('throttle:30,1')
     ->name('review.financial_reports.download_summary');
 Route::get('/tinjau-kami/laporan-keuangan/detail-unduh/{financialReport}', [ReviewController::class, 'downloadDetailReport'])
-    ->middleware(['auth', 'signed'])
+    ->middleware(['auth', 'signed', 'throttle:30,1'])
     ->name('review.financial_reports.download_detail');
 
 // Sitemap XML (memuat sitemap_index.xml, sitemap.xml gabungan, dan sub-sitemap per kategori)

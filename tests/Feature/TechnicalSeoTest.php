@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Enums\PostType;
 use App\Enums\ProductType;
+use App\Enums\ProgramCategory;
 use App\Models\ContentTranslation;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -394,10 +396,10 @@ class TechnicalSeoTest extends TestCase
 
     public function test_public_programs_appear_in_sitemap_and_respect_translation_status(): void
     {
-        $program = \App\Models\Program::withoutEvents(fn () => \App\Models\Program::create([
+        $program = Program::withoutEvents(fn () => Program::create([
             'title' => 'Pelatihan Bioflok Nasional',
             'slug' => 'pelatihan-bioflok-nasional',
-            'category' => \App\Enums\ProgramCategory::Pelatihan,
+            'category' => ProgramCategory::Pelatihan,
             'summary' => 'Pelatihan budidaya sistem bioflok.',
             'body' => '<p>Materi pelatihan lengkap.</p>',
             'status' => 'published',
@@ -405,13 +407,13 @@ class TechnicalSeoTest extends TestCase
         ]));
 
         $pagesSm = $this->get('https://nsa.or.id/sitemap-pages.xml')->getContent();
-        $this->assertStringContainsString('https://nsa.or.id/program/'.$program->slug, $pagesSm);
-        $this->assertStringNotContainsString('/en/program/'.$program->slug, $pagesSm);
+        $this->assertStringContainsString('https://nsa.or.id/tinjau-kami/program-kerja/'.$program->slug, $pagesSm);
+        $this->assertStringNotContainsString('/en/tinjau-kami/program-kerja/'.$program->slug, $pagesSm);
 
-        // Versi /en/program yang belum diterjemahkan harus noindex, follow dan canonical ke ID
-        $enProg = $this->withoutVite()->get('https://nsa.or.id/en/program/'.$program->slug);
+        // Versi /en/tinjau-kami/program-kerja yang belum diterjemahkan harus noindex, follow dan canonical ke ID
+        $enProg = $this->withoutVite()->get('https://nsa.or.id/en/tinjau-kami/program-kerja/'.$program->slug);
         $enProg->assertOk();
         $enProg->assertSee('<meta name="robots" content="noindex, follow">', false);
-        $enProg->assertSee('<link rel="canonical" href="https://nsa.or.id/program/'.$program->slug.'">', false);
+        $enProg->assertSee('<link rel="canonical" href="https://nsa.or.id/tinjau-kami/program-kerja/'.$program->slug.'">', false);
     }
 }

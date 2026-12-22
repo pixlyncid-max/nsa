@@ -2,12 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\PostType;
 use App\Http\Controllers\Public\SitemapController;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Program;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 
 class SeoAuditCommand extends Command
@@ -49,7 +49,7 @@ class SeoAuditCommand extends Command
         $this->line("Public Published Programs (indexable): {$publicPrograms}");
 
         // Uji respons HTTP & canonical pada sampel URL sitemap
-        $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
+        $kernel = app(Kernel::class);
         $broken = [];
         $canonicalMismatches = [];
         $noindexInSitemap = [];
@@ -62,6 +62,7 @@ class SeoAuditCommand extends Command
 
             if ($status !== 200) {
                 $broken[] = "{$url} (HTTP {$status})";
+
                 continue;
             }
 

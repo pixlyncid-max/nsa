@@ -20,6 +20,7 @@ use Inertia\Response;
 class CoachedAreaController extends Controller
 {
     use AuthorizesRequests;
+
     public function __construct(
         private readonly CoachedAreaService $service,
     ) {}

@@ -149,6 +149,12 @@ class FinancialReportService
         ?string $expiresAt = null,
         ?string $adminNote = null,
     ): FinancialReportAccessRequest {
+        abort_unless(
+            $accessRequest->status === FinancialReportAccessStatus::Pending,
+            422,
+            'Permintaan akses ini sudah diproses sebelumnya.'
+        );
+
         $accessRequest->update([
             'status' => FinancialReportAccessStatus::Approved,
             'reviewed_by' => $admin->id,
@@ -180,6 +186,12 @@ class FinancialReportService
         User $admin,
         string $adminNote,
     ): FinancialReportAccessRequest {
+        abort_unless(
+            $accessRequest->status === FinancialReportAccessStatus::Pending,
+            422,
+            'Permintaan akses ini sudah diproses sebelumnya.'
+        );
+
         $accessRequest->update([
             'status' => FinancialReportAccessStatus::Rejected,
             'reviewed_by' => $admin->id,

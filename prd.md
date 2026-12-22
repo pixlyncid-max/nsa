@@ -242,3 +242,24 @@ Formulir dirancang responsif, tersimpan otomatis per langkah sebagai `draft`, da
 | Teks Website (ID \| EN, Mode Edit Langsung) | ✗ | ✗ | ✓ |
 | Pusat Terjemahan (`/admin/terjemahan` — Ringkasan, Konten, Glosarium, Pengaturan) | ✗ | ✗ | ✓ |
 | Notifikasi Terjemahan Gagal di Dasbor | ✗ | ✗ | ✓ |
+
+---
+
+## 10. Modul "Tinjau Kami" (`/tinjau-kami/*`)
+
+Menu dropdown **Tinjau Kami** di navbar publik (ID & `/en`) mengelompokkan tiga pilar transparansi organisasi:
+
+1. **Program Kerja (`/tinjau-kami/program-kerja` & `/tinjau-kami/program-kerja/{slug}`)**:
+   - Daftar lengkap program kerja publik dari tabel `programs` dengan filter `ProgramCategory`.
+   - Halaman **Tentang Kami** (`/tentang-kami`) hanya menampilkan pratinjau 3–4 program unggulan beserta tombol *Lihat semua program*.
+   - Rute lama `/program/{slug}` (dan `/en/program/{slug}`) dialihkan permanen (`301`) ke `/tinjau-kami/program-kerja/{slug}`.
+2. **Wilayah Binaan Kami (`/tinjau-kami/wilayah-binaan` & `/tinjau-kami/wilayah-binaan/{slug}`)**:
+   - Filter bertingkat Provinsi → Kab/Kota → Kecamatan → Kelurahan/Desa (`RegionSelect`) dengan URL query string yang dapat dibagikan.
+   - Tabel `coached_areas` menyimpan hanya tingkat wilayah terdalam (`village_id`, `district_id`, `regency_id`, atau `province_id`) dan menurunkan hierarki atasnya otomatis; penyaringan menampilkan wilayah terpilih beserta seluruh turunannya.
+   - Halaman detail menampilkan penjelasan lengkap, bar progres (`0–100%`), linimasa `coached_area_updates`, dan galeri foto.
+   - CMS Admin (`/admin/wilayah-binaan`) untuk CRUD wilayah binaan, foto sampul & galeri, serta catatan pembaruan progres.
+3. **Laporan Keuangan (`/tinjau-kami/laporan-keuangan`)**:
+   - **Ringkas** (`ringkas`): terbuka untuk umum dengan tombol unduh.
+   - **Detail** (`detail`): hanya anggota `approved` yang dapat mengajukan permintaan akses (`financial_report_access_requests`, maksimal 1 permintaan aktif per user, rate limit `5/menit`).
+   - Seluruh berkas disimpan pada disk `private`; unduhan laporan detail memakai URL bertanda tangan berumur pendek (`5 menit`), diverifikasi lewat `FinancialReportPolicy`, dan dicatat ke `activity_logs`.
+   - CMS Admin (`/admin/laporan-keuangan` & `/admin/laporan-keuangan/permintaan-akses`) untuk CRUD laporan serta persetujuan/penolakan akses dengan notifikasi email dua bahasa (`id` & `en`).

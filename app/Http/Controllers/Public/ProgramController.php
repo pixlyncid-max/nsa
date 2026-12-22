@@ -123,6 +123,7 @@ class ProgramController extends Controller
         }
 
         $program = Program::where('slug', $slug)->firstOrFail();
+        abort_unless($program->status === 'published', 404);
 
         ProgramRegistration::firstOrCreate(
             [

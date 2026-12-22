@@ -164,7 +164,7 @@ class ProductController extends Controller
 
         app(StatisticService::class)->clearCache();
 
-        app(\App\Services\StatisticService::class)->clearCache();
+        app(StatisticService::class)->clearCache();
 
         return redirect()->route('admin.products.index')->with('success', "Produk {$product->name} berhasil dibuat.");
     }
@@ -285,7 +285,7 @@ class ProductController extends Controller
 
         app(StatisticService::class)->clearCache();
 
-        app(\App\Services\StatisticService::class)->clearCache();
+        app(StatisticService::class)->clearCache();
 
         return redirect()->route('admin.products.index')->with('success', "Produk {$product->name} berhasil diperbarui.");
     }
@@ -311,7 +311,7 @@ class ProductController extends Controller
 
         app(StatisticService::class)->clearCache();
 
-        app(\App\Services\StatisticService::class)->clearCache();
+        app(StatisticService::class)->clearCache();
 
         return redirect()->route('admin.products.index')->with('success', "Produk {$name} berhasil dihapus permanen.");
     }

@@ -381,3 +381,14 @@ GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
 
 - **`Error 400: redirect_uri_mismatch`**: Pastikan nilai `GOOGLE_REDIRECT_URI` di `.env` dan protokol HTTPS/HTTP serta domain (`www` vs non-`www`) sama persis dengan yang didaftarkan pada **Authorized redirect URIs** di Google Cloud Console. Di balik reverse proxy / Cloudflare, pastikan `APP_URL` memakai `https://` dan proxy tepercaya sudah dikonfigurasi.
 - **`Error 403: access_denied` / Aplikasi diblokir**: Umumnya terjadi karena **Audience** masih berstatus **Testing** dan akun Google pengguna belum dimasukkan ke daftar **Test users**, atau pengguna menekan tombol Batal pada layar persetujuan Google.
+
+---
+
+## 11. Modul "Tinjau Kami" (Program Kerja, Wilayah Binaan, & Laporan Keuangan)
+
+- **Rute Publik Terlokalisasi (`id` & `/en`)**:
+  - `/tinjau-kami/program-kerja` & `/tinjau-kami/program-kerja/{slug}` (rute lama `/program/{slug}` dialihkan 301).
+  - `/tinjau-kami/wilayah-binaan` & `/tinjau-kami/wilayah-binaan/{slug}` (filter wilayah bertingkat via query string).
+  - `/tinjau-kami/laporan-keuangan` (laporan ringkas publik; laporan detail khusus anggota `approved` yang disetujui admin via URL bertanda tangan berumur pendek).
+- **Penyimpanan Privat**: Berkas laporan keuangan disimpan pada disk `private` (`storage/app/private/financial-reports/`), tidak pernah di folder `public`.
+- **Seeder Contoh**: `CoachedAreaSeeder` dan `FinancialReportSeeder` otomatis dijalankan melalui `php artisan db:seed`.
