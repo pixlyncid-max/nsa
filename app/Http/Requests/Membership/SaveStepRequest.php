@@ -4,6 +4,7 @@ namespace App\Http\Requests\Membership;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class SaveStepRequest extends FormRequest
 {
@@ -28,7 +29,7 @@ class SaveStepRequest extends FormRequest
             1 => [
                 'name' => ['required', 'string', 'max:150'],
                 'phone' => ['required', 'string', 'max:30'],
-                'password' => ['nullable', 'string', 'min:8'],
+                'password' => ['nullable', Password::defaults()],
             ],
             2 => [
                 'nik' => ['nullable', 'string', 'regex:/^\d{16}$/'],

@@ -27,6 +27,7 @@ use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -73,5 +74,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-activity-logs', [UserPolicy::class, 'viewActivityLogs']);
         Gate::define('delete-permanently', [UserPolicy::class, 'deletePermanently']);
         Gate::define('verify-members', [UserPolicy::class, 'verifyMember']);
+
+        Password::defaults(function () {
+            return Password::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->symbols();
+        });
     }
 }

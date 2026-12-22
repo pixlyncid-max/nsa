@@ -140,8 +140,8 @@ test('authenticated user can update password with valid current password', funct
 
     $response = $this->actingAs($user)->postJson('/akun/api/password', [
         'current_password' => 'old-password-123',
-        'password' => 'new-secure-password-456',
-        'password_confirmation' => 'new-secure-password-456',
+        'password' => 'NewSecurePass!456',
+        'password_confirmation' => 'NewSecurePass!456',
     ]);
 
     $response->assertStatus(200);
@@ -150,7 +150,7 @@ test('authenticated user can update password with valid current password', funct
     ]);
 
     $user->refresh();
-    expect(Hash::check('new-secure-password-456', $user->password))->toBeTrue();
+    expect(Hash::check('NewSecurePass!456', $user->password))->toBeTrue();
 });
 
 test('authenticated user cannot update password with invalid current password', function () {

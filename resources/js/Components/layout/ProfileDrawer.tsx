@@ -1,8 +1,10 @@
 import Button from '@/Components/ui/Button';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { focusRing } from '@/lib/ui';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, EyeOff, Loader2, Lock, User, UserRound, X } from 'lucide-react';
+import { Loader2, Lock, User, UserRound, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -35,7 +37,6 @@ export default function ProfileDrawer() {
     const [currentPassword, setCurrentPassword] = useState('');
     const [password, setPassword] = useState('');
     const [passwordConfirmation, setPasswordConfirmation] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [savingPassword, setSavingPassword] = useState(false);
 
     useEffect(() => {
@@ -117,6 +118,10 @@ export default function ProfileDrawer() {
 
     const handleSavePassword = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!isPasswordStrong(password)) {
+            toast.error(STRONG_PASSWORD_ERROR);
+            return;
+        }
         if (password !== passwordConfirmation) {
             toast.error('Konfirmasi kata sandi tidak cocok');
             return;
@@ -317,41 +322,25 @@ export default function ProfileDrawer() {
                                                 <label className="block text-xs font-bold text-navy uppercase tracking-wider mb-1">
                                                     Kata Sandi Saat Ini
                                                 </label>
-                                                <div className="relative">
-                                                    <input
-                                                        type={showPassword ? 'text' : 'password'}
-                                                        required
-                                                        value={currentPassword}
-                                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                                        placeholder="••••••••"
-                                                        className={`w-full rounded-control border border-line bg-white px-3.5 py-2 pr-10 text-sm text-ink ${focusRing}`}
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShowPassword(!showPassword)}
-                                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy"
-                                                    >
-                                                        {showPassword ? (
-                                                            <EyeOff className="w-4 h-4" />
-                                                        ) : (
-                                                            <Eye className="w-4 h-4" />
-                                                        )}
-                                                    </button>
-                                                </div>
+                                                <PasswordInput
+                                                    required
+                                                    value={currentPassword}
+                                                    onChange={(e) => setCurrentPassword(e.target.value)}
+                                                    placeholder="••••••••"
+                                                />
                                             </div>
 
                                             <div>
                                                 <label className="block text-xs font-bold text-navy uppercase tracking-wider mb-1">
                                                     Kata Sandi Baru
                                                 </label>
-                                                <input
-                                                    type={showPassword ? 'text' : 'password'}
+                                                <PasswordInput
                                                     required
+                                                    showStrength
                                                     minLength={8}
                                                     value={password}
                                                     onChange={(e) => setPassword(e.target.value)}
                                                     placeholder="Minimal 8 karakter"
-                                                    className={`w-full rounded-control border border-line bg-white px-3.5 py-2 text-sm text-ink ${focusRing}`}
                                                 />
                                             </div>
 
@@ -359,8 +348,7 @@ export default function ProfileDrawer() {
                                                 <label className="block text-xs font-bold text-navy uppercase tracking-wider mb-1">
                                                     Ulangi Kata Sandi Baru
                                                 </label>
-                                                <input
-                                                    type={showPassword ? 'text' : 'password'}
+                                                <PasswordInput
                                                     required
                                                     minLength={8}
                                                     value={passwordConfirmation}
@@ -368,7 +356,6 @@ export default function ProfileDrawer() {
                                                         setPasswordConfirmation(e.target.value)
                                                     }
                                                     placeholder="Ulangi kata sandi baru"
-                                                    className={`w-full rounded-control border border-line bg-white px-3.5 py-2 text-sm text-ink ${focusRing}`}
                                                 />
                                             </div>
 

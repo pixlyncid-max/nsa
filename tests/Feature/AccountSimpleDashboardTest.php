@@ -201,12 +201,12 @@ class AccountSimpleDashboardTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('account.profile.password'), [
             'current_password' => 'old-password-123',
-            'password' => 'new-secure-password-456',
-            'password_confirmation' => 'new-secure-password-456',
+            'password' => 'NewSecurePass!456',
+            'password_confirmation' => 'NewSecurePass!456',
         ]);
 
         $response->assertRedirect();
-        $this->assertTrue(Hash::check('new-secure-password-456', $user->fresh()->password));
+        $this->assertTrue(Hash::check('NewSecurePass!456', $user->fresh()->password));
     }
 
     public function test_user_can_view_and_update_settings(): void

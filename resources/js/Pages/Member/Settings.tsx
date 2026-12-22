@@ -6,7 +6,8 @@ import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import PageBanner from '@/Components/layout/PageBanner';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
-import Input from '@/Components/ui/Input';
+import PasswordInput from '@/Components/ui/PasswordInput';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { router } from '@inertiajs/react';
 import { Bell, KeyRound, Lock, LogOut, Shield } from 'lucide-react';
 
@@ -29,6 +30,7 @@ export default function MemberSettings({
     const [currentPassword, setCurrentPassword] = useState('');
     const [password, setPassword] = useState('');
     const [passwordConfirmation, setPasswordConfirmation] = useState('');
+    const [passwordError, setPasswordError] = useState('');
     const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
     // Logout other devices
@@ -41,6 +43,11 @@ export default function MemberSettings({
 
     const handlePasswordSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!isPasswordStrong(password)) {
+            setPasswordError(STRONG_PASSWORD_ERROR);
+            return;
+        }
+        setPasswordError('');
         setIsUpdatingPassword(true);
         router.post(
             '/anggota/pengaturan/password',
@@ -54,6 +61,9 @@ export default function MemberSettings({
                     setCurrentPassword('');
                     setPassword('');
                     setPasswordConfirmation('');
+                },
+                onError: (errs) => {
+                    if (errs.password) setPasswordError(errs.password);
                 },
                 onFinish: () => setIsUpdatingPassword(false),
             }
@@ -134,8 +144,7 @@ export default function MemberSettings({
                                             <label className="block text-xs font-semibold text-navy mb-1">
                                                 Kata Sandi Saat Ini
                                             </label>
-                                            <Input
-                                                type="password"
+                                            <PasswordInput
                                                 value={currentPassword}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                                 required
@@ -147,20 +156,26 @@ export default function MemberSettings({
                                         <label className="block text-xs font-semibold text-navy mb-1">
                                             Kata Sandi Baru
                                         </label>
-                                        <Input
-                                            type="password"
+                                        <PasswordInput
                                             value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
+                                            showStrength
+                                            isError={!!passwordError}
+                                            onChange={(e) => {
+                                                setPassword(e.target.value);
+                                                if (passwordError) setPasswordError('');
+                                            }}
                                             required
                                         />
+                                        {passwordError ? (
+                                            <p className="mt-1 text-xs text-danger">{passwordError}</p>
+                                        ) : null}
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-semibold text-navy mb-1">
                                             Konfirmasi Kata Sandi Baru
                                         </label>
-                                        <Input
-                                            type="password"
+                                        <PasswordInput
                                             value={passwordConfirmation}
                                             onChange={(e) => setPasswordConfirmation(e.target.value)}
                                             required
@@ -261,8 +276,7 @@ export default function MemberSettings({
                                     <label className="block text-xs font-semibold uppercase tracking-wider text-slate mb-1">
                                         Konfirmasi Kata Sandi Anda
                                     </label>
-                                    <Input
-                                        type="password"
+                                    <PasswordInput
                                         placeholder="Ketik kata sandi untuk verifikasi..."
                                         value={logoutPassword}
                                         onChange={(e) => setLogoutPassword(e.target.value)}

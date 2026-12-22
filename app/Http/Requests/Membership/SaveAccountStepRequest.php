@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Membership;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class SaveAccountStepRequest extends FormRequest
 {
@@ -19,7 +20,7 @@ class SaveAccountStepRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|0)[0-9]{8,14}$/'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
         ];
     }
 

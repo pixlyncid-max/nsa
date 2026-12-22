@@ -3,7 +3,9 @@ import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
 import Input from '@/Components/ui/Input';
 import Modal from '@/Components/ui/Modal';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import Badge from '@/Components/ui/Badge';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { router, usePage } from '@inertiajs/react';
 import type { PageProps } from '@/types';
 import { useState } from 'react';
@@ -64,6 +66,11 @@ export default function AdminUsersIndex({ users }: AdminUsersProps) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setErrors({});
+
+        if ((!editingUser || password) && !isPasswordStrong(password)) {
+            setErrors({ password: STRONG_PASSWORD_ERROR });
+            return;
+        }
 
         const payload: Record<string, any> = {
             name,
@@ -244,18 +251,22 @@ export default function AdminUsersIndex({ users }: AdminUsersProps) {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <Input
+                            <PasswordInput
                                 label={editingUser ? 'Password Baru (Kosongkan bila tetap)' : 'Password'}
-                                type="password"
+                                showStrength={!editingUser || password.length > 0}
                                 value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                onChange={(e) => {
+                                    setPassword(e.target.value);
+                                    if (errors.password) {
+                                        setErrors((prev) => ({ ...prev, password: '' }));
+                                    }
+                                }}
                                 error={errors.password}
                                 required={!editingUser}
                             />
 
-                            <Input
+                            <PasswordInput
                                 label="Konfirmasi Password"
-                                type="password"
                                 value={passwordConfirmation}
                                 onChange={(e) => setPasswordConfirmation(e.target.value)}
                                 required={!editingUser || !!password}

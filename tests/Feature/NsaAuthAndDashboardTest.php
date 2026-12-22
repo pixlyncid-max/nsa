@@ -105,8 +105,8 @@ class NsaAuthAndDashboardTest extends TestCase
             'name' => 'Calon Anggota Baru',
             'email' => 'calon@example.com',
             'phone' => '081298765432',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
+            'password' => 'RahasiaKu!123',
+            'password_confirmation' => 'RahasiaKu!123',
         ]);
 
         $this->assertAuthenticated();

@@ -1,10 +1,10 @@
 import InputError from '@/Components/ui/InputError';
 import InputLabel from '@/Components/ui/InputLabel';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import PrimaryButton from '@/Components/ui/PrimaryButton';
-import TextInput from '@/Components/ui/TextInput';
 import AuthLayout from '@/Layouts/AuthLayout';
 import { Head, useForm } from '@inertiajs/react';
-import { Lock, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 export default function ConfirmPassword() {
@@ -33,24 +33,16 @@ export default function ConfirmPassword() {
                         value="Kata Sandi Anda"
                         required
                     />
-                    <div className="relative">
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            value={data.password}
-                            placeholder="••••••••"
-                            autoFocus
-                            isError={!!errors.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            required
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate/50">
-                            <Lock className="h-4 w-4" />
-                        </div>
-                    </div>
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        value={data.password}
+                        placeholder="••••••••"
+                        autoFocus
+                        isError={!!errors.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                        required
+                    />
                     <InputError message={errors.password} />
                 </div>
 

@@ -2,7 +2,9 @@ import PageBanner from '@/Components/layout/PageBanner';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import Input from '@/Components/ui/Input';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import PortalLayout from '@/Layouts/PortalLayout';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { useForm } from '@inertiajs/react';
 import {
     Camera,
@@ -72,6 +74,11 @@ export default function AccountProfile({ profile }: ProfileProps) {
 
     const handlePasswordSubmit = (e: FormEvent) => {
         e.preventDefault();
+        if (!isPasswordStrong(passwordForm.data.password)) {
+            passwordForm.setError('password', STRONG_PASSWORD_ERROR);
+            return;
+        }
+        passwordForm.clearErrors('password');
         passwordForm.post('/akun/profil/password', {
             preserveScroll: true,
             onSuccess: () => passwordForm.reset(),
@@ -239,9 +246,8 @@ export default function AccountProfile({ profile }: ProfileProps) {
                             onSubmit={handlePasswordSubmit}
                             className="mt-6 space-y-5"
                         >
-                            <Input
+                            <PasswordInput
                                 label="Kata Sandi Saat Ini"
-                                type="password"
                                 required
                                 value={passwordForm.data.current_password}
                                 onChange={(e) =>
@@ -255,26 +261,27 @@ export default function AccountProfile({ profile }: ProfileProps) {
                                 placeholder="••••••••"
                             />
 
-                            <Input
+                            <PasswordInput
                                 label="Kata Sandi Baru"
-                                type="password"
                                 required
+                                showStrength
                                 value={passwordForm.data.password}
-                                onChange={(e) =>
+                                onChange={(e) => {
                                     passwordForm.setData(
                                         'password',
                                         e.target.value
-                                    )
-                                }
+                                    );
+                                    if (passwordForm.errors.password) {
+                                        passwordForm.clearErrors('password');
+                                    }
+                                }}
                                 error={passwordForm.errors.password}
                                 leading={<Lock className="h-4 w-4" />}
                                 placeholder="Minimal 8 karakter"
-                                hint="Gunakan kombinasi huruf, angka, dan simbol untuk keamanan."
                             />
 
-                            <Input
+                            <PasswordInput
                                 label="Konfirmasi Kata Sandi Baru"
-                                type="password"
                                 required
                                 value={passwordForm.data.password_confirmation}
                                 onChange={(e) =>

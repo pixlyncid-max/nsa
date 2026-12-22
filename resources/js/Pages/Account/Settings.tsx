@@ -5,8 +5,9 @@ import PageBanner from '@/Components/layout/PageBanner';
 import Button from '@/Components/ui/Button';
 import Card from '@/Components/ui/Card';
 import Checkbox from '@/Components/ui/Checkbox';
-import Input from '@/Components/ui/Input';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import PortalLayout from '@/Layouts/PortalLayout';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { useForm } from '@inertiajs/react';
 import { Bell, Check, Info, KeyRound, ShieldCheck, UserCog } from 'lucide-react';
 import { useRef, type FormEvent } from 'react';
@@ -50,6 +51,11 @@ export default function AccountSettings({
 
     const handlePasswordSubmit = (e: FormEvent) => {
         e.preventDefault();
+        if (!isPasswordStrong(passwordForm.data.password)) {
+            passwordForm.setError('password', STRONG_PASSWORD_ERROR);
+            return;
+        }
+        passwordForm.clearErrors('password');
         passwordForm.post('/akun/profil/password', {
             preserveScroll: true,
             onSuccess: () => passwordForm.reset(),
@@ -227,15 +233,19 @@ export default function AccountSettings({
                                     <label className="mb-1 block text-xs font-semibold text-navy">
                                         Password Saat Ini
                                     </label>
-                                    <Input
-                                        type="password"
+                                    <PasswordInput
                                         value={passwordForm.data.current_password}
                                         onChange={(e) =>
                                             passwordForm.setData('current_password', e.target.value)
                                         }
-                                        error={passwordForm.errors.current_password}
+                                        isError={!!passwordForm.errors.current_password}
                                         required
                                     />
+                                    {passwordForm.errors.current_password ? (
+                                        <p className="mt-1 text-xs text-danger">
+                                            {passwordForm.errors.current_password}
+                                        </p>
+                                    ) : null}
                                 </div>
                             ) : null}
 
@@ -243,23 +253,30 @@ export default function AccountSettings({
                                 <label className="mb-1 block text-xs font-semibold text-navy">
                                     Password Baru
                                 </label>
-                                <Input
-                                    type="password"
+                                <PasswordInput
                                     value={passwordForm.data.password}
-                                    onChange={(e) =>
-                                        passwordForm.setData('password', e.target.value)
-                                    }
-                                    error={passwordForm.errors.password}
+                                    showStrength
+                                    onChange={(e) => {
+                                        passwordForm.setData('password', e.target.value);
+                                        if (passwordForm.errors.password) {
+                                            passwordForm.clearErrors('password');
+                                        }
+                                    }}
+                                    isError={!!passwordForm.errors.password}
                                     required
                                 />
+                                {passwordForm.errors.password ? (
+                                    <p className="mt-1 text-xs text-danger">
+                                        {passwordForm.errors.password}
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-navy">
                                     Konfirmasi Password Baru
                                 </label>
-                                <Input
-                                    type="password"
+                                <PasswordInput
                                     value={passwordForm.data.password_confirmation}
                                     onChange={(e) =>
                                         passwordForm.setData(
@@ -267,9 +284,14 @@ export default function AccountSettings({
                                             e.target.value
                                         )
                                     }
-                                    error={passwordForm.errors.password_confirmation}
+                                    isError={!!passwordForm.errors.password_confirmation}
                                     required
                                 />
+                                {passwordForm.errors.password_confirmation ? (
+                                    <p className="mt-1 text-xs text-danger">
+                                        {passwordForm.errors.password_confirmation}
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div className="pt-2">

@@ -1,10 +1,12 @@
 import InputError from '@/Components/ui/InputError';
 import InputLabel from '@/Components/ui/InputLabel';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import PrimaryButton from '@/Components/ui/PrimaryButton';
 import TextInput from '@/Components/ui/TextInput';
 import AuthLayout from '@/Layouts/AuthLayout';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { Head, useForm } from '@inertiajs/react';
-import { CheckCircle2, Lock, Mail } from 'lucide-react';
+import { CheckCircle2, Mail } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 interface ResetPasswordProps {
@@ -13,7 +15,7 @@ interface ResetPasswordProps {
 }
 
 export default function ResetPassword({ token, email }: ResetPasswordProps) {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, setError, clearErrors, reset } = useForm({
         token: token,
         email: email,
         password: '',
@@ -22,6 +24,11 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
+        if (!isPasswordStrong(data.password)) {
+            setError('password', STRONG_PASSWORD_ERROR);
+            return;
+        }
+        clearErrors('password');
         post(route('password.store'), {
             onFinish: () => reset('password', 'password_confirmation'),
         });
@@ -61,25 +68,21 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         value="Kata Sandi Baru"
                         required
                     />
-                    <div className="relative">
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            value={data.password}
-                            placeholder="Minimal 8 karakter"
-                            autoComplete="new-password"
-                            autoFocus
-                            isError={!!errors.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            required
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate/50">
-                            <Lock className="h-4 w-4" />
-                        </div>
-                    </div>
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        value={data.password}
+                        placeholder="Minimal 8 karakter"
+                        autoComplete="new-password"
+                        autoFocus
+                        isError={!!errors.password}
+                        showStrength
+                        onChange={(e) => {
+                            setData('password', e.target.value);
+                            if (errors.password) clearErrors('password');
+                        }}
+                        required
+                    />
                     <InputError message={errors.password} />
                 </div>
 
@@ -89,24 +92,18 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         value="Ulangi Kata Sandi Baru"
                         required
                     />
-                    <div className="relative">
-                        <TextInput
-                            id="password_confirmation"
-                            type="password"
-                            name="password_confirmation"
-                            value={data.password_confirmation}
-                            placeholder="Ketik ulang kata sandi baru"
-                            autoComplete="new-password"
-                            isError={!!errors.password_confirmation}
-                            onChange={(e) =>
-                                setData('password_confirmation', e.target.value)
-                            }
-                            required
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate/50">
-                            <Lock className="h-4 w-4" />
-                        </div>
-                    </div>
+                    <PasswordInput
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        value={data.password_confirmation}
+                        placeholder="Ketik ulang kata sandi baru"
+                        autoComplete="new-password"
+                        isError={!!errors.password_confirmation}
+                        onChange={(e) =>
+                            setData('password_confirmation', e.target.value)
+                        }
+                        required
+                    />
                     <InputError message={errors.password_confirmation} />
                 </div>
 

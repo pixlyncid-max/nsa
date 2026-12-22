@@ -19,8 +19,8 @@ test('new users can register with role user and status non_member and redirect t
         'name' => 'Test User',
         'email' => 'test@example.com',
         'phone' => '081234567890',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'StrongPass!123',
+        'password_confirmation' => 'StrongPass!123',
     ]);
 
     $this->assertAuthenticated();
@@ -31,4 +31,19 @@ test('new users can register with role user and status non_member and redirect t
     $this->assertNotNull($user);
     $this->assertEquals(Role::User, $user->role);
     $this->assertEquals(MembershipStatus::NonMember, $user->membership_status);
+});
+
+test('weak password is rejected during registration', function () {
+    $this->withoutVite();
+
+    $response = $this->post('/register', [
+        'name' => 'Weak User',
+        'email' => 'weak@example.com',
+        'phone' => '081234567890',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ]);
+
+    $response->assertSessionHasErrors('password');
+    $this->assertGuest();
 });

@@ -1,23 +1,23 @@
 import GoogleButton from '@/Components/auth/GoogleButton';
 import InputError from '@/Components/ui/InputError';
 import InputLabel from '@/Components/ui/InputLabel';
+import PasswordInput from '@/Components/ui/PasswordInput';
 import PrimaryButton from '@/Components/ui/PrimaryButton';
 import TextInput from '@/Components/ui/TextInput';
 import { useCopy } from '@/hooks/useCopy';
 import AuthLayout from '@/Layouts/AuthLayout';
+import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import type { PageProps } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, Eye, EyeOff, Mail, Phone, User as UserIcon } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { ArrowRight, Mail, Phone, User as UserIcon } from 'lucide-react';
+import { FormEventHandler } from 'react';
 
 export default function Register() {
     const { props } = usePage<PageProps>();
     const { t } = useCopy();
     const googleAuthEnabled = props.googleAuthEnabled === true;
-    const [showPassword, setShowPassword] = useState(false);
-    const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, setError, clearErrors, reset } = useForm({
         name: '',
         email: '',
         phone: '',
@@ -27,6 +27,11 @@ export default function Register() {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
+        if (!isPasswordStrong(data.password)) {
+            setError('password', STRONG_PASSWORD_ERROR);
+            return;
+        }
+        clearErrors('password');
         post(route('register'), {
             onFinish: () => reset('password', 'password_confirmation'),
         });
@@ -108,34 +113,20 @@ export default function Register() {
                         value="Kata Sandi"
                         required
                     />
-                    <div className="relative">
-                        <TextInput
-                            id="password"
-                            type={showPassword ? 'text' : 'password'}
-                            name="password"
-                            value={data.password}
-                            placeholder="Minimal 8 karakter"
-                            autoComplete="new-password"
-                            isError={!!errors.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            className="pr-10"
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword((prev) => !prev)}
-                            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate/60 hover:text-navy transition-colors"
-                        >
-                            {showPassword ? (
-                                <EyeOff className="h-4 w-4" />
-                            ) : (
-                                <Eye className="h-4 w-4" />
-                            )}
-                        </button>
-                    </div>
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        value={data.password}
+                        placeholder="Minimal 8 karakter"
+                        autoComplete="new-password"
+                        isError={!!errors.password}
+                        showStrength
+                        onChange={(e) => {
+                            setData('password', e.target.value);
+                            if (errors.password) clearErrors('password');
+                        }}
+                        required
+                    />
                     <InputError message={errors.password} />
                 </div>
 
@@ -145,34 +136,18 @@ export default function Register() {
                         value="Ulangi Kata Sandi"
                         required
                     />
-                    <div className="relative">
-                        <TextInput
-                            id="password_confirmation"
-                            type={showPasswordConfirmation ? 'text' : 'password'}
-                            name="password_confirmation"
-                            value={data.password_confirmation}
-                            placeholder="Ketik ulang kata sandi"
-                            autoComplete="new-password"
-                            isError={!!errors.password_confirmation}
-                            onChange={(e) =>
-                                setData('password_confirmation', e.target.value)
-                            }
-                            className="pr-10"
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPasswordConfirmation((prev) => !prev)}
-                            aria-label={showPasswordConfirmation ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
-                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate/60 hover:text-navy transition-colors"
-                        >
-                            {showPasswordConfirmation ? (
-                                <EyeOff className="h-4 w-4" />
-                            ) : (
-                                <Eye className="h-4 w-4" />
-                            )}
-                        </button>
-                    </div>
+                    <PasswordInput
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        value={data.password_confirmation}
+                        placeholder="Ketik ulang kata sandi"
+                        autoComplete="new-password"
+                        isError={!!errors.password_confirmation}
+                        onChange={(e) =>
+                            setData('password_confirmation', e.target.value)
+                        }
+                        required
+                    />
                     <InputError message={errors.password_confirmation} />
                 </div>
 
