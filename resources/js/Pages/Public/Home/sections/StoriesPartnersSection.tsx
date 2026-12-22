@@ -48,7 +48,7 @@ export default function StoriesPartnersSection({
             <Marquee
                 label={isEn ? 'Our Partners' : 'Partner Kami'}
                 duration={40}
-                gap={48}
+                gap={56}
                 minItems={8}
             >
                 {displayPartners.map((partner) => {
@@ -57,16 +57,16 @@ export default function StoriesPartnersSection({
                             src={partner.logo}
                             alt={partner.name}
                             title={partner.name}
-                            className="h-10 w-auto max-w-[160px] object-contain opacity-80 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 sm:h-12"
+                            className="h-14 w-auto max-w-[210px] object-contain opacity-85 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 sm:h-16"
                             loading="lazy"
                         />
                     ) : (
                         <span
                             title={partner.name}
                             aria-label={partner.name}
-                            className="flex h-10 w-10 items-center justify-center text-slate/60"
+                            className="flex h-14 w-14 items-center justify-center text-slate/60 sm:h-16 sm:w-16"
                         >
-                            <Building2 className="h-6 w-6" />
+                            <Building2 className="h-8 w-8" />
                         </span>
                     );
 
