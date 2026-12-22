@@ -5,7 +5,9 @@ import HeroSection, {
 import MapSection from '@/Pages/Public/Home/sections/MapSection';
 import NewsSection from '@/Pages/Public/Home/sections/NewsSection';
 import ProductExploreSection from '@/Pages/Public/Home/sections/ProductExploreSection';
-import ProgramsTeaserSection from '@/Pages/Public/Home/sections/ProgramsTeaserSection';
+import ProgramsTeaserSection, {
+    type ProgramTeaserItem,
+} from '@/Pages/Public/Home/sections/ProgramsTeaserSection';
 import StoriesPartnersSection from '@/Pages/Public/Home/sections/StoriesPartnersSection';
 import WhyJoinSection from '@/Pages/Public/Home/sections/WhyJoinSection';
 import { useLocale } from '@/lib/lroute';
@@ -89,6 +91,7 @@ interface HomeProps {
         title: string;
         description: string;
     }>;
+    featuredPrograms?: ProgramTeaserItem[];
     heroConfig?: HeroConfig;
 }
 
@@ -100,6 +103,7 @@ export default function Home({
     featuredProducts,
     partners,
     fisheryFacts,
+    featuredPrograms = [],
     heroConfig,
 }: HomeProps) {
     const { isEn } = useLocale();
@@ -151,7 +155,7 @@ export default function Home({
             <WhyJoinSection />
 
             {/* 06 PROGRAM KERJA (Teaser) */}
-            <ProgramsTeaserSection />
+            <ProgramsTeaserSection programs={featuredPrograms} />
 
             {/* 07 MITRA STRATEGIS */}
             <StoriesPartnersSection partners={partners} />

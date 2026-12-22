@@ -154,4 +154,26 @@ class ReviewProgramsTest extends TestCase
                 ->has('programs', 4)
             );
     }
+
+    public function test_home_page_syncs_featured_programs_with_database(): void
+    {
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Home')
+                ->has('featuredPrograms', 0)
+            );
+
+        Program::factory()->count(5)->create([
+            'status' => 'published',
+            'is_public' => true,
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Home')
+                ->has('featuredPrograms', 3)
+            );
+    }
 }

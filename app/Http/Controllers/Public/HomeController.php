@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Services\PublicProgramService;
 use App\Services\SiteMediaService;
 use App\Services\StatisticService;
 use App\Support\Brand;
@@ -15,6 +16,7 @@ class HomeController extends Controller
     public function __construct(
         protected StatisticService $statisticService,
         protected SiteMediaService $siteMediaService,
+        protected PublicProgramService $programService,
     ) {}
 
     /**
@@ -25,6 +27,7 @@ class HomeController extends Controller
         $locale = app()->getLocale();
         $homeData = $this->statisticService->getHomeData($locale);
         $homeData['heroConfig'] = $this->resolveHeroConfig();
+        $homeData['featuredPrograms'] = $this->programService->featuredPreview($locale, 3)->values()->all();
 
         $brandName = Brand::name();
         $brandShort = Brand::shortName();
