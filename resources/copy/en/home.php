@@ -62,5 +62,5 @@ return [
     'home.programs.p3.schedule' => 'Quarterly Business Matching',
     'home.programs.p3.title' => 'Fisheries Export Incubation & National Horeca Contracts',
     'home.programs.p3.summary' => 'Facilitating recurring supply contracts with major hotel, restaurant, and catering (Horeca) networks along with export documentation support.',
-    'home.partners.heading' => 'Supported by Regulatory, Research & Maritime Industry Partners',
+    'home.partners.heading' => 'Our Partners',
 ];

@@ -501,7 +501,7 @@ return [
         'label' => 'Judul Bagian Lembaga Pendukung',
         'hint' => 'Beranda → Teks di atas deretan logo lembaga/mitra',
         'type' => 'text',
-        'default' => 'Didukung oleh Lembaga Pembina, Riset & Industri Bahari',
+        'default' => 'Partner Kami',
         'max' => 100,
         'placeholders' => [],
     ],
