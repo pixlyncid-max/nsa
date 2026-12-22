@@ -189,14 +189,14 @@ export default function FinancialReports({
                                                 </Button>
 
                                                 {canDownloadSummary && report.download_url ? (
-                                                    <Button
+                                                    <a
                                                         href={report.download_url}
-                                                        size="sm"
-                                                        variant="secondary"
-                                                        icon={<Download className="h-4 w-4" />}
+                                                        download
+                                                        className="inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-2 whitespace-nowrap rounded-control border-[1.5px] border-navy bg-white px-3.5 text-sm font-semibold leading-none text-navy transition-colors hover:bg-mist"
                                                     >
                                                         {t('review.financial_reports.download_btn')}
-                                                    </Button>
+                                                        <Download className="h-4 w-4 shrink-0" />
+                                                    </a>
                                                 ) : null}
                                             </div>
                                         </Card>
@@ -218,13 +218,14 @@ export default function FinancialReports({
                                         </div>
 
                                         {canDownloadSummary && activeSummary.download_url ? (
-                                            <Button
+                                            <a
                                                 href={activeSummary.download_url}
-                                                size="sm"
-                                                icon={<Download className="h-4 w-4" />}
+                                                download
+                                                className="inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-2 whitespace-nowrap rounded-control bg-navy px-3.5 text-sm font-semibold leading-none text-white shadow-soft transition-colors hover:bg-ocean"
                                             >
                                                 {t('review.financial_reports.download_btn')}
-                                            </Button>
+                                                <Download className="h-4 w-4 shrink-0" />
+                                            </a>
                                         ) : (
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-xs font-semibold text-slate">
                                                 <Lock className="h-3.5 w-3.5 shrink-0 text-ocean" />
@@ -353,14 +354,14 @@ export default function FinancialReports({
                                                             {t('review.financial_reports.preview_btn')}
                                                         </Button>
                                                         {report.download_url ? (
-                                                            <Button
+                                                            <a
                                                                 href={report.download_url}
-                                                                size="sm"
-                                                                variant="secondary"
-                                                                icon={<Download className="h-4 w-4" />}
+                                                                download
+                                                                className="inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-2 whitespace-nowrap rounded-control border-[1.5px] border-navy bg-white px-3.5 text-sm font-semibold leading-none text-navy transition-colors hover:bg-mist"
                                                             >
                                                                 {t('review.financial_reports.download_btn')}
-                                                            </Button>
+                                                                <Download className="h-4 w-4 shrink-0" />
+                                                            </a>
                                                         ) : null}
                                                     </div>
                                                 </Card>
@@ -380,13 +381,14 @@ export default function FinancialReports({
                                                     </h3>
                                                 </div>
                                                 {activeDetail.download_url ? (
-                                                    <Button
+                                                    <a
                                                         href={activeDetail.download_url}
-                                                        size="sm"
-                                                        icon={<Download className="h-4 w-4" />}
+                                                        download
+                                                        className="inline-flex h-10 shrink-0 flex-nowrap items-center justify-center gap-2 whitespace-nowrap rounded-control bg-navy px-3.5 text-sm font-semibold leading-none text-white shadow-soft transition-colors hover:bg-ocean"
                                                     >
                                                         {t('review.financial_reports.download_btn')}
-                                                    </Button>
+                                                        <Download className="h-4 w-4 shrink-0" />
+                                                    </a>
                                                 ) : null}
                                             </div>
 
