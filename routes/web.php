@@ -54,6 +54,7 @@ Route::localized(function () {
             ->middleware('auth')
             ->name('program_register');
         Route::get('/wilayah-binaan', [ReviewController::class, 'coachedAreas'])->name('coached_areas');
+        Route::get('/wilayah-binaan/{slug}', [ReviewController::class, 'coachedAreaShow'])->name('coached_area_show');
         Route::get('/laporan-keuangan', [ReviewController::class, 'financialReports'])->name('financial_reports');
     });
 

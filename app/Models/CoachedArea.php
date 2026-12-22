@@ -35,11 +35,13 @@ class CoachedArea extends Model
         'progress_percent',
         'status',
         'cover',
+        'gallery',
         'is_published',
     ];
 
     protected $appends = [
         'cover_url',
+        'gallery_urls',
     ];
 
     protected function casts(): array
@@ -51,6 +53,7 @@ class CoachedArea extends Model
             'village_id' => 'integer',
             'progress_percent' => 'integer',
             'status' => CoachedAreaStatus::class,
+            'gallery' => 'array',
             'is_published' => 'boolean',
         ];
     }
@@ -143,9 +146,76 @@ class CoachedArea extends Model
         );
     }
 
+    /**
+     * @return Attribute<list<string>, never>
+     */
+    protected function galleryUrls(): Attribute
+    {
+        return Attribute::make(
+            get: function (): array {
+                $paths = is_array($this->gallery) ? $this->gallery : [];
+                $urls = [];
+
+                foreach ($paths as $path) {
+                    if (! is_string($path) || $path === '') {
+                        continue;
+                    }
+                    if (Str::startsWith($path, ['http://', 'https://', '/storage/'])) {
+                        $urls[] = $path;
+                    } else {
+                        $urls[] = Storage::disk('public')->url($path);
+                    }
+                }
+
+                return $urls;
+            }
+        );
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);
+    }
+
+    public function scopeInRegion(
+        Builder $query,
+        ?int $provinceId = null,
+        ?int $regencyId = null,
+        ?int $districtId = null,
+        ?int $villageId = null,
+    ): Builder {
+        if ($villageId !== null) {
+            return $query->where('village_id', $villageId);
+        }
+
+        if ($districtId !== null) {
+            return $query->where(function (Builder $q) use ($districtId): void {
+                $q->where('district_id', $districtId)
+                    ->orWhereIn('village_id', Village::select('id')->where('district_id', $districtId));
+            });
+        }
+
+        if ($regencyId !== null) {
+            return $query->where(function (Builder $q) use ($regencyId): void {
+                $districtIds = District::select('id')->where('regency_id', $regencyId);
+                $q->where('regency_id', $regencyId)
+                    ->orWhereIn('district_id', $districtIds)
+                    ->orWhereIn('village_id', Village::select('id')->whereIn('district_id', $districtIds));
+            });
+        }
+
+        if ($provinceId !== null) {
+            return $query->where(function (Builder $q) use ($provinceId): void {
+                $regencyIds = Regency::select('id')->where('province_id', $provinceId);
+                $districtIds = District::select('id')->whereIn('regency_id', $regencyIds);
+                $q->where('province_id', $provinceId)
+                    ->orWhereIn('regency_id', $regencyIds)
+                    ->orWhereIn('district_id', $districtIds)
+                    ->orWhereIn('village_id', Village::select('id')->whereIn('district_id', $districtIds));
+            });
+        }
+
+        return $query;
     }
 
     public function province(): BelongsTo

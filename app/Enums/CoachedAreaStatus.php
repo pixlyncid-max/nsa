@@ -9,8 +9,19 @@ enum CoachedAreaStatus: string
     case Completed = 'completed';
     case Paused = 'paused';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
+        $activeLocale = $locale ?? app()->getLocale();
+
+        if ($activeLocale === 'en') {
+            return match ($this) {
+                self::Planned => 'Planned',
+                self::Active => 'In Progress',
+                self::Completed => 'Completed',
+                self::Paused => 'Paused',
+            };
+        }
+
         return match ($this) {
             self::Planned => 'Direncanakan',
             self::Active => 'Sedang Berjalan',

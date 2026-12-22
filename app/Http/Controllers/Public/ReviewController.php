@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\ProgramCategory;
 use App\Http\Controllers\Controller;
+use App\Models\CoachedArea;
 use App\Models\Program;
+use App\Services\CoachedAreaService;
 use App\Services\PublicProgramService;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
@@ -18,6 +20,7 @@ class ReviewController extends Controller
 {
     public function __construct(
         private readonly PublicProgramService $programService,
+        private readonly CoachedAreaService $coachedAreaService,
     ) {}
 
     public function programs(Request $request): Response
@@ -106,11 +109,65 @@ class ReviewController extends Controller
     public function coachedAreas(Request $request): Response
     {
         $locale = app()->getLocale();
-        $title = $locale === 'en' ? 'Coached Areas' : 'Wilayah Binaan Kami';
+        $provinceId = $request->integer('province_id') ?: null;
+        $regencyId = $request->integer('regency_id') ?: null;
+        $districtId = $request->integer('district_id') ?: null;
+        $villageId = $request->integer('village_id') ?: null;
 
-        return Inertia::render('Public/Review/CoachedAreas')->withViewData('seo', [
+        $areas = $this->coachedAreaService->listPublic(
+            $provinceId,
+            $regencyId,
+            $districtId,
+            $villageId,
+            $locale,
+        );
+
+        $title = $locale === 'en' ? 'Our Coached Areas' : 'Wilayah Binaan Kami';
+        $description = $locale === 'en'
+            ? 'Explore ponds, biofloc clusters, and aquaculture centers actively mentored by NSA across Indonesia.'
+            : 'Jelajahi tambak, kolam bioflok, dan sentra budidaya perikanan yang sedang didampingi oleh NSA di berbagai daerah.';
+
+        return Inertia::render('Public/Review/CoachedAreas', [
+            'areas' => $areas,
+            'filters' => [
+                'province_id' => $provinceId,
+                'regency_id' => $regencyId,
+                'district_id' => $districtId,
+                'village_id' => $villageId,
+            ],
+        ])->withViewData('seo', [
             'title' => $title.' | '.Brand::shortName(),
+            'description' => $description,
             'url' => LocaleUrl::canonical($request, $locale),
+        ]);
+    }
+
+    public function coachedAreaShow(string $slug, Request $request): Response
+    {
+        $locale = app()->getLocale();
+        $area = CoachedArea::where('slug', $slug)->withLocale($locale)->firstOrFail();
+        $user = $request->user();
+
+        if (! $area->is_published && (! $user || ! $user->isStaff())) {
+            abort(404);
+        }
+
+        $detail = $this->coachedAreaService->detail($area, $locale);
+        $hasEnTranslation = $area->hasCompleteTranslation('en', ['title']);
+        $canonicalUrl = LocaleUrl::canonical(
+            $request,
+            ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
+        );
+
+        return Inertia::render('Public/Review/CoachedAreaShow', [
+            'area' => $detail,
+        ])->withViewData('seo', [
+            'title' => $detail['title'].' | '.Brand::shortName(),
+            'description' => Str::limit($detail['summary'], 160),
+            'image' => $detail['cover_url'],
+            'url' => $canonicalUrl,
+            'has_en_translation' => $hasEnTranslation,
+            'noindex' => ! $area->is_published,
         ]);
     }
 

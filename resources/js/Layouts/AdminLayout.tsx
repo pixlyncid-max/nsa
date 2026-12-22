@@ -100,6 +100,11 @@ const mainSections: SidebarSection[] = [
                 icon: Calendar,
             },
             {
+                label: 'Wilayah Binaan',
+                href: '/admin/wilayah-binaan',
+                icon: MapPin,
+            },
+            {
                 label: 'Statistik Budidaya',
                 href: '/admin/statistik',
                 icon: ChartColumn,
@@ -201,6 +206,11 @@ export default function AdminLayout({
                 label: 'Program Kerja',
                 href: '/admin/programs',
                 icon: Calendar,
+            },
+            {
+                label: 'Wilayah Binaan',
+                href: '/admin/wilayah-binaan',
+                icon: MapPin,
             },
         ],
     };

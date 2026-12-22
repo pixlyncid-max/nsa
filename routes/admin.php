@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\ActivityPhotoController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\CoachedAreaController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FishCategoryController;
@@ -99,6 +100,18 @@ Route::prefix('master-keanggotaan')->name('membership-master.')->group(function 
 // ========================================================
 Route::post('programs/reorder', [ProgramController::class, 'reorder'])->name('programs.reorder');
 Route::resource('programs', ProgramController::class)->names('programs');
+
+// ========================================================
+// Modul Wilayah Binaan Kami
+// ========================================================
+Route::resource('wilayah-binaan', CoachedAreaController::class)
+    ->parameters(['wilayah-binaan' => 'coachedArea'])
+    ->names('coached-areas')
+    ->except(['show']);
+Route::post('wilayah-binaan/{coachedArea}/updates', [CoachedAreaController::class, 'storeUpdate'])
+    ->name('coached-areas.updates.store');
+Route::delete('wilayah-binaan/{coachedArea}/updates/{update}', [CoachedAreaController::class, 'destroyUpdate'])
+    ->name('coached-areas.updates.destroy');
 
 // ========================================================
 // Modul Berita & Artikel
