@@ -1,9 +1,15 @@
 import Spinner from '@/Components/ui/Spinner';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import pdfjsWorkerCode from 'pdfjs-dist/build/pdf.worker.min.mjs?raw';
 import { useEffect, useRef, useState } from 'react';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+let workerBlobUrl: string | null = null;
+function ensureWorker(): void {
+    if (workerBlobUrl || typeof window === 'undefined') return;
+    const blob = new Blob([pdfjsWorkerCode], { type: 'application/javascript' });
+    workerBlobUrl = URL.createObjectURL(blob);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerBlobUrl;
+}
 
 interface PdfPageViewerProps {
     url: string;
@@ -28,18 +34,30 @@ export default function PdfPageViewer({
         const container = containerRef.current;
         if (!container) return;
 
+        ensureWorker();
         container.innerHTML = '';
         setLoading(true);
         setError(null);
         setPageCount(0);
 
-        const loadingTask = pdfjsLib.getDocument({
-            url,
-            withCredentials: true,
-        });
+        const abortController = new AbortController();
+        let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null;
 
         (async () => {
             try {
+                const res = await fetch(url, {
+                    credentials: 'same-origin',
+                    signal: abortController.signal,
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const buffer = await res.arrayBuffer();
+                if (cancelled) return;
+
+                loadingTask = pdfjsLib.getDocument({ data: buffer });
                 const pdf = await loadingTask.promise;
                 if (cancelled) return;
 
@@ -88,8 +106,9 @@ export default function PdfPageViewer({
                 }
 
                 setLoading(false);
-            } catch {
-                if (!cancelled) {
+            } catch (err) {
+                if (!cancelled && !abortController.signal.aborted) {
+                    console.error('PdfPageViewer error:', err);
                     setError(
                         isEn
                             ? 'Unable to render PDF preview.'
@@ -102,7 +121,8 @@ export default function PdfPageViewer({
 
         return () => {
             cancelled = true;
-            loadingTask.destroy();
+            abortController.abort();
+            loadingTask?.destroy();
         };
     }, [url, title, isEn]);
 
