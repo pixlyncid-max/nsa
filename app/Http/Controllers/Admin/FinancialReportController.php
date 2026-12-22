@@ -173,6 +173,7 @@ class FinancialReportController extends Controller
 
         return Inertia::render('Admin/FinancialReports/AccessRequests', [
             'requests' => $requests,
+            'downloadHistory' => $this->service->detailDownloadHistory(),
             'statuses' => array_map(
                 fn (FinancialReportAccessStatus $s) => ['value' => $s->value, 'label' => $s->label()],
                 FinancialReportAccessStatus::cases()

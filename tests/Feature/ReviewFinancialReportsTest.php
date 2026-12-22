@@ -22,7 +22,7 @@ class ReviewFinancialReportsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_can_view_and_download_summary_report_but_not_detail_report(): void
+    public function test_guest_can_preview_summary_but_cannot_download_summary_or_view_detail(): void
     {
         Storage::fake('private');
         Storage::disk('private')->put('financial-reports/ringkas.pdf', '%PDF-1.4 summary');
@@ -41,12 +41,19 @@ class ReviewFinancialReportsTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Public/Review/FinancialReports')
                 ->has('summaryReports', 1)
+                ->where('summaryReports.0.download_url', null)
+                ->where('canDownloadSummary', false)
                 ->has('detailReports', 0)
                 ->where('canViewDetail', false)
             );
 
-        $this->get(route('review.financial_reports.download_summary', $ringkas))
+        // Umum boleh melihat pratinjau PDF inline
+        $this->get(route('review.financial_reports.preview_summary', $ringkas))
             ->assertStatus(200);
+
+        // Umum & non-anggota tidak boleh mengunduh laporan ringkas
+        $this->get(route('review.financial_reports.download_summary', $ringkas))
+            ->assertRedirect('/login');
 
         $signedUrl = URL::temporarySignedRoute(
             'review.financial_reports.download_detail',
@@ -56,6 +63,23 @@ class ReviewFinancialReportsTest extends TestCase
 
         // Guest diarahkan ke login
         $this->get($signedUrl)->assertRedirect('/login');
+
+        $nonMember = User::factory()->create([
+            'role' => Role::User,
+            'membership_status' => MembershipStatus::NonMember,
+        ]);
+        $this->actingAs($nonMember)
+            ->get(route('review.financial_reports.download_summary', $ringkas))
+            ->assertStatus(403);
+
+        // Anggota resmi boleh mengunduh laporan ringkas
+        $member = User::factory()->create([
+            'role' => Role::User,
+            'membership_status' => MembershipStatus::Approved,
+        ]);
+        $this->actingAs($member)
+            ->get(route('review.financial_reports.download_summary', $ringkas))
+            ->assertStatus(200);
     }
 
     public function test_only_approved_member_can_request_access_and_emails_are_sent(): void
@@ -155,6 +179,16 @@ class ReviewFinancialReportsTest extends TestCase
             'user_id' => $member->id,
             'action' => 'financial_report.downloaded',
         ]);
+
+        // Riwayat unduhan detail tampil di halaman admin
+        $this->actingAs($admin)
+            ->get('/admin/laporan-keuangan/permintaan-akses')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->has('downloadHistory', 1)
+                ->where('downloadHistory.0.user_email', $member->email)
+                ->where('downloadHistory.0.report_title', 'Laporan Detail Audit 2026')
+            );
 
         // Anggota lain tanpa persetujuan ditolak oleh Policy meskipun punya signed URL
         $this->actingAs($otherMember)->get($signedUrl)->assertStatus(403);

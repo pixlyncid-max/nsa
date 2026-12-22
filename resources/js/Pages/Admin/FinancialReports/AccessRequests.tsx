@@ -28,8 +28,20 @@ interface StatusOption {
     label: string;
 }
 
+interface DownloadHistoryRow {
+    id: number;
+    user_name: string;
+    user_email: string;
+    member_number: string | null;
+    report_title: string;
+    period: string;
+    mode: string;
+    downloaded_at: string | null;
+}
+
 interface AccessRequestsProps {
     requests: RequestRow[];
+    downloadHistory: DownloadHistoryRow[];
     statuses: StatusOption[];
     filters: {
         status: string;
@@ -38,6 +50,7 @@ interface AccessRequestsProps {
 
 export default function AccessRequests({
     requests,
+    downloadHistory = [],
     statuses,
     filters,
 }: AccessRequestsProps) {
@@ -214,6 +227,65 @@ export default function AccessRequests({
                         Belum ada permintaan akses pada filter ini.
                     </Card>
                 )}
+            </div>
+
+            {/* Riwayat Unduhan & Pembukaan Laporan Detail */}
+            <div className="mt-10">
+                <h2 className="mb-4 font-display text-lg font-bold text-navy">
+                    Riwayat Unduhan &amp; Pembukaan Laporan Detail
+                </h2>
+                <Card className="overflow-hidden border-line bg-white shadow-soft">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="border-b border-line bg-mist/60 text-xs font-bold uppercase tracking-wider text-slate">
+                                <tr>
+                                    <th className="px-4 py-3">Anggota</th>
+                                    <th className="px-4 py-3">Laporan Detail</th>
+                                    <th className="px-4 py-3">Periode</th>
+                                    <th className="px-4 py-3">Aksi</th>
+                                    <th className="px-4 py-3">Waktu</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {downloadHistory.length > 0 ? (
+                                    downloadHistory.map((item) => (
+                                        <tr key={item.id} className="hover:bg-mist/30">
+                                            <td className="px-4 py-3">
+                                                <div className="font-bold text-navy">
+                                                    {item.user_name}
+                                                </div>
+                                                <div className="text-xs text-slate">
+                                                    {item.user_email}
+                                                    {item.member_number ? ` · ${item.member_number}` : ''}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3 font-medium text-ink">
+                                                {item.report_title}
+                                            </td>
+                                            <td className="px-4 py-3 font-mono text-xs text-navy">
+                                                {item.period}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className="inline-flex rounded-full bg-ocean/10 px-2.5 py-0.5 text-xs font-semibold text-ocean">
+                                                    {item.mode}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-xs text-slate">
+                                                {item.downloaded_at ?? '-'}
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan={5} className="px-4 py-8 text-center text-sm text-slate">
+                                            Belum ada riwayat pembukaan atau unduhan laporan detail.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </Card>
             </div>
 
             {activeModal ? (

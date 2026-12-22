@@ -119,10 +119,17 @@ Route::localized(function () {
     });
 });
 
-// Unduhan Laporan Keuangan (Ringkas terbuka sesuai Policy; Detail wajib URL bertanda tangan + Policy)
+// Pratinjau & Unduhan Laporan Keuangan
+// Ringkas: pratinjau terbuka untuk umum, unduhan hanya untuk anggota approved / staff
+Route::get('/tinjau-kami/laporan-keuangan/pratinjau/{financialReport}', [ReviewController::class, 'previewSummaryReport'])
+    ->middleware('throttle:60,1')
+    ->name('review.financial_reports.preview_summary');
 Route::get('/tinjau-kami/laporan-keuangan/unduh/{financialReport}', [ReviewController::class, 'downloadSummaryReport'])
-    ->middleware('throttle:30,1')
+    ->middleware(['auth', 'throttle:30,1'])
     ->name('review.financial_reports.download_summary');
+Route::get('/tinjau-kami/laporan-keuangan/detail-pratinjau/{financialReport}', [ReviewController::class, 'previewDetailReport'])
+    ->middleware(['auth', 'signed', 'throttle:60,1'])
+    ->name('review.financial_reports.preview_detail');
 Route::get('/tinjau-kami/laporan-keuangan/detail-unduh/{financialReport}', [ReviewController::class, 'downloadDetailReport'])
     ->middleware(['auth', 'signed', 'throttle:30,1'])
     ->name('review.financial_reports.download_detail');

@@ -55,12 +55,12 @@ class ReviewSecurityAndQaTest extends TestCase
             'file_path' => 'financial-reports/draft.pdf',
         ]);
 
-        // IDOR: mencoba mengunduh laporan detail lewat endpoint ringkas ditolak (404)
-        $this->get(route('review.financial_reports.download_summary', $detail))
+        // IDOR: mencoba pratinjau laporan detail lewat endpoint ringkas ditolak (404)
+        $this->get(route('review.financial_reports.preview_summary', $detail))
             ->assertStatus(404);
 
         // IDOR: laporan ringkas belum terbit ditolak (403)
-        $this->get(route('review.financial_reports.download_summary', $unpublishedSummary))
+        $this->get(route('review.financial_reports.preview_summary', $unpublishedSummary))
             ->assertStatus(403);
 
         // IDOR: update wilayah binaan dari area lain tidak dapat dihapus lewat ID area berbeda

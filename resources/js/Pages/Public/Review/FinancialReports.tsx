@@ -9,6 +9,7 @@ import InputLabel from '@/Components/ui/InputLabel';
 import Textarea from '@/Components/ui/Textarea';
 import { useCopy } from '@/hooks/useCopy';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { cx } from '@/lib/cx';
 import { useLocale, useLocalizedRoute } from '@/lib/lroute';
 import type { PageProps } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -17,6 +18,7 @@ import {
     CheckCircle2,
     Clock,
     Download,
+    Eye,
     FileText,
     Lock,
     LogIn,
@@ -25,7 +27,7 @@ import {
     UserPlus,
     XCircle,
 } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 interface ReportCardItem {
     id: number;
@@ -34,7 +36,9 @@ interface ReportCardItem {
     period: string;
     summary: string;
     published_at: string | null;
-    download_url: string;
+    is_pdf: boolean;
+    preview_url: string;
+    download_url: string | null;
 }
 
 interface AccessRequestInfo {
@@ -50,6 +54,7 @@ interface AccessRequestInfo {
 interface FinancialReportsProps {
     summaryReports: ReportCardItem[];
     detailReports: ReportCardItem[];
+    canDownloadSummary: boolean;
     canViewDetail: boolean;
     isApprovedMember: boolean;
     canRequestAccess: boolean;
@@ -59,6 +64,7 @@ interface FinancialReportsProps {
 export default function FinancialReports({
     summaryReports = [],
     detailReports = [],
+    canDownloadSummary = false,
     canViewDetail = false,
     isApprovedMember = false,
     canRequestAccess = false,
@@ -68,6 +74,23 @@ export default function FinancialReports({
     const { isEn } = useLocale();
     const lr = useLocalizedRoute();
     const user = usePage<PageProps>().props.auth?.user;
+
+    // Pratinjau PDF langsung terbuka dari unggahan terbaru (indeks 0)
+    const [activeSummaryId, setActiveSummaryId] = useState<number | null>(
+        summaryReports[0]?.id ?? null
+    );
+    const [activeDetailId, setActiveDetailId] = useState<number | null>(
+        detailReports[0]?.id ?? null
+    );
+
+    const activeSummary =
+        summaryReports.find((r) => r.id === activeSummaryId) ??
+        summaryReports[0] ??
+        null;
+    const activeDetail =
+        detailReports.find((r) => r.id === activeDetailId) ??
+        detailReports[0] ??
+        null;
 
     const form = useForm({
         reason: '',
@@ -96,7 +119,7 @@ export default function FinancialReports({
                 description={t('review.financial_reports.subtitle')}
             />
 
-            {/* 01 Laporan Keuangan Ringkas (Terbuka untuk Publik) */}
+            {/* 01 Laporan Keuangan Ringkas (Pratinjau Terbuka, Unduhan Khusus Anggota) */}
             <Section
                 tone="white"
                 index="01"
@@ -113,49 +136,121 @@ export default function FinancialReports({
                     </div>
 
                     {summaryReports.length > 0 ? (
-                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {summaryReports.map((report) => (
-                                <Card
-                                    key={report.id}
-                                    className="flex flex-col justify-between border-line bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/50 hover:shadow-lift"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
-                                                <Calendar className="h-3.5 w-3.5 shrink-0" />
-                                                {report.period}
+                        <div className="grid gap-6 lg:grid-cols-12">
+                            {/* Daftar Laporan Ringkas (4 Kolom) */}
+                            <div className="space-y-4 lg:col-span-4">
+                                {summaryReports.map((report) => {
+                                    const isActive = activeSummary?.id === report.id;
+                                    return (
+                                        <Card
+                                            key={report.id}
+                                            className={cx(
+                                                'flex flex-col justify-between p-5 shadow-soft transition-all duration-200',
+                                                isActive
+                                                    ? 'border-ocean bg-mist/40 ring-2 ring-ocean/15'
+                                                    : 'border-line bg-white hover:border-ocean/50'
+                                            )}
+                                        >
+                                            <div>
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
+                                                        <Calendar className="h-3.5 w-3.5 shrink-0" />
+                                                        {report.period}
+                                                    </span>
+                                                    {report.published_at ? (
+                                                        <span className="text-xs text-slate">
+                                                            {report.published_at}
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+
+                                                <h3 className="mt-3 font-display text-base font-bold text-navy sm:text-lg">
+                                                    {report.title}
+                                                </h3>
+
+                                                {report.summary ? (
+                                                    <p className="mt-1.5 text-xs leading-relaxed text-slate">
+                                                        {report.summary}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+
+                                            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant={isActive ? 'primary' : 'secondary'}
+                                                    onClick={() => setActiveSummaryId(report.id)}
+                                                    icon={<Eye className="h-4 w-4" />}
+                                                >
+                                                    {t('review.financial_reports.preview_btn')}
+                                                </Button>
+
+                                                {canDownloadSummary && report.download_url ? (
+                                                    <Button
+                                                        href={report.download_url}
+                                                        size="sm"
+                                                        variant="secondary"
+                                                        icon={<Download className="h-4 w-4" />}
+                                                    >
+                                                        {t('review.financial_reports.download_btn')}
+                                                    </Button>
+                                                ) : null}
+                                            </div>
+                                        </Card>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Panel Pratinjau PDF Langsung Terbuka (8 Kolom) */}
+                            {activeSummary ? (
+                                <Card className="border-line bg-white p-5 shadow-soft lg:col-span-8 sm:p-6">
+                                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                                        <div>
+                                            <span className="text-xs font-bold uppercase tracking-wider text-ocean">
+                                                {activeSummary.period}
                                             </span>
-                                            {report.published_at ? (
-                                                <span className="text-xs text-slate">
-                                                    {report.published_at}
-                                                </span>
-                                            ) : null}
+                                            <h3 className="font-display text-lg font-bold text-navy">
+                                                {activeSummary.title}
+                                            </h3>
                                         </div>
 
-                                        <h3 className="mt-4 font-display text-lg font-bold text-navy">
-                                            {report.title}
-                                        </h3>
-
-                                        {report.summary ? (
-                                            <p className="mt-2 text-xs leading-relaxed text-slate sm:text-sm">
-                                                {report.summary}
-                                            </p>
-                                        ) : null}
+                                        {canDownloadSummary && activeSummary.download_url ? (
+                                            <Button
+                                                href={activeSummary.download_url}
+                                                size="sm"
+                                                icon={<Download className="h-4 w-4" />}
+                                            >
+                                                {t('review.financial_reports.download_btn')}
+                                            </Button>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-xs font-semibold text-slate">
+                                                <Lock className="h-3.5 w-3.5 shrink-0 text-ocean" />
+                                                {t('review.financial_reports.preview_only_note')}
+                                            </span>
+                                        )}
                                     </div>
 
-                                    <div className="mt-6 border-t border-line pt-4">
-                                        <Button
-                                            href={report.download_url}
-                                            size="sm"
-                                            variant="secondary"
-                                            fullWidth
-                                            icon={<Download className="h-4 w-4" />}
-                                        >
-                                            {t('review.financial_reports.download_btn')}
-                                        </Button>
-                                    </div>
+                                    {activeSummary.is_pdf ? (
+                                        <iframe
+                                            key={activeSummary.id}
+                                            src={
+                                                canDownloadSummary
+                                                    ? activeSummary.preview_url
+                                                    : `${activeSummary.preview_url}#toolbar=0&navpanes=0`
+                                            }
+                                            title={activeSummary.title}
+                                            className="h-[600px] w-full rounded-control border border-line bg-mist/30"
+                                        />
+                                    ) : (
+                                        <div className="rounded-control border border-line bg-mist/40 p-8 text-center text-sm text-slate">
+                                            {isEn
+                                                ? 'Inline preview is available for PDF documents. Verified members may download the spreadsheet file.'
+                                                : 'Pratinjau langsung tersedia untuk dokumen PDF. Anggota resmi dapat mengunduh berkas spreadsheet ini.'}
+                                        </div>
+                                    )}
                                 </Card>
-                            ))}
+                            ) : null}
                         </div>
                     ) : (
                         <EmptyState
@@ -167,7 +262,7 @@ export default function FinancialReports({
                 </Container>
             </Section>
 
-            {/* 02 Laporan Keuangan Detail (Khusus Anggota Approved dengan Persetujuan Admin) */}
+            {/* 02 Laporan Keuangan Detail (Terkunci — Khusus Anggota Approved dengan Persetujuan Admin) */}
             <Section
                 tone="mist"
                 index="02"
@@ -205,44 +300,105 @@ export default function FinancialReports({
                             ) : null}
 
                             {detailReports.length > 0 ? (
-                                <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white shadow-soft">
-                                    {detailReports.map((report) => (
-                                        <div
-                                            key={report.id}
-                                            className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center"
-                                        >
-                                            <div className="space-y-1.5">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy">
-                                                        {report.period}
+                                <div className="grid gap-6 lg:grid-cols-12">
+                                    <div className="space-y-4 lg:col-span-4">
+                                        {detailReports.map((report) => {
+                                            const isActive = activeDetail?.id === report.id;
+                                            return (
+                                                <Card
+                                                    key={report.id}
+                                                    className={cx(
+                                                        'flex flex-col justify-between p-5 shadow-soft transition-all duration-200',
+                                                        isActive
+                                                            ? 'border-ocean bg-white ring-2 ring-ocean/15'
+                                                            : 'border-line bg-white hover:border-ocean/50'
+                                                    )}
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="inline-flex items-center rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy">
+                                                                {report.period}
+                                                            </span>
+                                                            {report.published_at ? (
+                                                                <span className="text-xs text-slate">
+                                                                    {report.published_at}
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+                                                        <h3 className="mt-3 font-display text-base font-bold text-navy">
+                                                            {report.title}
+                                                        </h3>
+                                                        {report.summary ? (
+                                                            <p className="mt-1.5 text-xs text-slate">
+                                                                {report.summary}
+                                                            </p>
+                                                        ) : null}
+                                                    </div>
+
+                                                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant={isActive ? 'primary' : 'secondary'}
+                                                            onClick={() => setActiveDetailId(report.id)}
+                                                            icon={<Eye className="h-4 w-4" />}
+                                                        >
+                                                            {t('review.financial_reports.preview_btn')}
+                                                        </Button>
+                                                        {report.download_url ? (
+                                                            <Button
+                                                                href={report.download_url}
+                                                                size="sm"
+                                                                variant="secondary"
+                                                                icon={<Download className="h-4 w-4" />}
+                                                            >
+                                                                {t('review.financial_reports.download_btn')}
+                                                            </Button>
+                                                        ) : null}
+                                                    </div>
+                                                </Card>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {activeDetail ? (
+                                        <Card className="border-line bg-white p-5 shadow-soft lg:col-span-8 sm:p-6">
+                                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                                                <div>
+                                                    <span className="text-xs font-bold uppercase tracking-wider text-ocean">
+                                                        {activeDetail.period}
                                                     </span>
-                                                    {report.published_at ? (
-                                                        <span className="text-xs text-slate">
-                                                            {report.published_at}
-                                                        </span>
-                                                    ) : null}
+                                                    <h3 className="font-display text-lg font-bold text-navy">
+                                                        {activeDetail.title}
+                                                    </h3>
                                                 </div>
-                                                <h3 className="font-display text-lg font-bold text-navy">
-                                                    {report.title}
-                                                </h3>
-                                                {report.summary ? (
-                                                    <p className="measure text-xs text-slate sm:text-sm">
-                                                        {report.summary}
-                                                    </p>
+                                                {activeDetail.download_url ? (
+                                                    <Button
+                                                        href={activeDetail.download_url}
+                                                        size="sm"
+                                                        icon={<Download className="h-4 w-4" />}
+                                                    >
+                                                        {t('review.financial_reports.download_btn')}
+                                                    </Button>
                                                 ) : null}
                                             </div>
 
-                                            <div className="shrink-0">
-                                                <Button
-                                                    href={report.download_url}
-                                                    size="sm"
-                                                    icon={<Download className="h-4 w-4" />}
-                                                >
-                                                    {t('review.financial_reports.download_btn')}
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                            {activeDetail.is_pdf ? (
+                                                <iframe
+                                                    key={activeDetail.id}
+                                                    src={activeDetail.preview_url}
+                                                    title={activeDetail.title}
+                                                    className="h-[600px] w-full rounded-control border border-line bg-mist/30"
+                                                />
+                                            ) : (
+                                                <div className="rounded-control border border-line bg-mist/40 p-8 text-center text-sm text-slate">
+                                                    {isEn
+                                                        ? 'Click Download to open this financial spreadsheet.'
+                                                        : 'Klik Unduh untuk membuka berkas laporan keuangan ini.'}
+                                                </div>
+                                            )}
+                                        </Card>
+                                    ) : null}
                                 </div>
                             ) : (
                                 <EmptyState
@@ -300,7 +456,6 @@ export default function FinancialReports({
                         </Card>
                     ) : (
                         <div className="grid gap-6 lg:grid-cols-12">
-                            {/* Status Permintaan Akses */}
                             {accessRequest ? (
                                 <Card className="border-line bg-white p-6 shadow-soft lg:col-span-5">
                                     <h3 className="font-display text-base font-bold text-navy">
@@ -321,7 +476,9 @@ export default function FinancialReports({
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate/10 px-3 py-1 text-xs font-bold text-slate">
                                                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                                 {accessRequest.is_expired
-                                                    ? (isEn ? 'Expired' : 'Masa Berlaku Habis')
+                                                    ? isEn
+                                                        ? 'Expired'
+                                                        : 'Masa Berlaku Habis'
                                                     : accessRequest.status_label}
                                             </span>
                                         )}
@@ -343,7 +500,6 @@ export default function FinancialReports({
                                 </Card>
                             ) : null}
 
-                            {/* Form Ajukan Akses */}
                             {canRequestAccess ? (
                                 <Card
                                     className={

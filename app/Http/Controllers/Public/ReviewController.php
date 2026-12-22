@@ -209,12 +209,31 @@ class ReviewController extends Controller
         );
     }
 
+    public function previewSummaryReport(FinancialReport $financialReport, Request $request): StreamedResponse
+    {
+        abort_unless($financialReport->type === FinancialReportType::Ringkas, 404);
+        $this->authorize('view', $financialReport);
+
+        return $this->financialReportService->streamDownload($financialReport, $request->user(), true);
+    }
+
     public function downloadSummaryReport(FinancialReport $financialReport, Request $request): StreamedResponse
     {
         abort_unless($financialReport->type === FinancialReportType::Ringkas, 404);
         $this->authorize('download', $financialReport);
 
-        return $this->financialReportService->streamDownload($financialReport, $request->user());
+        $user = $request->user();
+        abort_unless($user && ($user->isApprovedMember() || $user->isStaff()), 403);
+
+        return $this->financialReportService->streamDownload($financialReport, $user, false);
+    }
+
+    public function previewDetailReport(FinancialReport $financialReport, Request $request): StreamedResponse
+    {
+        abort_unless($financialReport->type === FinancialReportType::Detail, 404);
+        $this->authorize('view', $financialReport);
+
+        return $this->financialReportService->streamDownload($financialReport, $request->user(), true);
     }
 
     public function downloadDetailReport(FinancialReport $financialReport, Request $request): StreamedResponse
@@ -222,6 +241,6 @@ class ReviewController extends Controller
         abort_unless($financialReport->type === FinancialReportType::Detail, 404);
         $this->authorize('download', $financialReport);
 
-        return $this->financialReportService->streamDownload($financialReport, $request->user());
+        return $this->financialReportService->streamDownload($financialReport, $request->user(), false);
     }
 }

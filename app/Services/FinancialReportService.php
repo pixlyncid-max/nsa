@@ -28,6 +28,8 @@ class FinancialReportService
      */
     public function publicPayload(?User $user, string $locale): array
     {
+        $canDownloadSummary = $user !== null && ($user->isStaff() || $user->isApprovedMember());
+
         $summaryReports = FinancialReport::query()
             ->published()
             ->ofType(FinancialReportType::Ringkas)
@@ -42,7 +44,11 @@ class FinancialReportService
                 'period' => $report->period,
                 'summary' => (string) ($report->tr('summary', $locale) ?? ''),
                 'published_at' => $report->published_at?->translatedFormat('d M Y'),
-                'download_url' => route('review.financial_reports.download_summary', $report),
+                'is_pdf' => strtolower(pathinfo($report->file_path, PATHINFO_EXTENSION)) === 'pdf',
+                'preview_url' => route('review.financial_reports.preview_summary', $report),
+                'download_url' => $canDownloadSummary
+                    ? route('review.financial_reports.download_summary', $report)
+                    : null,
             ])
             ->values()
             ->all();
@@ -72,6 +78,12 @@ class FinancialReportService
                     'period' => $report->period,
                     'summary' => (string) ($report->tr('summary', $locale) ?? ''),
                     'published_at' => $report->published_at?->translatedFormat('d M Y'),
+                    'is_pdf' => strtolower(pathinfo($report->file_path, PATHINFO_EXTENSION)) === 'pdf',
+                    'preview_url' => URL::temporarySignedRoute(
+                        'review.financial_reports.preview_detail',
+                        now()->addMinutes(10),
+                        ['financialReport' => $report->id],
+                    ),
                     'download_url' => URL::temporarySignedRoute(
                         'review.financial_reports.download_detail',
                         now()->addMinutes(5),
@@ -85,6 +97,7 @@ class FinancialReportService
         return [
             'summaryReports' => $summaryReports,
             'detailReports' => $detailReports,
+            'canDownloadSummary' => $canDownloadSummary,
             'canViewDetail' => $canViewDetail,
             'isApprovedMember' => (bool) ($user && $user->isApprovedMember()),
             'canRequestAccess' => (bool) ($user && $user->can('create', FinancialReportAccessRequest::class)),
@@ -285,7 +298,7 @@ class FinancialReportService
         $report->delete();
     }
 
-    public function streamDownload(FinancialReport $report, ?User $user): StreamedResponse
+    public function streamDownload(FinancialReport $report, ?User $user, bool $inline = false): StreamedResponse
     {
         $disk = Storage::disk('private');
         abort_unless($report->file_path && $disk->exists($report->file_path), 404);
@@ -297,15 +310,60 @@ class FinancialReportService
                 [
                     'report_id' => $report->id,
                     'period' => $report->period,
+                    'mode' => $inline ? 'preview' : 'download',
                 ],
                 $user?->id
             );
         }
 
-        $ext = pathinfo($report->file_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $ext = strtolower(pathinfo($report->file_path, PATHINFO_EXTENSION) ?: 'pdf');
         $filename = Str::slug($report->title ?: 'laporan-keuangan').'.'.$ext;
 
+        if ($inline) {
+            $mime = match ($ext) {
+                'pdf' => 'application/pdf',
+                'csv' => 'text/csv',
+                'xls' => 'application/vnd.ms-excel',
+                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                default => 'application/octet-stream',
+            };
+
+            return $disk->response($report->file_path, $filename, [
+                'Content-Type' => $mime,
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ]);
+        }
+
         return $disk->download($report->file_path, $filename);
+    }
+
+    /**
+     * Riwayat pengunduhan / pembukaan laporan detail oleh anggota untuk halaman Admin.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function detailDownloadHistory(int $limit = 50): array
+    {
+        return ActivityLog::query()
+            ->where('action', 'financial_report.downloaded')
+            ->with('user:id,name,email,member_number')
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (ActivityLog $log) => [
+                'id' => $log->id,
+                'user_name' => $log->user?->name ?? '-',
+                'user_email' => $log->user?->email ?? '-',
+                'member_number' => $log->user?->member_number,
+                'report_title' => $log->subject ?? '-',
+                'period' => $log->meta['period'] ?? '-',
+                'mode' => ($log->meta['mode'] ?? 'download') === 'preview' ? 'Pratinjau' : 'Unduh',
+                'downloaded_at' => $log->created_at?->translatedFormat('d M Y H:i'),
+            ])
+            ->values()
+            ->all();
     }
 
     private function uniqueSlug(string $title): string
