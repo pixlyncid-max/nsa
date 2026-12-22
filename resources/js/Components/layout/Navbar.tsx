@@ -11,7 +11,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { useScrolled } from '@/hooks/useScrolled';
 import { cx } from '@/lib/cx';
-import { useLocale } from '@/lib/lroute';
+import { useLocale, useLocalizedRoute } from '@/lib/lroute';
 import { resolveMembershipCta } from '@/lib/membershipCta';
 import { isActivePath } from '@/lib/navigation';
 import { focusRing } from '@/lib/ui';
@@ -22,6 +22,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
     Building2,
     ChevronRight,
+    ClipboardCheck,
     Handshake,
     Home,
     Info,
@@ -60,6 +61,7 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
     const { url, props } = usePage<PageProps>();
     const { t } = useCopy();
     const { isEn, lp } = useLocale();
+    const lr = useLocalizedRoute();
     const internalScrolled = useScrolled(20);
     const scrolled = parentScrolled !== undefined ? parentScrolled : internalScrolled;
     const [moreOpen, setMoreOpen] = useState(false);
@@ -94,6 +96,27 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
         },
     ];
 
+    const reviewMenuItems = [
+        {
+            href: lr('review.programs'),
+            matchPath: '/tinjau-kami/program-kerja',
+            label: t('global.nav.review_programs_label'),
+            description: t('global.nav.review_programs_desc'),
+        },
+        {
+            href: lr('review.coached_areas'),
+            matchPath: '/tinjau-kami/wilayah-binaan',
+            label: t('global.nav.review_coached_areas_label'),
+            description: t('global.nav.review_coached_areas_desc'),
+        },
+        {
+            href: lr('review.financial_reports'),
+            matchPath: '/tinjau-kami/laporan-keuangan',
+            label: t('global.nav.review_financial_reports_label'),
+            description: t('global.nav.review_financial_reports_desc'),
+        },
+    ];
+
     useEffect(() => {
         const handleOpenCart = () => setCartDrawerOpen(true);
         window.addEventListener('nsa:open-cart-drawer', handleOpenCart);
@@ -121,8 +144,10 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
 
     const isArticleActive =
         isActivePath(url, '/berita') || isActivePath(url, '/artikel');
+    const isReviewActive = isActivePath(url, '/tinjau-kami');
     const isMoreActive =
         moreOpen ||
+        isReviewActive ||
         isActivePath(url, '/organisasi') ||
         isActivePath(url, '/produk') ||
         isActivePath(url, '/kemitraan');
@@ -190,6 +215,43 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                                 active={isActivePath(url, '/produk')}
                             >
                                 <ProductMegaMenu />
+                            </NavDropdown>
+
+                            {/* Dropdown Tinjau Kami: Program Kerja, Wilayah Binaan, Laporan Keuangan */}
+                            <NavDropdown
+                                label={t('global.nav.review')}
+                                active={isReviewActive}
+                            >
+                                <ul className="w-76 p-1.5">
+                                    {reviewMenuItems.map((item) => {
+                                        const itemActive = isActivePath(url, item.matchPath);
+                                        return (
+                                            <li key={item.href}>
+                                                <Link
+                                                    href={item.href}
+                                                    aria-current={itemActive ? 'page' : undefined}
+                                                    className={cx(
+                                                        'block rounded-control px-3 py-2.5 transition-colors hover:bg-mist',
+                                                        itemActive && 'bg-mist',
+                                                        focusRing
+                                                    )}
+                                                >
+                                                    <span
+                                                        className={cx(
+                                                            'block text-sm font-bold',
+                                                            itemActive ? 'text-ocean' : 'text-navy'
+                                                        )}
+                                                    >
+                                                        {item.label}
+                                                    </span>
+                                                    <span className="mt-0.5 block text-xs leading-snug text-slate">
+                                                        {item.description}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </NavDropdown>
 
                             <Link
@@ -342,6 +404,35 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                             </div>
 
                             <div className="space-y-5">
+                                {/* Tinjau Kami */}
+                                <div>
+                                    <div className="mb-2 flex items-center gap-2 text-xs font-bold text-ocean">
+                                        <ClipboardCheck className="h-4 w-4" />
+                                        <span>{t('global.nav.review')}</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {reviewMenuItems.map((item) => {
+                                            const itemActive = isActivePath(url, item.matchPath);
+                                            return (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    aria-current={itemActive ? 'page' : undefined}
+                                                    className={cx(
+                                                        'flex items-center justify-between rounded-card border px-3.5 py-2.5 text-sm font-semibold transition-colors',
+                                                        itemActive
+                                                            ? 'border-ocean bg-mist text-ocean'
+                                                            : 'border-line bg-mist/35 text-navy hover:border-ocean/40 hover:bg-mist'
+                                                    )}
+                                                >
+                                                    <span>{item.label}</span>
+                                                    <ChevronRight className="h-4 w-4 text-slate" />
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
                                 {/* Organisasi */}
                                 <div>
                                     <div className="mb-2 flex items-center gap-2 text-xs font-bold text-ocean">

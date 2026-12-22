@@ -72,7 +72,7 @@ export default function NavDropdown({
                 aria-controls={panelId}
                 onClick={() => setOpen((value) => !value)}
                 className={cx(
-                    'relative inline-flex h-full items-center gap-1 px-3 text-sm font-semibold transition-colors',
+                    'relative inline-flex h-full items-center gap-1 whitespace-nowrap px-2 xl:px-3 text-xs xl:text-sm font-semibold transition-colors',
                     focusRing,
                     'rounded-control',
                     active || open ? 'text-navy' : 'text-ink hover:text-navy'

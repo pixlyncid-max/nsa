@@ -7,8 +7,9 @@ import { useCopy } from '@/hooks/useCopy';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { cx } from '@/lib/cx';
+import { useLocalizedRoute } from '@/lib/lroute';
 import { dur, ease } from '@/lib/motion';
-import { productGroups } from '@/lib/navigation';
+import { isActivePath, productGroups } from '@/lib/navigation';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -31,8 +32,10 @@ interface MobileDrawerProps {
 
 export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     const { t } = useCopy();
+    const lr = useLocalizedRoute();
     const reduced = usePrefersReducedMotion();
-    const { auth, features } = usePage<PageProps>().props;
+    const { url, props } = usePage<PageProps>();
+    const { auth, features } = props;
     const [expanded, setExpanded] = useState<string | null>(null);
     const onCloseRef = useRef(onClose);
 
@@ -81,6 +84,28 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             description: t('global.nav.org_dpc_desc'),
         },
     ];
+
+    const reviewMenuItems = [
+        {
+            href: lr('review.programs'),
+            matchPath: '/tinjau-kami/program-kerja',
+            label: t('global.nav.review_programs_label'),
+            description: t('global.nav.review_programs_desc'),
+        },
+        {
+            href: lr('review.coached_areas'),
+            matchPath: '/tinjau-kami/wilayah-binaan',
+            label: t('global.nav.review_coached_areas_label'),
+            description: t('global.nav.review_coached_areas_desc'),
+        },
+        {
+            href: lr('review.financial_reports'),
+            matchPath: '/tinjau-kami/laporan-keuangan',
+            label: t('global.nav.review_financial_reports_label'),
+            description: t('global.nav.review_financial_reports_desc'),
+        },
+    ];
+    const isReviewActive = isActivePath(url, '/tinjau-kami');
 
     return (
         <AnimatePresence>
@@ -240,14 +265,76 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                 )}
                             </div>
 
-                            {/* 04 Tentang Kami */}
+                            {/* 04 Tinjau Kami */}
+                            <div className="border-t border-line/60 pt-3">
+                                <button
+                                    type="button"
+                                    onClick={() => toggle('review')}
+                                    aria-expanded={expanded === 'review'}
+                                    className="group flex w-full items-center justify-between py-2 text-left"
+                                >
+                                    <div className="flex items-baseline gap-4">
+                                        <span
+                                            className={cx(
+                                                'font-mono text-lg sm:text-xl font-bold transition-colors',
+                                                isReviewActive
+                                                    ? 'text-ocean'
+                                                    : 'text-ocean/50 group-hover:text-ocean'
+                                            )}
+                                        >
+                                            04
+                                        </span>
+                                        <span
+                                            className={cx(
+                                                'font-display text-2xl sm:text-3xl font-bold transition-colors',
+                                                isReviewActive
+                                                    ? 'text-ocean'
+                                                    : 'text-navy group-hover:text-ocean'
+                                            )}
+                                        >
+                                            {t('global.nav.review')}
+                                        </span>
+                                    </div>
+                                    <ChevronDown
+                                        className={cx(
+                                            'h-5 w-5 text-slate transition-transform duration-200',
+                                            expanded === 'review' && 'rotate-180'
+                                        )}
+                                    />
+                                </button>
+                                {expanded === 'review' && (
+                                    <div className="ml-10 mt-2 space-y-2 pb-2">
+                                        {reviewMenuItems.map((item) => {
+                                            const itemActive = isActivePath(url, item.matchPath);
+                                            return (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    aria-current={itemActive ? 'page' : undefined}
+                                                    className={cx(
+                                                        'block rounded-control py-1.5 text-sm font-semibold hover:text-ocean',
+                                                        itemActive ? 'text-ocean' : 'text-ink'
+                                                    )}
+                                                >
+                                                    {item.label}
+                                                    <span className="block text-xs font-normal text-slate">
+                                                        {item.description}
+                                                    </span>
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* 05 Tentang Kami */}
                             <div className="border-t border-line/60 pt-3">
                                 <Link
                                     href="/tentang-kami"
                                     className="group flex items-baseline gap-4 py-2"
                                 >
                                     <span className="font-mono text-lg sm:text-xl font-bold text-ocean/50 group-hover:text-ocean transition-colors">
-                                        04
+                                        05
                                     </span>
                                     <span className="font-display text-2xl sm:text-3xl font-bold text-navy group-hover:text-ocean transition-colors">
                                         {t('global.nav.about')}
@@ -255,7 +342,7 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                 </Link>
                             </div>
 
-                            {/* 05 Kemitraan */}
+                            {/* 06 Kemitraan */}
                             {features?.partnership_enabled ? (
                                 <div className="border-t border-line/60 pt-3">
                                     <Link
@@ -263,7 +350,7 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                         className="group flex items-baseline gap-4 py-2"
                                     >
                                         <span className="font-mono text-lg sm:text-xl font-bold text-ocean/50 group-hover:text-ocean transition-colors">
-                                            05
+                                            06
                                         </span>
                                         <span className="font-display text-2xl sm:text-3xl font-bold text-navy group-hover:text-ocean transition-colors">
                                             {t('global.nav.partnership')}
@@ -272,14 +359,14 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                 </div>
                             ) : null}
 
-                            {/* 06 Artikel (langsung ke Berita Organisasi) */}
+                            {/* 07 Artikel (langsung ke Berita Organisasi) */}
                             <div className="border-t border-line/60 pt-3">
                                 <Link
                                     href="/berita"
                                     className="group flex items-baseline gap-4 py-2"
                                 >
                                     <span className="font-mono text-lg sm:text-xl font-bold text-ocean/50 group-hover:text-ocean transition-colors">
-                                        06
+                                        07
                                     </span>
                                     <span className="font-display text-2xl sm:text-3xl font-bold text-navy group-hover:text-ocean transition-colors">
                                         {t('global.nav.articles')}
@@ -287,14 +374,14 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                                 </Link>
                             </div>
 
-                            {/* 07 Kontak */}
+                            {/* 08 Kontak */}
                             <div className="border-t border-line/60 pt-3">
                                 <Link
                                     href="/kontak"
                                     className="group flex items-baseline gap-4 py-2"
                                 >
                                     <span className="font-mono text-lg sm:text-xl font-bold text-ocean/50 group-hover:text-ocean transition-colors">
-                                        07
+                                        08
                                     </span>
                                     <span className="font-display text-2xl sm:text-3xl font-bold text-navy group-hover:text-ocean transition-colors">
                                         {t('global.nav.contact')}

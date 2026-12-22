@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             MembershipCategorySeeder::class,
             MembershipFeeItemSeeder::class,
             ProgramSeeder::class,
+            CoachedAreaSeeder::class,
+            FinancialReportSeeder::class,
             UserSeeder::class,
             DemoSeeder::class,
         ]);

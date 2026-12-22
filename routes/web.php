@@ -16,6 +16,7 @@ use App\Http\Controllers\Public\PartnershipController;
 use App\Http\Controllers\Public\PostController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\ProgramController;
+use App\Http\Controllers\Public\ReviewController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\VerificationController;
 use Illuminate\Http\Request;
@@ -41,6 +42,13 @@ Route::localized(function () {
     Route::post('/program/{slug}/daftar', [ProgramController::class, 'register'])
         ->middleware('auth')
         ->name('program.register');
+
+    // Tinjau Kami (Program Kerja, Wilayah Binaan, Laporan Keuangan)
+    Route::prefix('tinjau-kami')->name('review.')->group(function () {
+        Route::get('/program-kerja', [ReviewController::class, 'programs'])->name('programs');
+        Route::get('/wilayah-binaan', [ReviewController::class, 'coachedAreas'])->name('coached_areas');
+        Route::get('/laporan-keuangan', [ReviewController::class, 'financialReports'])->name('financial_reports');
+    });
 
     // Verifikasi Publik Kartu Anggota NSA (KTA)
     Route::get('/verifikasi/{token}', [VerificationController::class, 'verify'])->name('member.verify');

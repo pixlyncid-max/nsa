@@ -9,6 +9,7 @@ return [
 
     'about' => ['about'],
     'program.*' => ['about'],
+    'review.*' => ['review'],
 
     'organization.*' => ['organization'],
 

@@ -5,7 +5,15 @@ namespace App\Providers;
 require_once __DIR__.'/../helpers.php';
 
 use App\Contracts\Translator;
+use App\Models\CoachedArea;
+use App\Models\CoachedAreaUpdate;
+use App\Models\FinancialReport;
+use App\Models\FinancialReportAccessRequest;
 use App\Models\SiteText;
+use App\Policies\CoachedAreaPolicy;
+use App\Policies\CoachedAreaUpdatePolicy;
+use App\Policies\FinancialReportAccessRequestPolicy;
+use App\Policies\FinancialReportPolicy;
 use App\Policies\SiteTextPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Contracts\PaymentServiceInterface;
@@ -55,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(SiteText::class, SiteTextPolicy::class);
+        Gate::policy(CoachedArea::class, CoachedAreaPolicy::class);
+        Gate::policy(CoachedAreaUpdate::class, CoachedAreaUpdatePolicy::class);
+        Gate::policy(FinancialReport::class, FinancialReportPolicy::class);
+        Gate::policy(FinancialReportAccessRequest::class, FinancialReportAccessRequestPolicy::class);
 
         Gate::define('manage-settings', [UserPolicy::class, 'manageSettings']);
         Gate::define('manage-admins', [UserPolicy::class, 'manageAdmins']);
