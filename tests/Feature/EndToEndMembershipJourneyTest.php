@@ -309,7 +309,9 @@ class EndToEndMembershipJourneyTest extends TestCase
         $this->assertEquals(MembershipStatus::PendingApproval, $user->membership_status);
 
         // 6. Admin Menyetujui Pendaftaran Anggota (Final Approval)
-        $approveRes = $this->actingAs($this->admin)->post("/admin/anggota/{$user->id}/setujui");
+        $approveRes = $this->actingAs($this->admin)->post("/admin/anggota/{$user->id}/setujui", [
+            'membership_tier' => 'Anggota Muda',
+        ]);
         $approveRes->assertRedirect();
 
         $user->refresh();

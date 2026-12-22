@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -185,6 +186,7 @@ class ContentTest extends TestCase
     public function test_partnership_page_renders_and_submission_stores_message(): void
     {
         Mail::fake();
+        Setting::set('partnership_page_enabled', '1');
 
         Partner::create([
             'name' => 'Kementerian Kelautan dan Perikanan',
@@ -393,7 +395,7 @@ class ContentTest extends TestCase
 
         $response = $this->get('/sitemap.xml');
         $response->assertStatus(200);
-        $response->assertHeader('Content-Type', 'application/xml');
+        $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $this->assertStringContainsString('panduan-pakan-mandiri', $response->getContent());
         $this->assertStringContainsString('tentang-kami', $response->getContent());
     }

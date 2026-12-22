@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\MembershipStatus;
 use App\Enums\Role;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\CopyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,6 +23,8 @@ class FooterJoinStripTest extends TestCase
 
     public function test_join_strip_is_visible_for_guest_non_member_and_draft_on_public_pages(): void
     {
+        Setting::set('partnership_page_enabled', '1');
+
         // Guest di Beranda & halaman publik lainnya
         foreach (['/', '/tentang-kami', '/produk', '/kemitraan', '/artikel', '/kontak', '/organisasi/dpp'] as $url) {
             $this->get($url)
