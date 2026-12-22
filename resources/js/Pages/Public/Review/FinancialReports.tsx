@@ -27,7 +27,9 @@ import {
     UserPlus,
     XCircle,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { lazy, Suspense, useState, type FormEvent } from 'react';
+
+const PdfPageViewer = lazy(() => import('@/Components/ui/PdfPageViewer'));
 
 interface ReportCardItem {
     id: number;
@@ -232,16 +234,21 @@ export default function FinancialReports({
                                     </div>
 
                                     {activeSummary.is_pdf ? (
-                                        <iframe
-                                            key={activeSummary.id}
-                                            src={
-                                                canDownloadSummary
-                                                    ? activeSummary.preview_url
-                                                    : `${activeSummary.preview_url}#toolbar=0&navpanes=0`
+                                        <Suspense
+                                            fallback={
+                                                <div className="flex h-64 items-center justify-center rounded-control border border-line bg-mist/40 text-sm text-slate">
+                                                    {isEn ? 'Loading preview...' : 'Memuat pratinjau...'}
+                                                </div>
                                             }
-                                            title={activeSummary.title}
-                                            className="h-[600px] w-full rounded-control border border-line bg-mist/30"
-                                        />
+                                        >
+                                            <PdfPageViewer
+                                                key={activeSummary.id}
+                                                url={activeSummary.preview_url}
+                                                title={activeSummary.title}
+                                                allowDownload={canDownloadSummary}
+                                                isEn={isEn}
+                                            />
+                                        </Suspense>
                                     ) : (
                                         <div className="rounded-control border border-line bg-mist/40 p-8 text-center text-sm text-slate">
                                             {isEn
@@ -384,12 +391,21 @@ export default function FinancialReports({
                                             </div>
 
                                             {activeDetail.is_pdf ? (
-                                                <iframe
-                                                    key={activeDetail.id}
-                                                    src={activeDetail.preview_url}
-                                                    title={activeDetail.title}
-                                                    className="h-[600px] w-full rounded-control border border-line bg-mist/30"
-                                                />
+                                                <Suspense
+                                                    fallback={
+                                                        <div className="flex h-64 items-center justify-center rounded-control border border-line bg-mist/40 text-sm text-slate">
+                                                            {isEn ? 'Loading preview...' : 'Memuat pratinjau...'}
+                                                        </div>
+                                                    }
+                                                >
+                                                    <PdfPageViewer
+                                                        key={activeDetail.id}
+                                                        url={activeDetail.preview_url}
+                                                        title={activeDetail.title}
+                                                        allowDownload
+                                                        isEn={isEn}
+                                                    />
+                                                </Suspense>
                                             ) : (
                                                 <div className="rounded-control border border-line bg-mist/40 p-8 text-center text-sm text-slate">
                                                     {isEn
