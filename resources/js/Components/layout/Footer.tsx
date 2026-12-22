@@ -153,7 +153,7 @@ export default function Footer() {
                                 ))}
                                 <li>
                                     <Link
-                                        href={lp('/tentang-kami#program-kerja')}
+                                        href={lp('/tinjau-kami/program-kerja')}
                                         className={footerLink}
                                     >
                                         {t('footer.nav.programs')}

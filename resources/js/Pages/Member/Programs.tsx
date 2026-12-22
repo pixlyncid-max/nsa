@@ -118,7 +118,7 @@ export default function MemberPrograms({
 
                                     <div className="mt-3 pt-2 border-t border-line/60 flex items-center justify-between">
                                         <Link
-                                            href={`/program/${reg.slug}`}
+                                            href={`/tinjau-kami/program-kerja/${reg.slug}`}
                                             className="text-xs font-semibold text-ocean hover:text-navy"
                                         >
                                             Detail Program →
@@ -226,7 +226,7 @@ export default function MemberPrograms({
                                 {/* Card Footer Actions */}
                                 <div className="p-5 pt-0 border-t border-line/40 flex items-center justify-between mt-auto">
                                     <Link
-                                        href={`/program/${program.slug}`}
+                                        href={`/tinjau-kami/program-kerja/${program.slug}`}
                                         className="text-xs font-semibold text-ocean hover:text-navy transition"
                                     >
                                         Lihat Detail

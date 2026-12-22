@@ -12,10 +12,23 @@ enum ProgramCategory: string
     case PengembanganUsaha = 'pengembangan_usaha';
 
     /**
-     * Label kategori program dalam Bahasa Indonesia.
+     * Label kategori program sesuai bahasa aktif.
      */
-    public function label(): string
+    public function label(?string $locale = null): string
     {
+        $activeLocale = $locale ?? app()->getLocale();
+
+        if ($activeLocale === 'en') {
+            return match ($this) {
+                self::Pelatihan => 'Training',
+                self::Pendampingan => 'Mentoring',
+                self::InformasiPasar => 'Market Intelligence',
+                self::AksesKemitraan => 'Partnership Access',
+                self::TeknologiBudidaya => 'Aquaculture Tech',
+                self::PengembanganUsaha => 'Business Development',
+            };
+        }
+
         return match ($this) {
             self::Pelatihan => 'Pelatihan',
             self::Pendampingan => 'Pendampingan',

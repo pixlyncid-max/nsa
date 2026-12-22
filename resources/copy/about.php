@@ -173,8 +173,22 @@ return [
         'label' => 'Deskripsi Bab Program Kerja',
         'hint' => 'Tentang Kami → Penjelasan di bawah judul Program Kerja',
         'type' => 'textarea',
-        'default' => 'Daftar program kerja publik resmi NSA. Pilih atau tekan Enter pada baris program untuk membaca penjelasan lengkap dan membuka halaman rincian.',
+        'default' => 'Pratinjau program kerja publik unggulan NSA. Klik kartu program untuk melihat detail atau buka direktori lengkap program kerja.',
         'max' => 320,
+    ],
+    'about.programs.view_all' => [
+        'label' => 'Tombol Lihat Semua Program',
+        'hint' => 'Tentang Kami → Bab 03 Program Kerja → Tombol menuju /tinjau-kami/program-kerja',
+        'type' => 'button',
+        'default' => 'Lihat semua program',
+        'max' => 50,
+    ],
+    'about.programs.detail_cta' => [
+        'label' => 'Tombol Detail Kartu Program',
+        'hint' => 'Tentang Kami → Bab 03 Program Kerja → Tautan detail tiap kartu',
+        'type' => 'link',
+        'default' => 'Lihat Detail',
+        'max' => 40,
     ],
 
     // Bab 04: Nilai Organisasi

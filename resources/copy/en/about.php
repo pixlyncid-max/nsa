@@ -31,7 +31,9 @@ return [
     // Chapter 03: Work Programs
     'about.programs.eyebrow' => 'Initiatives & Concrete Action',
     'about.programs.heading' => 'National Work Programs',
-    'about.programs.description' => 'Official public work programs of NSA. Select or press Enter on any program row to read the full summary and open its details page.',
+    'about.programs.description' => 'Featured public work programs of NSA. Select any program to read its full details or view the complete program directory.',
+    'about.programs.view_all' => 'View all programs',
+    'about.programs.detail_cta' => 'View Details',
 
     // Chapter 04: Values
     'about.values.eyebrow' => 'Guiding Principles',

@@ -2,7 +2,7 @@ import Section from '@/Components/layout/Section';
 import SectionHeading from '@/Components/layout/SectionHeading';
 import { GsapStaggerCascade } from '@/Components/motion/GsapScroll';
 import { useCopy } from '@/hooks/useCopy';
-import { useLocale } from '@/lib/lroute';
+import { useLocale, useLocalizedRoute } from '@/lib/lroute';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Award, Calendar, ChevronRight, Layers, TrendingUp } from 'lucide-react';
 
@@ -17,7 +17,8 @@ interface ProgramTeaserItem {
 }
 
 export default function ProgramsTeaserSection() {
-    const { isEn, lp } = useLocale();
+    const { isEn } = useLocale();
+    const lr = useLocalizedRoute();
     const { t } = useCopy();
 
     const defaultPrograms: ProgramTeaserItem[] = [
@@ -66,7 +67,7 @@ export default function ProgramsTeaserSection() {
                 align="split"
                 actions={
                     <Link
-                        href={lp('/tentang-kami#program-kerja')}
+                        href={lr('review.programs')}
                         className="group inline-flex items-center gap-2 text-sm font-semibold text-ocean transition-colors hover:text-navy"
                     >
                         {t('home.programs.cta')}
@@ -106,7 +107,7 @@ export default function ProgramsTeaserSection() {
                                     </div>
 
                                     <h3 className="font-display text-lg sm:text-xl font-bold text-navy transition-colors group-hover:text-ocean">
-                                        <Link href={lp('/tentang-kami#program-kerja')}>
+                                        <Link href={lr('review.programs')}>
                                             {prog.title}
                                         </Link>
                                     </h3>
@@ -119,7 +120,7 @@ export default function ProgramsTeaserSection() {
 
                             <div className="shrink-0 self-end sm:self-center">
                                 <Link
-                                    href={lp('/tentang-kami#program-kerja')}
+                                    href={lr('review.programs')}
                                     className="inline-flex items-center gap-1.5 rounded-control border border-line bg-white px-4 py-2 text-xs font-semibold text-navy transition-colors group-hover:border-ocean group-hover:bg-ocean group-hover:text-white shadow-xs"
                                 >
                                     {isEn ? 'Program Details' : 'Rincian Program'}

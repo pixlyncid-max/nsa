@@ -351,7 +351,7 @@ export default function ProgramsIndex({
                                             <td className="px-4 py-3 text-right whitespace-nowrap">
                                                 <div className="inline-flex items-center gap-2">
                                                     <a
-                                                        href={`/program/${prog.slug}`}
+                                                        href={`/tinjau-kami/program-kerja/${prog.slug}`}
                                                         target="_blank"
                                                         rel="noreferrer"
                                                         title="Lihat halaman publik"

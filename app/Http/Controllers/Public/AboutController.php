@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\DppMember;
 use App\Models\Page;
-use App\Models\Program;
 use App\Services\AboutLegalityService;
 use App\Services\AboutMilestoneService;
+use App\Services\PublicProgramService;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
 use App\Support\PublicMediaUrl;
@@ -111,40 +111,13 @@ class AboutController extends Controller
                 'bio' => $member->tr('bio', $locale),
             ]);
 
-        // Ambil data program kerja publik dan telah terbit
-        $programs = Program::query()
-            ->publicOnly()
-            ->published()
-            ->ordered()
-            ->withLocale($locale)
-            ->get()
-            ->map(function (Program $program) use ($locale) {
-                $schedule = null;
-                if ($program->starts_at && $program->ends_at) {
-                    $schedule = $program->starts_at->translatedFormat('d M Y').' — '.$program->ends_at->translatedFormat('d M Y');
-                } elseif ($program->starts_at) {
-                    $prefix = $locale === 'en' ? 'Starts ' : 'Mulai ';
-                    $schedule = $prefix.$program->starts_at->translatedFormat('d M Y');
-                }
-
-                return [
-                    'id' => $program->id,
-                    'title' => $program->tr('title', $locale),
-                    'slug' => $program->slug,
-                    'category' => $program->category->value,
-                    'category_label' => $program->category->label(),
-                    'summary' => $program->tr('summary', $locale),
-                    'cover_url' => $program->cover_url,
-                    'is_public' => $program->is_public,
-                    'schedule' => $schedule,
-                    'order' => $program->order,
-                ];
-            });
+        // Ambil 4 program kerja unggulan sebagai preview untuk Tentang Kami
+        $programs = app(PublicProgramService::class)->featuredPreview($locale, 4);
 
         $pageTitle = $page?->tr('title', $locale) ?? ($locale === 'en' ? 'About '.Brand::shortName() : 'Tentang '.Brand::shortName());
         $seoDescription = Str::limit((string) ($aboutContent['subtitle'].' '.$aboutContent['vision']), 160);
         $programLinks = $programs->map(fn (array $prog) => [
-            'href' => LocaleUrl::route('program.show', ['slug' => $prog['slug']], false, $locale),
+            'href' => LocaleUrl::route('review.program_show', ['slug' => $prog['slug']], false, $locale),
             'label' => (string) $prog['title'],
         ])->all();
 

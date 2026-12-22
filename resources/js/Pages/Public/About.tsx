@@ -11,7 +11,7 @@ import { useSiteMedia } from '@/hooks/useSiteMedia';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
 import { homeMedia } from '@/lib/homeMedia';
-import { useLocale } from '@/lib/lroute';
+import { useLocale, useLocalizedRoute } from '@/lib/lroute';
 import { resolveMembershipCta } from '@/lib/membershipCta';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
@@ -110,6 +110,7 @@ export default function About({
     const { props } = usePage<PageProps>();
     const { t } = useCopy();
     const { isEn, lp } = useLocale();
+    const lr = useLocalizedRoute();
     const user = props.auth?.user;
     const promo = props.membershipPromo;
     const brandShort = props.brand?.short_name || 'NSA';
@@ -181,12 +182,6 @@ export default function About({
         historyControlsRef.current = controls;
     }, []);
 
-    // Accordion Program Kerja (default buka baris pertama bila ada)
-    const [openProgramId, setOpenProgramId] = useState<number | null>(
-        programs[0]?.id ?? null
-    );
-    const programButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
     // Modal pratinjau dokumen legalitas
     const [activeLegality, setActiveLegality] = useState<LegalityItem | null>(
         null
@@ -220,22 +215,6 @@ export default function About({
                       alt: 'Inisiasi dari Pematang Kolam Bogor',
                   },
               ];
-
-    const handleProgramKeyDown = (
-        e: React.KeyboardEvent<HTMLButtonElement>,
-        idx: number
-    ) => {
-        if (programs.length <= 1) return;
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            const nextIdx = (idx + 1) % programs.length;
-            programButtonRefs.current[nextIdx]?.focus();
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            const prevIdx = (idx - 1 + programs.length) % programs.length;
-            programButtonRefs.current[prevIdx]?.focus();
-        }
-    };
 
     const handleCopyLegality = async (val: string) => {
         try {
@@ -447,213 +426,71 @@ export default function About({
                                 eyebrow={t('about.programs.eyebrow')}
                                 title={t('about.programs.heading')}
                                 description={t('about.programs.description')}
+                                align="split"
+                                actions={
+                                    <Button
+                                        href={lr('review.programs')}
+                                        variant="secondary"
+                                        size="sm"
+                                        icon={<ArrowRight className="h-4 w-4" />}
+                                    >
+                                        {t('about.programs.view_all')}
+                                    </Button>
+                                }
                             />
 
                             {programs.length > 0 ? (
-                                <div className="mt-8 divide-y divide-line overflow-hidden rounded-card border border-line bg-white shadow-soft">
-                                    {programs.map((program, idx) => {
-                                        const isOpen =
-                                            openProgramId === program.id;
-                                        const panelId = `program-panel-${program.id}`;
-                                        const headerId = `program-header-${program.id}`;
+                                <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                                    {programs.slice(0, 4).map((program, idx) => {
+                                        const detailHref = lr('review.program_show', {
+                                            slug: program.slug,
+                                        });
 
                                         return (
-                                            <div
+                                            <Link
                                                 key={program.id}
+                                                href={detailHref}
                                                 className={cx(
-                                                    'transition-colors',
-                                                    isOpen
-                                                        ? 'bg-mist/35'
-                                                        : 'bg-white hover:bg-mist/20'
+                                                    'group flex flex-col justify-between rounded-card border border-line bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/50 hover:shadow-lift',
+                                                    focusRing
                                                 )}
                                             >
-                                                <h3>
-                                                    <button
-                                                        ref={(el) => {
-                                                            programButtonRefs.current[
-                                                                idx
-                                                            ] = el;
-                                                        }}
-                                                        id={headerId}
-                                                        type="button"
-                                                        aria-expanded={isOpen}
-                                                        aria-controls={panelId}
-                                                        onClick={() =>
-                                                            setOpenProgramId(
-                                                                isOpen
-                                                                    ? null
-                                                                    : program.id
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) =>
-                                                            handleProgramKeyDown(
-                                                                e,
-                                                                idx
-                                                            )
-                                                        }
-                                                        className={cx(
-                                                            'flex w-full items-start justify-between gap-4 p-6 text-left sm:items-center sm:p-7',
-                                                            focusRing
-                                                        )}
-                                                    >
-                                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6 min-w-0 flex-1">
-                                                            <span
-                                                                className={cx(
-                                                                    'font-display text-3xl font-extrabold tracking-tight transition-colors sm:text-4xl sm:w-14 shrink-0',
-                                                                    isOpen
-                                                                        ? 'text-ocean'
-                                                                        : 'text-navy/30'
-                                                                )}
-                                                            >
-                                                                {String(
-                                                                    idx + 1
-                                                                ).padStart(
-                                                                    2,
-                                                                    '0'
-                                                                )}
-                                                            </span>
-
-                                                            <div className="min-w-0 flex-1">
-                                                                <div className="flex flex-wrap items-center gap-2">
-                                                                    <span className="inline-flex items-center rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
-                                                                        {
-                                                                            program.category_label
-                                                                        }
-                                                                    </span>
-                                                                    {program.schedule ? (
-                                                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate">
-                                                                            <Calendar className="h-3.5 w-3.5 text-ocean" />
-                                                                            {
-                                                                                program.schedule
-                                                                            }
-                                                                        </span>
-                                                                    ) : null}
-                                                                </div>
-
-                                                                <span className="mt-2 block font-display text-xl font-bold text-navy sm:text-2xl">
-                                                                    {
-                                                                        program.title
-                                                                    }
-                                                                </span>
-
-                                                                {program.summary ? (
-                                                                    <span className="mt-1 block line-clamp-1 text-xs text-slate sm:text-sm">
-                                                                        {
-                                                                            program.summary
-                                                                        }
-                                                                    </span>
-                                                                ) : null}
-                                                            </div>
-                                                        </div>
-
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className={cx(
-                                                                'mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-navy transition-transform duration-200 sm:mt-0',
-                                                                isOpen
-                                                                    ? 'rotate-180 border-ocean text-ocean'
-                                                                    : ''
-                                                            )}
-                                                        >
-                                                            <ChevronDown className="h-4 w-4" />
+                                                <div>
+                                                    <div className="flex items-center justify-between gap-3">
+                                                        <span className="inline-flex items-center rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
+                                                            {program.category_label}
                                                         </span>
-                                                    </button>
-                                                </h3>
+                                                        <span className="font-mono text-sm font-bold text-navy/35 transition-colors group-hover:text-ocean">
+                                                            {String(idx + 1).padStart(2, '0')}
+                                                        </span>
+                                                    </div>
 
-                                                {/* Panel Accordion yang Melebar saat Dibuka */}
-                                                <AnimatePresence initial={false}>
-                                                    {isOpen ? (
-                                                        <motion.div
-                                                            id={panelId}
-                                                            role="region"
-                                                            aria-labelledby={
-                                                                headerId
-                                                            }
-                                                            initial={
-                                                                reduced
-                                                                    ? undefined
-                                                                    : {
-                                                                          height: 0,
-                                                                          opacity: 0,
-                                                                      }
-                                                            }
-                                                            animate={{
-                                                                height: 'auto',
-                                                                opacity: 1,
-                                                            }}
-                                                            exit={
-                                                                reduced
-                                                                    ? undefined
-                                                                    : {
-                                                                          height: 0,
-                                                                          opacity: 0,
-                                                                      }
-                                                            }
-                                                            transition={{
-                                                                duration: 0.24,
-                                                                ease: 'easeOut',
-                                                            }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="border-t border-line/70 px-6 pb-7 pt-5 sm:pl-26 sm:pr-8">
-                                                                <div className="grid gap-6 md:grid-cols-12 md:items-center">
-                                                                    <div
-                                                                        className={
-                                                                            program.cover_url
-                                                                                ? 'md:col-span-8'
-                                                                                : 'md:col-span-12'
-                                                                        }
-                                                                    >
-                                                                        <p className="measure text-sm leading-relaxed text-ink sm:text-base">
-                                                                            {program.summary ||
-                                                                                'Program kerja terstruktur yang diselenggarakan oleh Nusantara Sustainable Aquatic untuk meningkatkan kapasitas budidaya, kepastian mutu, dan akses kemitraan anggota.'}
-                                                                        </p>
+                                                    <h3 className="mt-4 font-display text-lg font-bold text-navy transition-colors group-hover:text-ocean sm:text-xl">
+                                                        {program.title}
+                                                    </h3>
 
-                                                                        <div className="mt-5 flex flex-wrap items-center gap-3">
-                                                                            <Button
-                                                                                href={`/program/${program.slug}`}
-                                                                                size="sm"
-                                                                                icon={
-                                                                                    <ArrowRight className="h-3.5 w-3.5" />
-                                                                                }
-                                                                            >
-                                                                                Lihat
-                                                                                Detail
-                                                                            </Button>
-
-                                                                            {isApprovedMember ? (
-                                                                                <Button
-                                                                                    href={`/program/${program.slug}`}
-                                                                                    variant="secondary"
-                                                                                    size="sm"
-                                                                                >
-                                                                                    Daftar
-                                                                                    Program
-                                                                                </Button>
-                                                                            ) : null}
-                                                                        </div>
-                                                                    </div>
-
-                                                                    {program.cover_url ? (
-                                                                        <div className="md:col-span-4">
-                                                                            <img
-                                                                                src={
-                                                                                    program.cover_url
-                                                                                }
-                                                                                alt={
-                                                                                    program.title
-                                                                                }
-                                                                                loading="lazy"
-                                                                                className="aspect-[4/3] w-full rounded-control border border-line object-cover"
-                                                                            />
-                                                                        </div>
-                                                                    ) : null}
-                                                                </div>
-                                                            </div>
-                                                        </motion.div>
+                                                    {program.summary ? (
+                                                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate sm:text-sm">
+                                                            {program.summary}
+                                                        </p>
                                                     ) : null}
-                                                </AnimatePresence>
-                                            </div>
+                                                </div>
+
+                                                <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-4 text-xs">
+                                                    <span className="inline-flex items-center gap-1.5 font-medium text-slate">
+                                                        {program.schedule ? (
+                                                            <>
+                                                                <Calendar className="h-3.5 w-3.5 shrink-0 text-ocean" />
+                                                                {program.schedule}
+                                                            </>
+                                                        ) : null}
+                                                    </span>
+                                                    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-bold text-ocean group-hover:text-navy">
+                                                        {t('about.programs.detail_cta')}
+                                                        <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                                    </span>
+                                                </div>
+                                            </Link>
                                         );
                                     })}
                                 </div>
@@ -661,9 +498,9 @@ export default function About({
                                 <div className="mt-8 rounded-card border border-line bg-mist/40 p-10 text-center text-slate">
                                     <Briefcase className="mx-auto mb-3 h-9 w-9 text-slate/60" />
                                     <p className="text-sm font-medium">
-                                        Jadwal program kerja publik terbaru
-                                        sedang dipersiapkan oleh sekretariat
-                                        NSA.
+                                        {isEn
+                                            ? 'Featured public work programs are being prepared by the NSA secretariat.'
+                                            : 'Jadwal program kerja publik terbaru sedang dipersiapkan oleh sekretariat NSA.'}
                                     </p>
                                 </div>
                             )}

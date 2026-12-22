@@ -37,8 +37,11 @@ Route::localized(function () {
     Route::get('/kebijakan-privasi', [LegalController::class, 'privacy'])->name('legal.privacy');
     Route::get('/syarat-ketentuan', [LegalController::class, 'terms'])->name('legal.terms');
 
-    // Program Kerja NSA
-    Route::get('/program/{slug}', [ProgramController::class, 'show'])->name('program.show');
+    // Program Kerja NSA (rute lama dialihkan permanen 301 ke /tinjau-kami/program-kerja/{slug})
+    Route::get('/program/{slug}', fn (string $slug) => redirect(
+        lroute('review.program_show', ['slug' => $slug]),
+        301
+    ))->name('program.show');
     Route::post('/program/{slug}/daftar', [ProgramController::class, 'register'])
         ->middleware('auth')
         ->name('program.register');
@@ -46,6 +49,10 @@ Route::localized(function () {
     // Tinjau Kami (Program Kerja, Wilayah Binaan, Laporan Keuangan)
     Route::prefix('tinjau-kami')->name('review.')->group(function () {
         Route::get('/program-kerja', [ReviewController::class, 'programs'])->name('programs');
+        Route::get('/program-kerja/{slug}', [ReviewController::class, 'programShow'])->name('program_show');
+        Route::post('/program-kerja/{slug}/daftar', [ProgramController::class, 'register'])
+            ->middleware('auth')
+            ->name('program_register');
         Route::get('/wilayah-binaan', [ReviewController::class, 'coachedAreas'])->name('coached_areas');
         Route::get('/laporan-keuangan', [ReviewController::class, 'financialReports'])->name('financial_reports');
     });

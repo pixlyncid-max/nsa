@@ -126,7 +126,7 @@ class SitemapController extends Controller
             ->get(['id', 'slug', 'title', 'body', 'updated_at']);
 
         foreach ($programs as $program) {
-            $path = '/program/'.$program->slug;
+            $path = '/tinjau-kami/program-kerja/'.$program->slug;
             $lastmod = $program->updated_at?->toAtomString();
 
             $xml .= $program->hasCompleteTranslation('en', ['title', 'body'])
@@ -191,7 +191,7 @@ class SitemapController extends Controller
             ->get(['id', 'slug', 'title', 'body', 'updated_at']);
 
         foreach ($programs as $program) {
-            $path = '/program/'.$program->slug;
+            $path = '/tinjau-kami/program-kerja/'.$program->slug;
             $lastmod = $program->updated_at?->toAtomString();
 
             $xml .= $program->hasCompleteTranslation('en', ['title', 'body'])
