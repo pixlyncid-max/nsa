@@ -29,7 +29,6 @@ import {
     LayoutGrid,
     Newspaper,
     Package,
-    Phone,
     UserPlus,
     X,
 } from 'lucide-react';
@@ -147,7 +146,6 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
     const isReviewActive = isActivePath(url, '/tinjau-kami');
     const isMoreActive =
         moreOpen ||
-        isReviewActive ||
         isActivePath(url, '/organisasi') ||
         isActivePath(url, '/produk') ||
         isActivePath(url, '/kemitraan');
@@ -286,16 +284,6 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                             >
                                 {t('global.nav.articles')}
                                 {isArticleActive ? <ActiveBar /> : null}
-                            </Link>
-
-                            <Link
-                                href={lp('/kontak')}
-                                className={navLink(isActivePath(url, '/kontak'))}
-                            >
-                                {t('global.nav.contact')}
-                                {isActivePath(url, '/kontak') ? (
-                                    <ActiveBar />
-                                ) : null}
                             </Link>
                         </nav>
 
@@ -556,17 +544,17 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                     </Link>
 
                     <Link
-                        href={lp('/kontak')}
+                        href={lr('review.programs')}
                         className={cx(
                             'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
                             focusRing,
-                            isActivePath(url, '/kontak')
+                            isReviewActive
                                 ? 'text-ocean'
                                 : 'text-slate hover:text-navy'
                         )}
                     >
-                        <Phone className="h-5 w-5" strokeWidth={2} />
-                        <span>{t('global.nav.contact')}</span>
+                        <ClipboardCheck className="h-5 w-5" strokeWidth={2} />
+                        <span className="truncate px-1">{t('global.nav.review')}</span>
                     </Link>
 
                     <button

@@ -127,11 +127,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     aria-label={isEn ? 'Open Contact Page' : 'Buka Halaman Kontak'}
                     title={isEn ? 'Contact Us' : 'Hubungi Kami'}
                     className={cx(
-                        'fixed bottom-24 right-6 z-40 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-navy text-white shadow-elevated transition-colors hover:bg-ocean lg:bottom-10 lg:right-10',
+                        'fixed bottom-24 right-6 z-40 grid h-14 w-14 place-items-center rounded-full border border-white/15 bg-navy text-white shadow-elevated transition-colors hover:bg-ocean lg:bottom-10 lg:right-10',
                         focusRing
                     )}
                 >
-                    <Phone className="h-5 w-5" aria-hidden="true" />
+                    <Phone className="h-6 w-6" aria-hidden="true" />
                 </Link>
             ) : null}
             <AppToaster />
