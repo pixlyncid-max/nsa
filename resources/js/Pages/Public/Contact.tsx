@@ -16,10 +16,8 @@ import { focusRing } from '@/lib/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-    Check,
     ChevronDown,
     Clock,
-    Copy,
     ExternalLink,
     Mail,
     MapPin,
@@ -110,7 +108,6 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
     const { t } = useCopy();
     const { isEn, lp } = useLocale();
     const reduced = usePrefersReducedMotion();
-    const [copiedEmail, setCopiedEmail] = useState(false);
     const [clientErrors, setClientErrors] = useState<Record<string, string>>(
         {}
     );
@@ -137,25 +134,6 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                 item.answer.toLowerCase().includes(q)
         );
     }, [faqs, faqSearch]);
-
-    const handleCopyEmail = async () => {
-        try {
-            await navigator.clipboard.writeText(contactInfo.email);
-            setCopiedEmail(true);
-            toast.success(
-                isEn
-                    ? 'Email address copied to clipboard.'
-                    : 'Alamat email disalin ke papan klip.'
-            );
-            setTimeout(() => setCopiedEmail(false), 2000);
-        } catch {
-            toast.error(
-                isEn
-                    ? 'Unable to copy email address.'
-                    : 'Tidak dapat menyalin alamat email.'
-            );
-        }
-    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -299,47 +277,6 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                 <p className="mt-4 text-sm leading-relaxed text-mist/85 sm:text-base">
                                     {t('contact.header.subtitle')}
                                 </p>
-                            </div>
-
-                            {/* Jalur Cepat: Tombol WhatsApp + Salin Email */}
-                            <div className="flex flex-wrap gap-3">
-                                <a
-                                    href={whatsappUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={cx(
-                                        'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control bg-aqua px-4 py-2.5 text-xs font-bold text-navy transition-colors hover:bg-white',
-                                        focusRing
-                                    )}
-                                >
-                                    <MessageCircle className="h-4 w-4" />
-                                    <span>Chat WhatsApp</span>
-                                </a>
-
-                                <button
-                                    type="button"
-                                    onClick={handleCopyEmail}
-                                    className={cx(
-                                        'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20',
-                                        focusRing
-                                    )}
-                                >
-                                    {copiedEmail ? (
-                                        <>
-                                            <Check className="h-4 w-4 text-aqua" />
-                                            <span>
-                                                {isEn ? 'Email Copied' : 'Email Tersalin'}
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Copy className="h-4 w-4 text-aqua" />
-                                            <span>
-                                                {isEn ? 'Copy Email' : 'Salin Email'}
-                                            </span>
-                                        </>
-                                    )}
-                                </button>
                             </div>
 
                             {/* Rincian Kontak Bersih Tanpa Kotak Berat */}
