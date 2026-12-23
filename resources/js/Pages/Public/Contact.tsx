@@ -257,11 +257,11 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                ================================================================= */}
             <section
                 aria-label="Informasi Kontak dan Formulir Pesan"
-                className="border-b border-line bg-white"
+                className="border-b border-line bg-white lg:-mt-[var(--header-h,80px)]"
             >
                 <div className="grid grid-cols-1 lg:grid-cols-12">
                     {/* PANEL KIRI (NAVY, KONTRAS TUNGGAL): Info Sekretariat, Jalur Cepat & Peta */}
-                    <div className="relative overflow-hidden bg-navy px-6 py-10 text-white sm:px-10 sm:py-14 lg:col-span-5 lg:px-12 lg:py-16">
+                    <div className="relative overflow-hidden bg-navy px-6 py-10 text-white sm:px-10 sm:py-14 lg:col-span-5 lg:px-12 lg:pb-16 lg:pt-[calc(var(--header-h,80px)+3.5rem)]">
                         <div
                             aria-hidden="true"
                             className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-25"
@@ -462,7 +462,7 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                     </div>
 
                     {/* PANEL KANAN (PUTIH): Formulir Kontak */}
-                    <div className="bg-white px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-14 lg:py-16">
+                    <div className="bg-white px-6 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:px-14 lg:pb-16 lg:pt-[calc(var(--header-h,80px)+3.5rem)]">
                         <div className="mx-auto max-w-2xl rounded-card border border-line bg-mist/20 p-6 sm:p-8 lg:sticky lg:top-24">
                             <div>
                                 <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
