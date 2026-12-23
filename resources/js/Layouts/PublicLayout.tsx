@@ -10,9 +10,12 @@ import { useDismissUntilNavigation } from '@/hooks/useDismissUntilNavigation';
 import { useFlashToast } from '@/hooks/useFlashToast';
 import { useScrolled } from '@/hooks/useScrolled';
 import { cx } from '@/lib/cx';
+import { useLocale } from '@/lib/lroute';
 import { clearLegacyPromoDismissStorage } from '@/lib/membershipPromo';
+import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { MessageCircle } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const InlineCopyEditor = lazy(
@@ -22,7 +25,10 @@ const InlineCopyEditor = lazy(
 export default function PublicLayout({ children }: { children: ReactNode }) {
     useFlashToast();
     const { t } = useCopy();
-    const pageProps = usePage<PageProps>().props;
+    const { isEn, lp } = useLocale();
+    const { url, props: pageProps } = usePage<PageProps>();
+    const isContactPage =
+        url.startsWith('/kontak') || url.startsWith('/en/kontak');
     const canEditCopy = pageProps.canEditCopy === true;
     const { dismissed: promoDismissed, dismiss: dismissPromoBanner } =
         useDismissUntilNavigation(pageProps.membershipPromo?.status ?? null);
@@ -115,6 +121,19 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 )}
             </main>
             <FooterShell />
+            {!isContactPage ? (
+                <Link
+                    href={lp('/kontak')}
+                    aria-label={isEn ? 'Open Contact Page' : 'Buka Halaman Kontak'}
+                    title={isEn ? 'Contact Us' : 'Hubungi Kami'}
+                    className={cx(
+                        'fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-navy text-white shadow-elevated transition-colors hover:bg-ocean lg:bottom-6 lg:right-6',
+                        focusRing
+                    )}
+                >
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                </Link>
+            ) : null}
             <AppToaster />
             {canEditCopy ? (
                 <Suspense fallback={null}>
