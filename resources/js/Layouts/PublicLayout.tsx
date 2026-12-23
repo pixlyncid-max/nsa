@@ -15,7 +15,7 @@ import { clearLegacyPromoDismissStorage } from '@/lib/membershipPromo';
 import { focusRing } from '@/lib/ui';
 import type { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { MessageCircle } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const InlineCopyEditor = lazy(
@@ -127,11 +127,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     aria-label={isEn ? 'Open Contact Page' : 'Buka Halaman Kontak'}
                     title={isEn ? 'Contact Us' : 'Hubungi Kami'}
                     className={cx(
-                        'fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-navy text-white shadow-elevated transition-colors hover:bg-ocean lg:bottom-6 lg:right-6',
+                        'fixed bottom-24 right-6 z-40 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-navy text-white shadow-elevated transition-colors hover:bg-ocean lg:bottom-10 lg:right-10',
                         focusRing
                     )}
                 >
-                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    <Phone className="h-5 w-5" aria-hidden="true" />
                 </Link>
             ) : null}
             <AppToaster />
