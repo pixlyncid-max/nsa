@@ -3,6 +3,7 @@ import PageHeader from '@/Components/layout/PageHeader';
 import Button from '@/Components/ui/Button';
 import EmptyState from '@/Components/ui/EmptyState';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { showConfirm } from '@/lib/confirmDialog';
 import { cx } from '@/lib/cx';
 import { focusRing } from '@/lib/ui';
 import { Head, Link, router } from '@inertiajs/react';
@@ -97,12 +98,14 @@ export default function CartIndex({ cart }: CartPageProps) {
         });
     };
 
-    const handleClearCart = () => {
-        if (
-            confirm(
-                'Apakah Anda yakin ingin mengosongkan seluruh keranjang belanja?'
-            )
-        ) {
+    const handleClearCart = async () => {
+        const ok = await showConfirm({
+            title: 'Kosongkan Keranjang',
+            message: 'Apakah Anda yakin ingin mengosongkan seluruh keranjang belanja?',
+            confirmLabel: 'Ya, Kosongkan',
+            tone: 'danger',
+        });
+        if (ok) {
             router.post(
                 '/keranjang/kosongkan',
                 {},

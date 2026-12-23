@@ -2,6 +2,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
 import { StatusBadge } from '@/Components/ui/Badge';
+import { showConfirm } from '@/lib/confirmDialog';
 import { router, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import {
@@ -66,8 +67,14 @@ export default function OrderShow({ order, statusOptions }: OrderDetailProps) {
         }).format(val);
     };
 
-    const handleConfirmPayment = () => {
-        if (confirm(`Konfirmasi pembayaran untuk pesanan #${order.code}?`)) {
+    const handleConfirmPayment = async () => {
+        const ok = await showConfirm({
+            title: 'Konfirmasi Pembayaran',
+            message: `Konfirmasi pembayaran untuk pesanan #${order.code}?`,
+            confirmLabel: 'Ya, Konfirmasi',
+            tone: 'info',
+        });
+        if (ok) {
             router.post(`/admin/pesanan/${order.id}/konfirmasi`);
         }
     };

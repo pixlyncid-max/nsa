@@ -5,6 +5,7 @@ import Button from '@/Components/ui/Button';
 import Input from '@/Components/ui/Input';
 import { StatusBadge } from '@/Components/ui/Badge';
 import Pagination from '@/Components/ui/Pagination';
+import { showConfirm } from '@/lib/confirmDialog';
 import { Link, router } from '@inertiajs/react';
 import {
     Download,
@@ -194,9 +195,15 @@ export default function MembersIndex({
         }
     };
 
-    const handleBulkApprove = () => {
+    const handleBulkApprove = async () => {
         if (selectedIds.length === 0) return;
-        if (confirm(`Setujui ${selectedIds.length} anggota terpilih sekaligus?`)) {
+        const ok = await showConfirm({
+            title: 'Setujui Anggota Terpilih',
+            message: `Setujui ${selectedIds.length} anggota terpilih sekaligus?`,
+            confirmLabel: 'Ya, Setujui',
+            tone: 'info',
+        });
+        if (ok) {
             router.post(
                 '/admin/anggota/aksi-massal',
                 {

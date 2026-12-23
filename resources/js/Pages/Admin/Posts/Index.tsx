@@ -4,6 +4,7 @@ import Button from '@/Components/ui/Button';
 import Input from '@/Components/ui/Input';
 import Badge from '@/Components/ui/Badge';
 import Pagination from '@/Components/ui/Pagination';
+import { showConfirm } from '@/lib/confirmDialog';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import {
@@ -72,8 +73,14 @@ export default function PostsIndex({ posts, filters, categories }: PostsIndexPro
         );
     };
 
-    const handleDelete = (id: number, title: string) => {
-        if (confirm(`Hapus pos "${title}"?`)) {
+    const handleDelete = async (id: number, title: string) => {
+        const ok = await showConfirm({
+            title: 'Hapus Publikasi',
+            message: `Hapus pos "${title}"?`,
+            confirmLabel: 'Hapus',
+            tone: 'danger',
+        });
+        if (ok) {
             router.delete(`/admin/pos/${id}`);
         }
     };

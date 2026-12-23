@@ -4,6 +4,7 @@ import Button from '@/Components/ui/Button';
 import Input from '@/Components/ui/Input';
 import Badge from '@/Components/ui/Badge';
 import Pagination from '@/Components/ui/Pagination';
+import { showConfirm } from '@/lib/confirmDialog';
 import { Link, router, usePage } from '@inertiajs/react';
 import type { PageProps } from '@/types';
 import { useState } from 'react';
@@ -94,8 +95,14 @@ export default function ProductsIndex({
         );
     };
 
-    const handleDelete = (id: number, name: string) => {
-        if (confirm(`Hapus produk "${name}"?`)) {
+    const handleDelete = async (id: number, name: string) => {
+        const ok = await showConfirm({
+            title: 'Hapus Produk',
+            message: `Hapus produk "${name}"?`,
+            confirmLabel: 'Hapus',
+            tone: 'danger',
+        });
+        if (ok) {
             router.delete(`/admin/produk/${id}`);
         }
     };

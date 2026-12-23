@@ -4,6 +4,7 @@ import NotificationPopup from '@/Components/layout/NotificationPopup';
 import Sidebar, { type SidebarSection } from '@/Components/layout/Sidebar';
 import { ContentTransition } from '@/Components/motion/PageTransition';
 import AppToaster from '@/Components/ui/AppToaster';
+import ConfirmDialog from '@/Components/ui/ConfirmDialog';
 import { useFlashToast } from '@/hooks/useFlashToast';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -161,6 +162,7 @@ export default function DashboardShell({
 
             <AppToaster />
             <NotificationPopup />
+            <ConfirmDialog />
         </div>
     );
 }

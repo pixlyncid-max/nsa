@@ -25,7 +25,9 @@ function getSeenIds(userId: number): number[] {
         const raw = window.localStorage.getItem(storageKey(userId));
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.filter((n) => typeof n === 'number') : [];
+        return Array.isArray(parsed)
+            ? parsed.filter((n) => typeof n === 'number')
+            : [];
     } catch {
         return [];
     }
@@ -44,38 +46,53 @@ function markSeenId(userId: number, id: number): void {
     }
 }
 
-function resolveVisual(type: string) {
+function resolveVisual(type: string, isEn: boolean) {
     if (
         type === 'verification' ||
         type === 'data_approved' ||
         type === 'report_access'
     ) {
         return {
-            wrap: 'bg-emerald-50 text-emerald-700',
+            bar: 'bg-emerald-600',
+            badge: 'bg-emerald-50 text-emerald-700',
+            eyebrow: 'text-emerald-700',
+            label: isEn ? 'Approved' : 'Disetujui',
             Icon: CheckCircle2,
         };
     }
     if (type === 'data_rejected' || type === 'warning') {
         return {
-            wrap: 'bg-amber-50 text-amber-700',
+            bar: 'bg-warning',
+            badge: 'bg-amber-50 text-amber-700',
+            eyebrow: 'text-amber-700',
+            label: isEn ? 'Attention' : 'Perhatian',
             Icon: AlertTriangle,
         };
     }
     if (type === 'new_post') {
         return {
-            wrap: 'bg-ocean/10 text-ocean',
+            bar: 'bg-ocean',
+            badge: 'bg-ocean/10 text-ocean',
+            eyebrow: 'text-ocean',
+            label: isEn ? 'Latest Article' : 'Berita & Artikel',
             Icon: Newspaper,
         };
     }
     if (type === 'new_order' || type === 'order_status') {
         return {
-            wrap: 'bg-ocean/10 text-ocean',
+            bar: 'bg-navy',
+            badge: 'bg-ocean/10 text-ocean',
+            eyebrow: 'text-ocean',
+            label: isEn ? 'Order Update' : 'Pembaruan Pesanan',
             Icon: ShoppingBag,
         };
     }
 
     return {
-        wrap: 'bg-ocean/10 text-ocean',
+        bar: 'bg-navy',
+        badge: 'bg-ocean/10 text-ocean',
+        eyebrow: 'text-ocean',
+        label: isEn ? 'New Notification' : 'Notifikasi Terbaru',
         Icon: Bell,
     };
 }
@@ -148,7 +165,7 @@ export default function NotificationPopup() {
         }
     }, [activeItem?.created_at, isEn]);
 
-    const visual = resolveVisual(activeItem?.type ?? 'info');
+    const visual = resolveVisual(activeItem?.type ?? 'info', isEn);
     const IconComp = visual.Icon;
 
     return (
@@ -164,54 +181,82 @@ export default function NotificationPopup() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: reduced ? 0 : 0.18 }}
+                        transition={{ duration: reduced ? 0 : 0.16 }}
                         onClick={() => dismissCurrent()}
                         className="fixed inset-0 bg-ink/45 backdrop-blur-[2px]"
                         aria-hidden="true"
                     />
 
                     <motion.div
-                        initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 10 }}
+                        initial={
+                            reduced
+                                ? { opacity: 1 }
+                                : { opacity: 0, scale: 0.95, y: 10 }
+                        }
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
-                        transition={{ duration: reduced ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative z-10 w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl"
+                        exit={
+                            reduced
+                                ? { opacity: 0 }
+                                : { opacity: 0, scale: 0.96, y: 8 }
+                        }
+                        transition={{
+                            duration: reduced ? 0 : 0.18,
+                            ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white shadow-2xl"
                     >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-slate">
-                                {isEn ? 'New Notification' : 'Notifikasi Terbaru'}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => dismissCurrent()}
-                                aria-label={isEn ? 'Close notification' : 'Tutup notifikasi'}
-                                className={cx(
-                                    'grid h-8 w-8 cursor-pointer place-items-center rounded-control text-slate transition-colors hover:bg-mist hover:text-navy',
-                                    focusRing
-                                )}
-                            >
-                                <X className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                        </div>
+                        <div className={cx('h-1.5 w-full', visual.bar)} />
 
-                        <div className="mt-4 text-center">
-                            <div
-                                className={cx(
-                                    'mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl',
-                                    visual.wrap
-                                )}
-                            >
-                                <IconComp className="h-6 w-6" aria-hidden="true" />
+                        <div className="p-6">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-start gap-3.5">
+                                    <div
+                                        className={cx(
+                                            'grid h-11 w-11 shrink-0 place-items-center rounded-xl',
+                                            visual.badge
+                                        )}
+                                    >
+                                        <IconComp
+                                            className="h-5 w-5"
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span
+                                            className={cx(
+                                                'block text-[11px] font-bold uppercase tracking-wider',
+                                                visual.eyebrow
+                                            )}
+                                        >
+                                            {visual.label}
+                                        </span>
+                                        <h3
+                                            id="notif-popup-title"
+                                            className="mt-0.5 font-display text-lg font-bold leading-snug text-navy"
+                                        >
+                                            {activeItem.title}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => dismissCurrent()}
+                                    aria-label={
+                                        isEn
+                                            ? 'Close notification'
+                                            : 'Tutup notifikasi'
+                                    }
+                                    className={cx(
+                                        'grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-control text-slate transition-colors hover:bg-mist hover:text-navy',
+                                        focusRing
+                                    )}
+                                >
+                                    <X className="h-4 w-4" aria-hidden="true" />
+                                </button>
                             </div>
 
-                            <h3
-                                id="notif-popup-title"
-                                className="font-display text-lg font-bold text-navy"
-                            >
-                                {activeItem.title}
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-relaxed text-slate">
+                            <p className="mt-4 text-sm leading-relaxed text-slate">
                                 {activeItem.message}
                             </p>
 
@@ -220,45 +265,41 @@ export default function NotificationPopup() {
                                     {formattedTime}
                                 </p>
                             ) : null}
-                        </div>
 
-                        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                            {activeItem.action_url ? (
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={() => dismissCurrent()}
-                                        className={cx(
-                                            'inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-control border border-line bg-mist/60 px-4 text-sm font-semibold text-navy transition-colors hover:bg-mist',
-                                            focusRing
-                                        )}
-                                    >
-                                        {isEn ? 'Close' : 'Tutup'}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => dismissCurrent(activeItem.action_url)}
-                                        className={cx(
-                                            'inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-navy px-4 text-sm font-semibold text-white transition-colors hover:bg-ocean',
-                                            focusRing
-                                        )}
-                                    >
-                                        <span>{isEn ? 'View Details' : 'Lihat Detail'}</span>
-                                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                                    </button>
-                                </>
-                            ) : (
+                            <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-line pt-4 sm:flex-row sm:justify-end">
                                 <button
                                     type="button"
                                     onClick={() => dismissCurrent()}
                                     className={cx(
-                                        'inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-control bg-mist px-4 text-sm font-semibold text-navy transition-colors hover:bg-line/70',
+                                        'inline-flex h-10 cursor-pointer items-center justify-center rounded-control border border-line bg-white px-4 text-sm font-semibold text-navy transition-colors hover:bg-mist',
                                         focusRing
                                     )}
                                 >
                                     {isEn ? 'Close' : 'Tutup'}
                                 </button>
-                            )}
+                                {activeItem.action_url ? (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            dismissCurrent(activeItem.action_url)
+                                        }
+                                        className={cx(
+                                            'inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-ocean',
+                                            focusRing
+                                        )}
+                                    >
+                                        <span>
+                                            {isEn
+                                                ? 'View Details'
+                                                : 'Lihat Detail'}
+                                        </span>
+                                        <ExternalLink
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                ) : null}
+                            </div>
                         </div>
                     </motion.div>
                 </div>

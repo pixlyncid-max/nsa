@@ -7,6 +7,7 @@ import Input from '@/Components/ui/Input';
 import Textarea from '@/Components/ui/Textarea';
 import Modal from '@/Components/ui/Modal';
 import { StatusBadge } from '@/Components/ui/Badge';
+import { showAlert } from '@/lib/confirmDialog';
 import { router } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -110,10 +111,14 @@ export default function ProfileVerification({ memberData }: ProfileProps) {
         );
     };
 
-    const handleCriticalChangeSubmit = (e: React.FormEvent) => {
+    const handleCriticalChangeSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newValue.trim() || !changeReason.trim()) {
-            alert('Nilai data baru dan alasan permohonan wajib diisi.');
+            await showAlert({
+                title: 'Data Belum Lengkap',
+                message: 'Nilai data baru dan alasan permohonan wajib diisi.',
+                tone: 'warning',
+            });
             return;
         }
 

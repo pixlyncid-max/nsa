@@ -5,6 +5,7 @@ import Button from '@/Components/ui/Button';
 import Modal from '@/Components/ui/Modal';
 import Textarea from '@/Components/ui/Textarea';
 import { StatusBadge } from '@/Components/ui/Badge';
+import { showAlert, showConfirm } from '@/lib/confirmDialog';
 import { usePage, router, Link } from '@inertiajs/react';
 import type { PageProps } from '@/types';
 import {
@@ -259,10 +260,14 @@ export default function MemberShow({ member }: MemberDetailProps) {
         );
     };
 
-    const handleRejectPayment = (e: React.FormEvent) => {
+    const handleRejectPayment = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!rejectPaymentReason || rejectPaymentReason.trim().length < 5) {
-            alert('Alasan penolakan bukti pembayaran wajib diisi minimal 5 karakter.');
+            await showAlert({
+                title: 'Alasan Belum Lengkap',
+                message: 'Alasan penolakan bukti pembayaran wajib diisi minimal 5 karakter.',
+                tone: 'warning',
+            });
             return;
         }
         setIsSubmitting(true);
@@ -279,10 +284,14 @@ export default function MemberShow({ member }: MemberDetailProps) {
         );
     };
 
-    const handleRevision = (e: React.FormEvent) => {
+    const handleRevision = async (e: React.FormEvent) => {
         e.preventDefault();
         if (revisionSelectedSections.length === 0 && !revisionNote.trim()) {
-            alert('Pilih setidaknya satu bagian yang perlu diperbaiki atau tulis catatan perbaikan.');
+            await showAlert({
+                title: 'Catatan Perbaikan Kosong',
+                message: 'Pilih setidaknya satu bagian yang perlu diperbaiki atau tulis catatan perbaikan.',
+                tone: 'warning',
+            });
             return;
         }
 
@@ -304,10 +313,14 @@ export default function MemberShow({ member }: MemberDetailProps) {
         );
     };
 
-    const handleReject = (e: React.FormEvent) => {
+    const handleReject = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!rejectReason || rejectReason.trim().length < 5) {
-            alert('Alasan penolakan wajib diisi minimal 5 karakter.');
+            await showAlert({
+                title: 'Alasan Belum Lengkap',
+                message: 'Alasan penolakan wajib diisi minimal 5 karakter.',
+                tone: 'warning',
+            });
             return;
         }
 
@@ -325,12 +338,15 @@ export default function MemberShow({ member }: MemberDetailProps) {
         );
     };
 
-    const handleDeletePermanent = () => {
-        if (
-            confirm(
-                `Yakin ingin MENGHAPUS PERMANEN akun dan seluruh data pendaftaran milik ${member.name}? Tindakan ini tidak dapat dibatalkan.`
-            )
-        ) {
+    const handleDeletePermanent = async () => {
+        const ok = await showConfirm({
+            title: 'Hapus Akun Permanen',
+            message: `Yakin ingin MENGHAPUS PERMANEN akun dan seluruh data pendaftaran milik ${member.name}? Tindakan ini tidak dapat dibatalkan.`,
+            confirmLabel: 'Ya, Hapus Permanen',
+            cancelLabel: 'Batal',
+            tone: 'danger',
+        });
+        if (ok) {
             router.delete(`/admin/anggota/${member.id}`);
         }
     };

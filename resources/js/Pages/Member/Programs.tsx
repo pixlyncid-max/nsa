@@ -3,6 +3,7 @@ import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import PageBanner from '@/Components/layout/PageBanner';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
+import { showConfirm } from '@/lib/confirmDialog';
 import { router, Link } from '@inertiajs/react';
 import {
     Calendar,
@@ -66,8 +67,14 @@ export default function MemberPrograms({
         router.post(`/anggota/program/${id}/daftar`);
     };
 
-    const handleCancel = (id: number, title: string) => {
-        if (confirm(`Yakin ingin membatalkan keikutsertaan dalam program "${title}"?`)) {
+    const handleCancel = async (id: number, title: string) => {
+        const ok = await showConfirm({
+            title: 'Batalkan Pendaftaran Program',
+            message: `Yakin ingin membatalkan keikutsertaan dalam program "${title}"?`,
+            confirmLabel: 'Ya, Batalkan',
+            tone: 'danger',
+        });
+        if (ok) {
             router.delete(`/anggota/program/${id}/batal`);
         }
     };

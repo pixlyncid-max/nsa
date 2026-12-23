@@ -5,6 +5,7 @@ import Input from '@/Components/ui/Input';
 import Modal from '@/Components/ui/Modal';
 import PasswordInput from '@/Components/ui/PasswordInput';
 import Badge from '@/Components/ui/Badge';
+import { showConfirm } from '@/lib/confirmDialog';
 import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { router, usePage } from '@inertiajs/react';
 import type { PageProps } from '@/types';
@@ -97,8 +98,14 @@ export default function AdminUsersIndex({ users }: AdminUsersProps) {
         }
     };
 
-    const handleDelete = (id: number, userName: string) => {
-        if (confirm(`Hapus akun pengelola "${userName}"?`)) {
+    const handleDelete = async (id: number, userName: string) => {
+        const ok = await showConfirm({
+            title: 'Hapus Akun Pengelola',
+            message: `Hapus akun pengelola "${userName}"?`,
+            confirmLabel: 'Hapus Akun',
+            tone: 'danger',
+        });
+        if (ok) {
             router.delete(`/admin/kelola-admin/${id}`);
         }
     };

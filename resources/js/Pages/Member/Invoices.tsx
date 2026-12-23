@@ -7,6 +7,7 @@ import Input from '@/Components/ui/Input';
 import Textarea from '@/Components/ui/Textarea';
 import Modal from '@/Components/ui/Modal';
 import { StatusBadge } from '@/Components/ui/Badge';
+import { showAlert } from '@/lib/confirmDialog';
 import { router, Link } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -90,10 +91,14 @@ export default function MemberInvoices({ invoices, feeRules, bankInfo }: Invoice
         setUploadModalOpen(true);
     };
 
-    const handleUploadSubmit = (e: React.FormEvent) => {
+    const handleUploadSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedInvoice || !proofFile) {
-            alert('Harap pilih berkas bukti transfer.');
+            await showAlert({
+                title: 'Berkas Belum Dipilih',
+                message: 'Harap pilih berkas bukti transfer.',
+                tone: 'warning',
+            });
             return;
         }
 
@@ -149,7 +154,11 @@ export default function MemberInvoices({ invoices, feeRules, bankInfo }: Invoice
                             type="button"
                             onClick={() => {
                                 navigator.clipboard.writeText(bankInfo.bank_account_number);
-                                alert('Nomor rekening berhasil disalin!');
+                                showAlert({
+                                    title: 'Berhasil Disalin',
+                                    message: 'Nomor rekening berhasil disalin ke papan klip.',
+                                    tone: 'success',
+                                });
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ocean/30 bg-white text-xs font-bold text-ocean hover:bg-ocean hover:text-white transition shadow-xs shrink-0 self-start sm:self-auto"
                         >

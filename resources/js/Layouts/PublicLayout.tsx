@@ -4,6 +4,7 @@ import MembershipPromoBar from '@/Components/layout/MembershipPromoBar';
 import NotificationPopup from '@/Components/layout/NotificationPopup';
 import SmoothScroll from '@/Components/motion/SmoothScroll';
 import AppToaster from '@/Components/ui/AppToaster';
+import ConfirmDialog from '@/Components/ui/ConfirmDialog';
 import { SkeletonGrid } from '@/Components/ui/Skeleton';
 import { OrganizationSchema } from '@/Components/ui/StructuredData';
 import { useCopy } from '@/hooks/useCopy';
@@ -137,6 +138,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             ) : null}
             <AppToaster />
             <NotificationPopup />
+            <ConfirmDialog />
             {canEditCopy ? (
                 <Suspense fallback={null}>
                     <InlineCopyEditor />

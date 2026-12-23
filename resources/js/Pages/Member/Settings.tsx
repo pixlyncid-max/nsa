@@ -7,6 +7,7 @@ import PageBanner from '@/Components/layout/PageBanner';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
 import PasswordInput from '@/Components/ui/PasswordInput';
+import { showAlert } from '@/lib/confirmDialog';
 import { isPasswordStrong, STRONG_PASSWORD_ERROR } from '@/lib/passwordStrength';
 import { router } from '@inertiajs/react';
 import { Bell, KeyRound, Lock, LogOut, Shield } from 'lucide-react';
@@ -79,10 +80,14 @@ export default function MemberSettings({
         firstInput?.focus();
     };
 
-    const handleLogoutOtherDevices = (e: React.FormEvent) => {
+    const handleLogoutOtherDevices = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!logoutPassword) {
-            alert('Masukkan kata sandi saat ini untuk konfirmasi.');
+            await showAlert({
+                title: 'Kata Sandi Diperlukan',
+                message: 'Masukkan kata sandi saat ini untuk konfirmasi.',
+                tone: 'warning',
+            });
             return;
         }
 
