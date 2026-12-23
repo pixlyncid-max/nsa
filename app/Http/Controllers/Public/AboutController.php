@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\MembershipStatus;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\DppMember;
 use App\Models\Page;
+use App\Models\User;
 use App\Services\AboutLegalityService;
 use App\Services\AboutMilestoneService;
 use App\Services\PublicProgramService;
@@ -121,6 +124,10 @@ class AboutController extends Controller
             'label' => (string) $prog['title'],
         ])->all();
 
+        $registeredMembersCount = User::where('role', Role::User)
+            ->where('membership_status', '!=', MembershipStatus::NonMember)
+            ->count();
+
         return Inertia::render('Public/About', [
             'title' => $pageTitle,
             'content' => $aboutContent,
@@ -128,6 +135,7 @@ class AboutController extends Controller
             'programs' => $programs,
             'legalities' => app(AboutLegalityService::class)->forLocale($locale),
             'milestones' => app(AboutMilestoneService::class)->forLocale($locale),
+            'registeredMembersCount' => $registeredMembersCount,
         ])->withViewData('seo', [
             'title' => $pageTitle.' | '.Brand::shortName(),
             'description' => $seoDescription,

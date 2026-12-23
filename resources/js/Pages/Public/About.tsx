@@ -88,6 +88,7 @@ interface AboutProps {
     programs?: ProgramItem[];
     legalities?: LegalityItem[];
     milestones?: MilestoneProp[];
+    registeredMembersCount?: number;
 }
 
 function parseStatValue(raw: string): { num: number; suffix: string } | null {
@@ -106,6 +107,7 @@ export default function About({
     programs = [],
     legalities: serverLegalities,
     milestones: serverMilestones,
+    registeredMembersCount,
 }: AboutProps) {
     const { props } = usePage<PageProps>();
     const { t } = useCopy();
@@ -123,14 +125,14 @@ export default function About({
     const legalities: LegalityItem[] =
         serverLegalities !== undefined
             ? serverLegalities.filter(
-                  (l) => l.label.trim() !== '' || l.value.trim() !== ''
-              )
+                (l) => l.label.trim() !== '' || l.value.trim() !== ''
+            )
             : [
-                  { label: t('about.legal.1.label'), value: t('about.legal.1.value') },
-                  { label: t('about.legal.2.label'), value: t('about.legal.2.value') },
-                  { label: t('about.legal.3.label'), value: t('about.legal.3.value') },
-                  { label: t('about.legal.4.label'), value: t('about.legal.4.value') },
-              ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
+                { label: t('about.legal.1.label'), value: t('about.legal.1.value') },
+                { label: t('about.legal.2.label'), value: t('about.legal.2.value') },
+                { label: t('about.legal.3.label'), value: t('about.legal.3.value') },
+                { label: t('about.legal.4.label'), value: t('about.legal.4.value') },
+            ].filter((l) => l.label.trim() !== '' || l.value.trim() !== '');
 
     const hasLegalities = legalities.length > 0;
 
@@ -162,7 +164,10 @@ export default function About({
             from: 0,
         },
         {
-            raw: t('about.stats.3.value') || '12000+',
+            raw:
+                typeof registeredMembersCount === 'number'
+                    ? String(registeredMembersCount)
+                    : t('about.stats.3.value') || '12000+',
             label: t('about.stats.3.label'),
             color: 'text-navy',
             from: 0,
@@ -200,21 +205,21 @@ export default function About({
     const milestones =
         serverMilestones && serverMilestones.length > 0
             ? serverMilestones.map((item) => ({
-                  year: item.year,
-                  title: item.title,
-                  desc: item.desc,
-                  image: item.image || media('about_history_1', homeMedia.hero[0]?.src),
-                  alt: item.title,
-              }))
+                year: item.year,
+                title: item.title,
+                desc: item.desc,
+                image: item.image || media('about_history_1', homeMedia.hero[0]?.src),
+                alt: item.title,
+            }))
             : [
-                  {
-                      year: '2018',
-                      title: 'Inisiasi dari Pematang Kolam Bogor',
-                      desc: content.history,
-                      image: media('about_history_1', homeMedia.hero[0]?.src),
-                      alt: 'Inisiasi dari Pematang Kolam Bogor',
-                  },
-              ];
+                {
+                    year: '2018',
+                    title: 'Inisiasi dari Pematang Kolam Bogor',
+                    desc: content.history,
+                    image: media('about_history_1', homeMedia.hero[0]?.src),
+                    alt: 'Inisiasi dari Pematang Kolam Bogor',
+                },
+            ];
 
     const handleCopyLegality = async (val: string) => {
         try {
@@ -260,7 +265,7 @@ export default function About({
                                             from={st.from}
                                             to={parsed.num}
                                             suffix={parsed.suffix}
-                                            locale={parsed.num >= 1900 && parsed.num <= 2100 ? 'en-US' : undefined}
+                                            useGrouping={!(parsed.num >= 1900 && parsed.num <= 2100)}
                                         />
                                     ) : (
                                         st.raw
@@ -278,422 +283,422 @@ export default function About({
             {/* Konten Tentang Kami sejajar penuh dengan lebar container Hero Section */}
             <Container className="py-12 lg:py-16">
                 <div className="min-w-0 space-y-20 lg:space-y-24">
-                        {/* =========================================================
+                    {/* =========================================================
                             01 SEJARAH: Garis Waktu Horizontal (Swiper/Drag) + Foto Lengkung
                            ========================================================= */}
-                        <section
-                            ref={historySectionRef}
-                            id="sejarah"
-                            aria-labelledby="heading-sejarah"
-                            className="scroll-mt-32"
-                        >
-                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                                <div>
-                                    <h2
-                                        id="heading-sejarah"
-                                        className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
-                                    >
-                                        {t('about.history.heading')}
-                                    </h2>
-                                </div>
-
-                                <div className="flex items-center gap-2 shrink-0">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            historyControlsRef.current?.prev()
-                                        }
-                                        aria-label="Tonggak sejarah sebelumnya"
-                                        className={cx(
-                                            'flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-navy transition-colors hover:border-ocean hover:text-ocean',
-                                            focusRing
-                                        )}
-                                    >
-                                        <ChevronLeft className="h-4 w-4" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            historyControlsRef.current?.next()
-                                        }
-                                        aria-label="Tonggak sejarah berikutnya"
-                                        className={cx(
-                                            'flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-navy transition-colors hover:border-ocean hover:text-ocean',
-                                            focusRing
-                                        )}
-                                    >
-                                        <ChevronRight className="h-4 w-4" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <p className="measure mt-4 text-base leading-relaxed text-ink">
-                                {t('about.history.summary') || content.history}
-                            </p>
-
-                            {/* Garis Waktu Horizontal Scroll (GSAP ScrollTrigger di Desktop, Scroll-Snap di Mobile) */}
-                            <div className="mt-8">
-                                <Suspense
-                                    fallback={
-                                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                            <div className="h-80 animate-pulse rounded-card bg-mist" />
-                                            <div className="hidden h-80 animate-pulse rounded-card bg-mist sm:block" />
-                                        </div>
-                                    }
+                    <section
+                        ref={historySectionRef}
+                        id="sejarah"
+                        aria-labelledby="heading-sejarah"
+                        className="scroll-mt-32"
+                    >
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                            <div>
+                                <h2
+                                    id="heading-sejarah"
+                                    className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
                                 >
-                                    <HistoryTimelineSwiper
-                                        milestones={milestones}
-                                        sectionRef={historySectionRef}
-                                        onControlsReady={handleHistoryControlsReady}
-                                    />
-                                </Suspense>
+                                    {t('about.history.heading')}
+                                </h2>
                             </div>
-                        </section>
 
-                        {/* =========================================================
+                            <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        historyControlsRef.current?.prev()
+                                    }
+                                    aria-label="Tonggak sejarah sebelumnya"
+                                    className={cx(
+                                        'flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-navy transition-colors hover:border-ocean hover:text-ocean',
+                                        focusRing
+                                    )}
+                                >
+                                    <ChevronLeft className="h-4 w-4" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        historyControlsRef.current?.next()
+                                    }
+                                    aria-label="Tonggak sejarah berikutnya"
+                                    className={cx(
+                                        'flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-navy transition-colors hover:border-ocean hover:text-ocean',
+                                        focusRing
+                                    )}
+                                >
+                                    <ChevronRight className="h-4 w-4" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <p className="measure mt-4 text-base leading-relaxed text-ink">
+                            {t('about.history.summary') || content.history}
+                        </p>
+
+                        {/* Garis Waktu Horizontal Scroll (GSAP ScrollTrigger di Desktop, Scroll-Snap di Mobile) */}
+                        <div className="mt-8">
+                            <Suspense
+                                fallback={
+                                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                        <div className="h-80 animate-pulse rounded-card bg-mist" />
+                                        <div className="hidden h-80 animate-pulse rounded-card bg-mist sm:block" />
+                                    </div>
+                                }
+                            >
+                                <HistoryTimelineSwiper
+                                    milestones={milestones}
+                                    sectionRef={historySectionRef}
+                                    onControlsReady={handleHistoryControlsReady}
+                                />
+                            </Suspense>
+                        </div>
+                    </section>
+
+                    {/* =========================================================
                             02 VISI & MISI: Satu Bab Kontras Navy
                            ========================================================= */}
-                        <section
-                            id="visi-misi"
-                            aria-labelledby="heading-visi-misi"
-                            className="relative overflow-hidden rounded-2xl bg-navy p-8 text-white shadow-lift scroll-mt-32 sm:p-12"
+                    <section
+                        id="visi-misi"
+                        aria-labelledby="heading-visi-misi"
+                        className="relative overflow-hidden rounded-2xl bg-navy p-8 text-white shadow-lift scroll-mt-32 sm:p-12"
+                    >
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -right-16 -top-16 h-96 w-96 opacity-25"
                         >
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -right-16 -top-16 h-96 w-96 opacity-25"
-                            >
-                                <ContourPattern
-                                    tone="aqua"
-                                    opacity={0.35}
-                                    rings={8}
-                                    animate={!reduced}
-                                />
-                            </div>
-
-                            <div className="relative z-10">
-                                {/* Visi sebagai Satu Kalimat Sangat Besar */}
-                                <div>
-                                    <p
-                                        id="heading-visi-misi"
-                                        className="t-eyebrow text-aqua"
-                                    >
-                                        {t('about.vision.eyebrow')}
-                                    </p>
-                                    <h2 className="mt-2 font-display text-lg font-bold text-white/80">
-                                        {t('about.vision.heading')}
-                                    </h2>
-                                    <blockquote className="mt-3 font-display text-2xl font-extrabold leading-[1.16] tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
-                                        &ldquo;{t('about.vision.body') || content.vision}&rdquo;
-                                    </blockquote>
-                                </div>
-
-                                {/* Misi sebagai Daftar Bernomor */}
-                                <div className="mt-12 border-t border-white/15 pt-8">
-                                    <p className="t-eyebrow text-aqua mb-4">
-                                        {t('about.mission.eyebrow')}
-                                    </p>
-                                    <ol className="divide-y divide-white/15">
-                                        {missions.map((mission, idx) => (
-                                            <li
-                                                key={idx}
-                                                className="flex items-start gap-5 py-4 first:pt-0 last:pb-0"
-                                            >
-                                                <span className="font-mono text-2xl font-extrabold text-aqua shrink-0">
-                                                    {String(idx + 1).padStart(
-                                                        2,
-                                                        '0'
-                                                    )}
-                                                </span>
-                                                <p className="text-sm leading-relaxed text-white/90 sm:text-base">
-                                                    {mission}
-                                                </p>
-                                            </li>
-                                        ))}
-                                    </ol>
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* =========================================================
-                            03 PROGRAM KERJA: Daftar Bernomor Besar + Accordion Keyboard-Accessible
-                           ========================================================= */}
-                        <section
-                            id="program-kerja"
-                            aria-labelledby="heading-program-kerja"
-                            className="scroll-mt-32"
-                        >
-                            <SectionHeading
-                                eyebrow={t('about.programs.eyebrow')}
-                                title={t('about.programs.heading')}
-                                description={t('about.programs.description')}
-                                align="split"
-                                actions={
-                                    <Button
-                                        href={lr('review.programs')}
-                                        variant="secondary"
-                                        size="sm"
-                                        icon={<ArrowRight className="h-4 w-4" />}
-                                    >
-                                        {t('about.programs.view_all')}
-                                    </Button>
-                                }
+                            <ContourPattern
+                                tone="aqua"
+                                opacity={0.35}
+                                rings={8}
+                                animate={!reduced}
                             />
+                        </div>
 
-                            {programs.length > 0 ? (
-                                <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                                    {programs.slice(0, 4).map((program, idx) => {
-                                        const detailHref = lr('review.program_show', {
-                                            slug: program.slug,
-                                        });
-
-                                        return (
-                                            <Link
-                                                key={program.id}
-                                                href={detailHref}
-                                                className={cx(
-                                                    'group flex flex-col justify-between rounded-card border border-line bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/50 hover:shadow-lift',
-                                                    focusRing
-                                                )}
-                                            >
-                                                <div>
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="inline-flex items-center rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
-                                                            {program.category_label}
-                                                        </span>
-                                                        <span className="font-mono text-sm font-bold text-navy/35 transition-colors group-hover:text-ocean">
-                                                            {String(idx + 1).padStart(2, '0')}
-                                                        </span>
-                                                    </div>
-
-                                                    <h3 className="mt-4 font-display text-lg font-bold text-navy transition-colors group-hover:text-ocean sm:text-xl">
-                                                        {program.title}
-                                                    </h3>
-
-                                                    {program.summary ? (
-                                                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate sm:text-sm">
-                                                            {program.summary}
-                                                        </p>
-                                                    ) : null}
-                                                </div>
-
-                                                <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-4 text-xs">
-                                                    <span className="inline-flex items-center gap-1.5 font-medium text-slate">
-                                                        {program.schedule ? (
-                                                            <>
-                                                                <Calendar className="h-3.5 w-3.5 shrink-0 text-ocean" />
-                                                                {program.schedule}
-                                                            </>
-                                                        ) : null}
-                                                    </span>
-                                                    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-bold text-ocean group-hover:text-navy">
-                                                        {t('about.programs.detail_cta')}
-                                                        <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
-                                                    </span>
-                                                </div>
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="mt-8 rounded-card border border-line bg-mist/40 p-10 text-center text-slate">
-                                    <Briefcase className="mx-auto mb-3 h-9 w-9 text-slate/60" />
-                                    <p className="text-sm font-medium">
-                                        {isEn
-                                            ? 'Featured public work programs are being prepared by the NSA secretariat.'
-                                            : 'Jadwal program kerja publik terbaru sedang dipersiapkan oleh sekretariat NSA.'}
-                                    </p>
-                                </div>
-                            )}
-                        </section>
-
-                        {/* =========================================================
-                            04 NILAI: Empat Nilai dengan Tipografi Besar Tanpa Ikon Lingkaran
-                           ========================================================= */}
-                        <section
-                            id="nilai"
-                            aria-labelledby="heading-nilai"
-                            className="scroll-mt-32"
-                        >
-                            <SectionHeading
-                                eyebrow={t('about.values.eyebrow')}
-                                title={t('about.values.heading')}
-                                description={t('about.values.description')}
-                            />
-
-                            <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
-                                {values.map((v, i) => (
-                                    <article
-                                        key={i}
-                                        className="border-l-2 border-ocean pl-6"
-                                    >
-                                        <span className="font-mono text-xs font-bold uppercase tracking-widest text-ocean">
-                                            {isEn ? `Principle 0${i + 1}` : `Prinsip 0${i + 1}`}
-                                        </span>
-                                        <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl leading-tight">
-                                            {v.title}
-                                        </h3>
-                                        <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
-                                            {v.desc}
-                                        </p>
-                                    </article>
-                                ))}
+                        <div className="relative z-10">
+                            {/* Visi sebagai Satu Kalimat Sangat Besar */}
+                            <div>
+                                <p
+                                    id="heading-visi-misi"
+                                    className="t-eyebrow text-aqua"
+                                >
+                                    {t('about.vision.eyebrow')}
+                                </p>
+                                <h2 className="mt-2 font-display text-lg font-bold text-white/80">
+                                    {t('about.vision.heading')}
+                                </h2>
+                                <blockquote className="mt-3 font-display text-2xl font-extrabold leading-[1.16] tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
+                                    &ldquo;{t('about.vision.body') || content.vision}&rdquo;
+                                </blockquote>
                             </div>
-                        </section>
 
-                        {/* =========================================================
-                            05 LEGALITAS: Dokumen/Akta sebagai Daftar Bergaris dengan Tombol Lihat
-                           ========================================================= */}
-                        {hasLegalities && (
-                            <section
-                                id="legalitas"
-                                aria-labelledby="heading-legalitas"
-                                className="scroll-mt-32"
-                            >
-                                <SectionHeading
-                                    eyebrow={t('about.legal.eyebrow')}
-                                    title={t('about.legal.heading')}
-                                    description={t('about.legal.description')}
-                                    align="split"
-                                    actions={
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
-                                            <ShieldCheck className="h-4 w-4" />
-                                            {t('about.legal.badge')}
-                                        </span>
-                                    }
-                                />
-
-                                {/* Daftar Bergaris Dokumen Legalitas dengan Tombol Lihat */}
-                                <ul className="mt-8 divide-y divide-line border-y border-line">
-                                    {legalities.map((item, idx) => (
+                            {/* Misi sebagai Daftar Bernomor */}
+                            <div className="mt-12 border-t border-white/15 pt-8">
+                                <p className="t-eyebrow text-aqua mb-4">
+                                    {t('about.mission.eyebrow')}
+                                </p>
+                                <ol className="divide-y divide-white/15">
+                                    {missions.map((mission, idx) => (
                                         <li
                                             key={idx}
-                                            className="flex flex-col gap-4 py-5 transition-colors hover:bg-mist/30 sm:flex-row sm:items-center sm:justify-between sm:px-3"
+                                            className="flex items-start gap-5 py-4 first:pt-0 last:pb-0"
                                         >
-                                            <div className="flex items-start gap-4 min-w-0">
-                                                <span className="font-mono text-xs font-bold text-ocean pt-1">
-                                                    DOC-0{idx + 1}
-                                                </span>
-                                                <div className="min-w-0">
-                                                    <p className="text-xs font-bold uppercase tracking-wider text-slate">
-                                                        {item.label}
-                                                    </p>
-                                                    <p className="mt-1 font-mono text-sm font-bold text-navy sm:text-base">
-                                                        {item.value}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setActiveLegality(item)
-                                                    }
-                                                    className={cx(
-                                                        'inline-flex min-h-[38px] items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-navy transition-colors hover:border-ocean hover:text-ocean',
-                                                        focusRing
-                                                    )}
-                                                >
-                                                    <Eye className="h-3.5 w-3.5 text-ocean" />
-                                                    Lihat
-                                                </button>
-                                            </div>
+                                            <span className="font-mono text-2xl font-extrabold text-aqua shrink-0">
+                                                {String(idx + 1).padStart(
+                                                    2,
+                                                    '0'
+                                                )}
+                                            </span>
+                                            <p className="text-sm leading-relaxed text-white/90 sm:text-base">
+                                                {mission}
+                                            </p>
                                         </li>
                                     ))}
-                                </ul>
-                            </section>
-                        )}
+                                </ol>
+                            </div>
+                        </div>
+                    </section>
 
-                        {/* =========================================================
-                            06 TIM: Potret Besar Tidak Seragam (Lengkung, Tegak), Nama & Jabatan
+                    {/* =========================================================
+                            03 PROGRAM KERJA: Daftar Bernomor Besar + Accordion Keyboard-Accessible
                            ========================================================= */}
-                        <section
-                            id="tim"
-                            aria-labelledby="heading-tim"
-                            className="scroll-mt-32"
-                        >
-                            <SectionHeading
-                                eyebrow={t('about.team.eyebrow')}
-                                title={t('about.team.heading')}
-                                description={t('about.team.description')}
-                                align="split"
-                                actions={
-                                    <Link
-                                        href={lp('/organisasi/dpp')}
-                                        className="group inline-flex items-center gap-1.5 text-sm font-bold text-ocean hover:text-navy"
-                                    >
-                                        {t('about.team.cta_link')}
-                                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                                    </Link>
-                                }
-                            />
+                    <section
+                        id="program-kerja"
+                        aria-labelledby="heading-program-kerja"
+                        className="scroll-mt-32"
+                    >
+                        <SectionHeading
+                            eyebrow={t('about.programs.eyebrow')}
+                            title={t('about.programs.heading')}
+                            description={t('about.programs.description')}
+                            align="split"
+                            actions={
+                                <Button
+                                    href={lr('review.programs')}
+                                    variant="secondary"
+                                    size="sm"
+                                    icon={<ArrowRight className="h-4 w-4" />}
+                                >
+                                    {t('about.programs.view_all')}
+                                </Button>
+                            }
+                        />
 
-                            {team.length > 0 ? (
-                                <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-                                    {team.map((member) => (
-                                        <article
-                                            key={member.id}
-                                            className="group flex flex-col"
+                        {programs.length > 0 ? (
+                            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                                {programs.slice(0, 4).map((program, idx) => {
+                                    const detailHref = lr('review.program_show', {
+                                        slug: program.slug,
+                                    });
+
+                                    return (
+                                        <Link
+                                            key={program.id}
+                                            href={detailHref}
+                                            className={cx(
+                                                'group flex flex-col justify-between rounded-card border border-line bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean/50 hover:shadow-lift',
+                                                focusRing
+                                            )}
                                         >
-                                            <ArchImage
-                                                src={member.photo}
-                                                alt={`${member.name}, ${member.position}`}
-                                                aspectRatio="aspect-[4/5]"
-                                            />
+                                            <div>
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="inline-flex items-center rounded-full bg-ocean/10 px-3 py-0.5 text-xs font-bold text-ocean">
+                                                        {program.category_label}
+                                                    </span>
+                                                    <span className="font-mono text-sm font-bold text-navy/35 transition-colors group-hover:text-ocean">
+                                                        {String(idx + 1).padStart(2, '0')}
+                                                    </span>
+                                                </div>
 
-                                            <div className="mt-4">
-                                                <p className="text-xs font-bold uppercase tracking-wider text-ocean">
-                                                    {member.position}
-                                                </p>
-                                                <h3 className="mt-1 font-display text-xl font-bold text-navy">
-                                                    {member.name}
+                                                <h3 className="mt-4 font-display text-lg font-bold text-navy transition-colors group-hover:text-ocean sm:text-xl">
+                                                    {program.title}
                                                 </h3>
-                                                {member.bio ? (
-                                                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate">
-                                                        {member.bio}
+
+                                                {program.summary ? (
+                                                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate sm:text-sm">
+                                                        {program.summary}
                                                     </p>
                                                 ) : null}
                                             </div>
-                                        </article>
-                                    ))}
-                                </div>
-                            ) : null}
 
-                            {/* Penutup Ajakan Bergabung */}
-                            <div className="mt-16 rounded-card border border-line bg-mist/55 p-8 sm:p-10">
-                                <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                                    <div className="max-w-xl">
-                                        <span className="t-eyebrow text-ocean">
-                                            Bergabung Bersama Kami
-                                        </span>
-                                        <h3 className="mt-2 font-display text-2xl font-bold text-navy">
-                                            {cta.title}
-                                        </h3>
-                                        <p className="mt-2 text-sm leading-relaxed text-slate">
-                                            {cta.description}
-                                        </p>
-                                    </div>
-                                    <div className="flex flex-wrap gap-3 shrink-0">
-                                        <Button
-                                            href={cta.primaryHref}
-                                            size="md"
-                                            icon={
-                                                <ArrowRight className="h-4 w-4" />
-                                            }
-                                        >
-                                            {cta.primaryLabel}
-                                        </Button>
-                                        <Button
-                                            href="/kontak"
-                                            variant="secondary"
-                                            size="md"
-                                        >
-                                            Hubungi Sekretariat
-                                        </Button>
-                                    </div>
+                                            <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-4 text-xs">
+                                                <span className="inline-flex items-center gap-1.5 font-medium text-slate">
+                                                    {program.schedule ? (
+                                                        <>
+                                                            <Calendar className="h-3.5 w-3.5 shrink-0 text-ocean" />
+                                                            {program.schedule}
+                                                        </>
+                                                    ) : null}
+                                                </span>
+                                                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-bold text-ocean group-hover:text-navy">
+                                                    {t('about.programs.detail_cta')}
+                                                    <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                                </span>
+                                            </div>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <div className="mt-8 rounded-card border border-line bg-mist/40 p-10 text-center text-slate">
+                                <Briefcase className="mx-auto mb-3 h-9 w-9 text-slate/60" />
+                                <p className="text-sm font-medium">
+                                    {isEn
+                                        ? 'Featured public work programs are being prepared by the NSA secretariat.'
+                                        : 'Jadwal program kerja publik terbaru sedang dipersiapkan oleh sekretariat NSA.'}
+                                </p>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* =========================================================
+                            04 NILAI: Empat Nilai dengan Tipografi Besar Tanpa Ikon Lingkaran
+                           ========================================================= */}
+                    <section
+                        id="nilai"
+                        aria-labelledby="heading-nilai"
+                        className="scroll-mt-32"
+                    >
+                        <SectionHeading
+                            eyebrow={t('about.values.eyebrow')}
+                            title={t('about.values.heading')}
+                            description={t('about.values.description')}
+                        />
+
+                        <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
+                            {values.map((v, i) => (
+                                <article
+                                    key={i}
+                                    className="border-l-2 border-ocean pl-6"
+                                >
+                                    <span className="font-mono text-xs font-bold uppercase tracking-widest text-ocean">
+                                        {isEn ? `Principle 0${i + 1}` : `Prinsip 0${i + 1}`}
+                                    </span>
+                                    <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl leading-tight">
+                                        {v.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
+                                        {v.desc}
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* =========================================================
+                            05 LEGALITAS: Dokumen/Akta sebagai Daftar Bergaris dengan Tombol Lihat
+                           ========================================================= */}
+                    {hasLegalities && (
+                        <section
+                            id="legalitas"
+                            aria-labelledby="heading-legalitas"
+                            className="scroll-mt-32"
+                        >
+                            <SectionHeading
+                                eyebrow={t('about.legal.eyebrow')}
+                                title={t('about.legal.heading')}
+                                description={t('about.legal.description')}
+                                align="split"
+                                actions={
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
+                                        <ShieldCheck className="h-4 w-4" />
+                                        {t('about.legal.badge')}
+                                    </span>
+                                }
+                            />
+
+                            {/* Daftar Bergaris Dokumen Legalitas dengan Tombol Lihat */}
+                            <ul className="mt-8 divide-y divide-line border-y border-line">
+                                {legalities.map((item, idx) => (
+                                    <li
+                                        key={idx}
+                                        className="flex flex-col gap-4 py-5 transition-colors hover:bg-mist/30 sm:flex-row sm:items-center sm:justify-between sm:px-3"
+                                    >
+                                        <div className="flex items-start gap-4 min-w-0">
+                                            <span className="font-mono text-xs font-bold text-ocean pt-1">
+                                                DOC-0{idx + 1}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-bold uppercase tracking-wider text-slate">
+                                                    {item.label}
+                                                </p>
+                                                <p className="mt-1 font-mono text-sm font-bold text-navy sm:text-base">
+                                                    {item.value}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setActiveLegality(item)
+                                                }
+                                                className={cx(
+                                                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-navy transition-colors hover:border-ocean hover:text-ocean',
+                                                    focusRing
+                                                )}
+                                            >
+                                                <Eye className="h-3.5 w-3.5 text-ocean" />
+                                                Lihat
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {/* =========================================================
+                            06 TIM: Potret Besar Tidak Seragam (Lengkung, Tegak), Nama & Jabatan
+                           ========================================================= */}
+                    <section
+                        id="tim"
+                        aria-labelledby="heading-tim"
+                        className="scroll-mt-32"
+                    >
+                        <SectionHeading
+                            eyebrow={t('about.team.eyebrow')}
+                            title={t('about.team.heading')}
+                            description={t('about.team.description')}
+                            align="split"
+                            actions={
+                                <Link
+                                    href={lp('/organisasi/dpp')}
+                                    className="group inline-flex items-center gap-1.5 text-sm font-bold text-ocean hover:text-navy"
+                                >
+                                    {t('about.team.cta_link')}
+                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                </Link>
+                            }
+                        />
+
+                        {team.length > 0 ? (
+                            <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                                {team.map((member) => (
+                                    <article
+                                        key={member.id}
+                                        className="group flex flex-col"
+                                    >
+                                        <ArchImage
+                                            src={member.photo}
+                                            alt={`${member.name}, ${member.position}`}
+                                            aspectRatio="aspect-[4/5]"
+                                        />
+
+                                        <div className="mt-4">
+                                            <p className="text-xs font-bold uppercase tracking-wider text-ocean">
+                                                {member.position}
+                                            </p>
+                                            <h3 className="mt-1 font-display text-xl font-bold text-navy">
+                                                {member.name}
+                                            </h3>
+                                            {member.bio ? (
+                                                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate">
+                                                    {member.bio}
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        ) : null}
+
+                        {/* Penutup Ajakan Bergabung */}
+                        <div className="mt-16 rounded-card border border-line bg-mist/55 p-8 sm:p-10">
+                            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                                <div className="max-w-xl">
+                                    <span className="t-eyebrow text-ocean">
+                                        Bergabung Bersama Kami
+                                    </span>
+                                    <h3 className="mt-2 font-display text-2xl font-bold text-navy">
+                                        {cta.title}
+                                    </h3>
+                                    <p className="mt-2 text-sm leading-relaxed text-slate">
+                                        {cta.description}
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap gap-3 shrink-0">
+                                    <Button
+                                        href={cta.primaryHref}
+                                        size="md"
+                                        icon={
+                                            <ArrowRight className="h-4 w-4" />
+                                        }
+                                    >
+                                        {cta.primaryLabel}
+                                    </Button>
+                                    <Button
+                                        href="/kontak"
+                                        variant="secondary"
+                                        size="md"
+                                    >
+                                        Hubungi Sekretariat
+                                    </Button>
                                 </div>
                             </div>
-                        </section>
+                        </div>
+                    </section>
                 </div>
             </Container>
 

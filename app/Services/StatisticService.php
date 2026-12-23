@@ -81,7 +81,7 @@ class StatisticService
                 'application.locations.regency',
                 'application.fishActivities.fishCategory',
                 'application.businesses',
-                'application.membershipType',
+                'application.membershipType.category',
                 'business.province',
                 'business.regency',
                 'commodities.fishCategory',
@@ -118,7 +118,33 @@ class StatisticService
         // Helper untuk mencocokkan kategori ikan anggota approved:
         // Prioritas 1: member_fish_activities
         // Fallback: member_commodities (legacy)
-        $memberHasCategory = function ($user, int $categoryId): bool {
+        // Pastikan anggota mengisi kategori "pembudidaya" DAN memiliki kategori komoditas yang dibudidaya
+        $isPembudidaya = function ($user): bool {
+            $hasFishCategory = ($user->application && $user->application->fishActivities->whereNotNull('fish_category_id')->isNotEmpty())
+                || $user->commodities->whereNotNull('fish_category_id')->isNotEmpty();
+
+            if (! $hasFishCategory) {
+                return false;
+            }
+
+            $catCustom = strtolower((string) ($user->application?->membership_category ?? ''));
+            $catSlug = strtolower((string) ($user->application?->membershipType?->category?->slug ?? ''));
+            $catName = strtolower((string) ($user->application?->membershipType?->category?->name ?? ''));
+
+            if ($catCustom === '' && $catSlug === '' && $catName === '') {
+                return true; // Kompatibilitas data lama
+            }
+
+            return str_contains($catCustom, 'pembudidaya')
+                || str_contains($catSlug, 'pembudidaya')
+                || str_contains($catName, 'pembudidaya');
+        };
+
+        $memberHasCategory = function ($user, int $categoryId) use ($isPembudidaya): bool {
+            if (! $isPembudidaya($user)) {
+                return false;
+            }
+
             if ($user->application && $user->application->fishActivities->isNotEmpty()) {
                 return $user->application->fishActivities->contains('fish_category_id', $categoryId);
             }
@@ -137,12 +163,12 @@ class StatisticService
 
         foreach ($provinces as $province) {
             $provinceSnapshots = $snapshots->where('province_id', $province->id);
-            $provinceApprovedMembers = $approvedMembers->filter(function ($user) use ($province, $resolveMemberProvinceId) {
-                return $resolveMemberProvinceId($user) === (int) $province->id;
+            $provinceApprovedMembers = $approvedMembers->filter(function ($user) use ($province, $resolveMemberProvinceId, $isPembudidaya) {
+                return $resolveMemberProvinceId($user) === (int) $province->id
+                    && $isPembudidaya($user);
             });
 
             $byCategory = [];
-            $provinceTotal = 0;
 
             // Hitung per kategori ikan
             foreach ($fishCategories as $cat) {
@@ -153,10 +179,11 @@ class StatisticService
                     return $memberHasCategory($user, (int) $cat->id);
                 })->count();
 
-                $catCount = $snapshotCount + $liveCount;
-                $byCategory[$cat->slug] = $catCount;
-                $provinceTotal += $catCount;
+                $byCategory[$cat->slug] = $snapshotCount + $liveCount;
             }
+
+            $snapshotAll = (int) $provinceSnapshots->sum('farmer_count');
+            $provinceTotal = $snapshotAll + $provinceApprovedMembers->count();
 
             $byCategory['all'] = $provinceTotal;
             $totalFarmersNationwide += $provinceTotal;

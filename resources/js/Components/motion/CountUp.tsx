@@ -10,6 +10,7 @@ interface CountUpProps {
     prefix?: string;
     suffix?: string;
     locale?: string;
+    useGrouping?: boolean;
     className?: string;
 }
 
@@ -21,12 +22,16 @@ export default function CountUp({
     prefix = '',
     suffix = '',
     locale = 'id-ID',
+    useGrouping = true,
     className,
 }: CountUpProps) {
     const ref = useRef<HTMLSpanElement>(null);
     const inView = useInView(ref, { once: true });
     const reduced = usePrefersReducedMotion();
-    const format = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const format = useMemo(
+        () => new Intl.NumberFormat(locale, { useGrouping }),
+        [locale, useGrouping]
+    );
 
     useEffect(() => {
         const element = ref.current;
