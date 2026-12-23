@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PostType;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Mail\NewArticlePublishedMail;
 use App\Models\ActivityLog;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Services\StatisticService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -256,5 +259,17 @@ class PostController extends Controller
         foreach (array_chunk($rows, 500) as $chunk) {
             DB::table('user_notifications')->insert($chunk);
         }
+
+        $notifier = app(NotificationService::class);
+        $mailable = new NewArticlePublishedMail($post);
+        User::query()
+            ->where('role', Role::User)
+            ->whereNotNull('email')
+            ->select(['id', 'email'])
+            ->chunkById(100, function ($users) use ($notifier, $mailable) {
+                foreach ($users as $recipient) {
+                    $notifier->sendEmailSafe($recipient, $mailable);
+                }
+            });
     }
 }

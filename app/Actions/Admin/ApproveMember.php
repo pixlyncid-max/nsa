@@ -7,6 +7,7 @@ use App\Mail\MemberApprovedMail;
 use App\Models\ActivityLog;
 use App\Models\MemberReviewLog;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Services\StatisticService;
 use App\Support\Brand;
 use Illuminate\Support\Facades\DB;
@@ -102,6 +103,15 @@ class ApproveMember
             } catch (\Throwable $e) {
                 report($e);
             }
+
+            app(NotificationService::class)->notifyUser(
+                user: $freshUser,
+                type: 'verification',
+                title: 'Keanggotaan Resmi Disetujui',
+                message: "Selamat! Pengajuan keanggotaan Anda telah disetujui dengan Nomor Anggota {$memberNumber}.",
+                actionUrl: '/anggota',
+                senderId: $admin->id,
+            );
 
             return $freshUser;
         });

@@ -8,6 +8,7 @@ use App\Mail\MembershipApplicationSubmitted;
 use App\Models\MemberReviewLog;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -208,6 +209,15 @@ class SubmitMembershipApplication
             } catch (\Throwable $e) {
                 Log::warning('Gagal mengirim email notifikasi pengajuan baru ke admin: '.$e->getMessage());
             }
+
+            // Kirim notifikasi web ke admin & superadmin
+            app(NotificationService::class)->notifyAdmins(
+                type: 'registration',
+                title: 'Pengajuan Pendaftaran Baru',
+                message: "{$user->name} mengajukan pendaftaran keanggotaan baru.",
+                actionUrl: "/admin/anggota/{$user->id}",
+                senderId: $user->id,
+            );
 
             return $user;
         });

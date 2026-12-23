@@ -1,6 +1,7 @@
 import FooterShell from '@/Components/layout/FooterShell';
 import Navbar from '@/Components/layout/Navbar';
 import MembershipPromoBar from '@/Components/layout/MembershipPromoBar';
+import NotificationPopup from '@/Components/layout/NotificationPopup';
 import SmoothScroll from '@/Components/motion/SmoothScroll';
 import AppToaster from '@/Components/ui/AppToaster';
 import { SkeletonGrid } from '@/Components/ui/Skeleton';
@@ -135,6 +136,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 </Link>
             ) : null}
             <AppToaster />
+            <NotificationPopup />
             {canEditCopy ? (
                 <Suspense fallback={null}>
                     <InlineCopyEditor />

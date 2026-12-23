@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\OrderStatusUpdatedMail;
 use App\Models\ActivityLog;
 use App\Models\Order;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -151,6 +153,20 @@ class OrderController extends Controller
             userId: $request->user()->id,
         );
 
+        if ($order->user) {
+            $summary = "Pembayaran pesanan #{$order->code} telah dikonfirmasi dan sedang diproses.";
+            $notifier = app(NotificationService::class);
+            $notifier->notifyUser(
+                user: $order->user,
+                type: 'order_status',
+                title: 'Pembayaran Pesanan Dikonfirmasi',
+                message: $summary,
+                actionUrl: '/akun/pesanan',
+                senderId: $request->user()->id,
+            );
+            $notifier->sendEmailSafe($order->user, new OrderStatusUpdatedMail($order, 'Sudah Dibayar', $summary));
+        }
+
         return back()->with('success', "Pembayaran pesanan {$order->code} berhasil dikonfirmasi.");
     }
 
@@ -173,6 +189,29 @@ class OrderController extends Controller
             meta: ['order_code' => $order->code, 'from' => $oldStatus, 'to' => $newStatus],
             userId: $request->user()->id,
         );
+
+        if ($order->user) {
+            $statusLabel = match ($newStatus) {
+                'pending_payment' => 'Menunggu Pembayaran',
+                'paid' => 'Sudah Dibayar',
+                'processing' => 'Diproses',
+                'shipped' => 'Dikirim',
+                'completed' => 'Selesai',
+                'cancelled' => 'Dibatalkan',
+                default => ucfirst($newStatus),
+            };
+            $summary = "Status pesanan #{$order->code} Anda kini: {$statusLabel}.";
+            $notifier = app(NotificationService::class);
+            $notifier->notifyUser(
+                user: $order->user,
+                type: 'order_status',
+                title: "Pesanan #{$order->code} {$statusLabel}",
+                message: $summary,
+                actionUrl: '/akun/pesanan',
+                senderId: $request->user()->id,
+            );
+            $notifier->sendEmailSafe($order->user, new OrderStatusUpdatedMail($order, $statusLabel, $summary));
+        }
 
         return back()->with('success', "Status pesanan {$order->code} berhasil diperbarui.");
     }

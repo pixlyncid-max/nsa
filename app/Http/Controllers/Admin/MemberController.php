@@ -11,6 +11,7 @@ use App\Enums\MembershipStatus;
 use App\Enums\ProgramCategory;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Mail\MemberChangeRequestReviewedMail;
 use App\Models\ActivityLog;
 use App\Models\MemberChangeRequest;
 use App\Models\MemberReviewLog;
@@ -18,6 +19,7 @@ use App\Models\MembershipPlan;
 use App\Models\Province;
 use App\Models\Regency;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -852,6 +854,21 @@ class MemberController extends Controller
             );
         });
 
+        $fieldLabel = $this->changeFieldLabel($changeRequest->field);
+        $notifier = app(NotificationService::class);
+        $notifier->notifyUser(
+            user: $member,
+            type: 'data_approved',
+            title: 'Perubahan Data Disetujui',
+            message: "Permohonan perubahan {$fieldLabel} menjadi \"{$changeRequest->new_value}\" telah disetujui dan diterapkan.",
+            actionUrl: '/anggota/profil',
+            senderId: $request->user()->id,
+        );
+        $notifier->sendEmailSafe(
+            $member,
+            new MemberChangeRequestReviewedMail($member, $changeRequest->fresh(), $fieldLabel)
+        );
+
         return back()->with('success', 'Permohonan perubahan data berhasil disetujui dan diterapkan.');
     }
 
@@ -902,6 +919,21 @@ class MemberController extends Controller
                 userId: $request->user()->id,
             );
         });
+
+        $fieldLabel = $this->changeFieldLabel($changeRequest->field);
+        $notifier = app(NotificationService::class);
+        $notifier->notifyUser(
+            user: $member,
+            type: 'data_rejected',
+            title: 'Perubahan Data Ditolak',
+            message: "Permohonan perubahan {$fieldLabel} ditolak: {$validated['admin_note']}",
+            actionUrl: '/anggota/profil',
+            senderId: $request->user()->id,
+        );
+        $notifier->sendEmailSafe(
+            $member,
+            new MemberChangeRequestReviewedMail($member, $changeRequest->fresh(), $fieldLabel)
+        );
 
         return back()->with('success', 'Permohonan perubahan data telah ditolak.');
     }

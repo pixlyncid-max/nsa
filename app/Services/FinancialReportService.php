@@ -153,6 +153,14 @@ class FinancialReportService
             );
         }
 
+        app(NotificationService::class)->notifyAdmins(
+            type: 'report_access_request',
+            title: 'Permintaan Akses Detail Laporan',
+            message: "{$user->name} mengajukan permintaan akses detail laporan keuangan.",
+            actionUrl: '/admin/laporan-keuangan/permintaan-akses',
+            senderId: $user->id,
+        );
+
         return $request;
     }
 
@@ -188,6 +196,15 @@ class FinancialReportService
         if ($accessRequest->user) {
             Mail::to($accessRequest->user->email)->send(
                 new FinancialReportAccessReviewedMail($accessRequest)
+            );
+
+            app(NotificationService::class)->notifyUser(
+                user: $accessRequest->user,
+                type: 'report_access',
+                title: 'Akses Detail Laporan Disetujui',
+                message: 'Permintaan Anda untuk melihat detail laporan keuangan telah disetujui.',
+                actionUrl: '/tinjau-kami/laporan-keuangan',
+                senderId: $admin->id,
             );
         }
 
@@ -225,6 +242,15 @@ class FinancialReportService
         if ($accessRequest->user) {
             Mail::to($accessRequest->user->email)->send(
                 new FinancialReportAccessReviewedMail($accessRequest)
+            );
+
+            app(NotificationService::class)->notifyUser(
+                user: $accessRequest->user,
+                type: 'report_access',
+                title: 'Permintaan Akses Laporan Ditolak',
+                message: 'Permintaan akses detail laporan keuangan Anda ditolak: '.$adminNote,
+                actionUrl: '/tinjau-kami/laporan-keuangan',
+                senderId: $admin->id,
             );
         }
 

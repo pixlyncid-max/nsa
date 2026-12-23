@@ -1,4 +1,6 @@
 import Logo from '@/Components/layout/Logo';
+import NotificationButton from '@/Components/layout/NotificationButton';
+import NotificationPopup from '@/Components/layout/NotificationPopup';
 import Sidebar, { type SidebarSection } from '@/Components/layout/Sidebar';
 import { ContentTransition } from '@/Components/motion/PageTransition';
 import AppToaster from '@/Components/ui/AppToaster';
@@ -31,7 +33,8 @@ export default function DashboardShell({
     backToWebsite = false,
 }: DashboardShellProps) {
     const reduced = usePrefersReducedMotion();
-    const user = usePage<PageProps>().props.auth.user;
+    const { auth, notifications } = usePage<PageProps>().props;
+    const user = auth.user;
     const [drawerOpen, setDrawerOpen] = useState(false);
     const closeRef = useRef(() => setDrawerOpen(false));
 
@@ -52,22 +55,38 @@ export default function DashboardShell({
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
                     <Logo />
-                    <button
-                        type="button"
-                        onClick={() => setDrawerOpen(true)}
-                        aria-label={copy.actions.openMenu}
-                        className={cx(
-                            'inline-flex h-11 w-11 items-center justify-center rounded-control text-navy hover:bg-mist',
-                            focusRing
-                        )}
-                    >
-                        <Menu className="h-6 w-6" strokeWidth={1.75} />
-                    </button>
+                    <div className="flex items-center gap-1">
+                        {user && notifications ? (
+                            <NotificationButton
+                                unreadCount={notifications.unread_count}
+                                items={notifications.items}
+                            />
+                        ) : null}
+                        <button
+                            type="button"
+                            onClick={() => setDrawerOpen(true)}
+                            aria-label={copy.actions.openMenu}
+                            className={cx(
+                                'inline-flex h-11 w-11 items-center justify-center rounded-control text-navy hover:bg-mist',
+                                focusRing
+                            )}
+                        >
+                            <Menu className="h-6 w-6" strokeWidth={1.75} />
+                        </button>
+                    </div>
                 </div>
 
                 <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 md:px-10">
                     <h1 className="t-h3 md:text-[28px]">{title}</h1>
                     <div className="flex items-center gap-3">
+                        {user && notifications ? (
+                            <div className="hidden lg:block">
+                                <NotificationButton
+                                    unreadCount={notifications.unread_count}
+                                    items={notifications.items}
+                                />
+                            </div>
+                        ) : null}
                         {user ? (
                             <span className="hidden items-center gap-3 text-sm sm:flex">
                                 <span className="text-right">
@@ -141,6 +160,7 @@ export default function DashboardShell({
             </AnimatePresence>
 
             <AppToaster />
+            <NotificationPopup />
         </div>
     );
 }

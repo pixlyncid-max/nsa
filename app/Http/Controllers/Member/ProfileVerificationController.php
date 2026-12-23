@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\MemberChangeRequest;
 use App\Models\MemberDocument;
+use App\Services\NotificationService;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -178,6 +179,14 @@ class ProfileVerificationController extends Controller
             'reason' => $validated['reason'],
             'status' => 'pending',
         ]);
+
+        app(NotificationService::class)->notifyAdmins(
+            type: 'change_request',
+            title: 'Permohonan Pembaruan Data',
+            message: "{$user->name} mengajukan perubahan data penting ({$validated['field']}).",
+            actionUrl: '/admin/data-anggota?tab=changes',
+            senderId: $user->id,
+        );
 
         return back()->with('success', 'Permohonan perubahan data penting berhasil diajukan. Menunggu peninjauan pengurus '.Brand::shortName().'.');
     }

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\Contracts\PaymentServiceInterface;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -97,6 +98,14 @@ class PlaceOrder
 
             // Kosongkan keranjang setelah pesanan berhasil dibuat
             $this->cartService->clearCart($user, '');
+
+            app(NotificationService::class)->notifyAdmins(
+                type: 'new_order',
+                title: 'Pesanan Baru Masuk',
+                message: "Pesanan #{$order->code} dari {$user->name} sebesar Rp ".number_format($total, 0, ',', '.').'.',
+                actionUrl: "/admin/pesanan/{$order->id}",
+                senderId: $user->id,
+            );
 
             return $order;
         });

@@ -9,6 +9,7 @@ use App\Models\MemberInvoice;
 use App\Models\MemberReviewLog;
 use App\Models\MembershipFeeItem;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Support\Brand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -96,6 +97,15 @@ class PassInitialVerification
             } catch (\Throwable $e) {
                 report($e);
             }
+
+            app(NotificationService::class)->notifyUser(
+                user: $user,
+                type: 'verification',
+                title: 'Verifikasi Awal Disetujui',
+                message: 'Berkas pendaftaran Anda lolos verifikasi awal. Silakan lanjutkan ke tahap pembayaran administrasi.',
+                actionUrl: '/daftar-anggota',
+                senderId: $admin->id,
+            );
 
             return $user->fresh();
         });

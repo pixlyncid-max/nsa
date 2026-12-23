@@ -8,6 +8,7 @@ use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Models\Page;
 use App\Models\Setting;
+use App\Services\NotificationService;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
 use Illuminate\Http\RedirectResponse;
@@ -170,6 +171,13 @@ class ContactController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Failed to send contact message email: '.$e->getMessage());
         }
+
+        app(NotificationService::class)->notifyAdmins(
+            type: 'contact_message',
+            title: 'Pesan Kontak Baru',
+            message: "{$contactMessage->name} mengirim pesan ({$contactMessage->topic}).",
+            actionUrl: '/admin/pesan',
+        );
 
         return back()->with('success', "Terima kasih, pesan Anda berhasil dikirim ke sekretariat {$short}. Kami akan merespons pertanyaan Anda sesegera mungkin.");
     }
