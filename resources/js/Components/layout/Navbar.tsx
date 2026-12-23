@@ -146,6 +146,7 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
     const isReviewActive = isActivePath(url, '/tinjau-kami');
     const isMoreActive =
         moreOpen ||
+        isReviewActive ||
         isActivePath(url, '/organisasi') ||
         isActivePath(url, '/produk') ||
         isActivePath(url, '/kemitraan');
@@ -498,7 +499,7 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                 aria-label={t('global.nav.aria_main')}
                 className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(1,41,84,0.08)] lg:hidden"
             >
-                <div className="grid h-16 grid-cols-5 items-center">
+                <div className="grid h-16 grid-cols-4 items-center">
                     <Link
                         href={lp('/')}
                         className={cx(
@@ -541,20 +542,6 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                     >
                         <Newspaper className="h-5 w-5" strokeWidth={2} />
                         <span>{t('global.nav.articles')}</span>
-                    </Link>
-
-                    <Link
-                        href={lr('review.programs')}
-                        className={cx(
-                            'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                            focusRing,
-                            isReviewActive
-                                ? 'text-ocean'
-                                : 'text-slate hover:text-navy'
-                        )}
-                    >
-                        <ClipboardCheck className="h-5 w-5" strokeWidth={2} />
-                        <span className="truncate px-1">{t('global.nav.review')}</span>
                     </Link>
 
                     <button
