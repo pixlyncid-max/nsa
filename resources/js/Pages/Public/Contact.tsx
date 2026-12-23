@@ -644,16 +644,32 @@ export default function Contact({ contactInfo, faqs = [] }: ContactProps) {
                                     />
                                 </div>
 
-                                <div className="pt-2">
+                                <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                                     <Button
                                         type="submit"
                                         loading={processing}
                                         size="lg"
-                                        className="w-full justify-center font-bold"
+                                        className="w-full flex-1 justify-center font-bold"
                                     >
                                         <Send className="mr-2 h-4 w-4" />
                                         {t('contact.form.submit')}
                                     </Button>
+                                    <a
+                                        href={whatsappUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={cx(
+                                            'inline-flex min-h-[48px] w-full flex-1 items-center justify-center gap-2 rounded-control bg-[#15803d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#166534]',
+                                            focusRing
+                                        )}
+                                    >
+                                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                                        <span>
+                                            {isEn
+                                                ? 'Chat via WhatsApp'
+                                                : 'Chat ke WhatsApp'}
+                                        </span>
+                                    </a>
                                 </div>
                             </form>
                         </div>
