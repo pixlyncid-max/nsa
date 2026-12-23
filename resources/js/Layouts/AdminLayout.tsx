@@ -26,6 +26,7 @@ import {
     Settings,
     ShieldAlert,
     ShoppingBag,
+    UserCheck,
     Users,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -44,6 +45,11 @@ const mainSections: SidebarSection[] = [
                 label: 'Verifikasi Anggota',
                 href: '/admin/anggota',
                 icon: Users,
+            },
+            {
+                label: 'Data Anggota',
+                href: '/admin/data-anggota',
+                icon: UserCheck,
             },
             {
                 label: 'Katalog Produk',

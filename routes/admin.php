@@ -51,6 +51,15 @@ Route::prefix('anggota')->name('members.')->group(function () {
 });
 
 // ========================================================
+// Modul Data Anggota (Anggota Disetujui & Perubahan Data)
+// ========================================================
+Route::prefix('data-anggota')->name('approved-members.')->group(function () {
+    Route::get('/', [MemberController::class, 'approvedIndex'])->name('index');
+    Route::post('/perubahan-data/{changeRequest}/setujui', [MemberController::class, 'approveChangeRequest'])->name('changeRequests.approve');
+    Route::post('/perubahan-data/{changeRequest}/tolak', [MemberController::class, 'rejectChangeRequest'])->name('changeRequests.reject');
+});
+
+// ========================================================
 // Modul Produk & Kategori
 // ========================================================
 Route::resource('kategori-produk', ProductCategoryController::class)

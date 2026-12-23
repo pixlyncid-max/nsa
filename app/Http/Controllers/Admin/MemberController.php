@@ -12,6 +12,8 @@ use App\Enums\ProgramCategory;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\MemberChangeRequest;
+use App\Models\MemberReviewLog;
 use App\Models\MembershipPlan;
 use App\Models\Province;
 use App\Models\Regency;
@@ -19,6 +21,7 @@ use App\Models\User;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
@@ -42,7 +45,7 @@ class MemberController extends Controller
                 'business.regency',
                 'application.membershipPlan',
                 'application.membershipType',
-                'application.businesses',
+                'application.businesses.legalDocuments',
                 'application.locations.province',
                 'application.locations.regency',
             ]);
@@ -58,6 +61,9 @@ class MemberController extends Controller
                         $bq->where('name', 'like', "%{$search}%")
                             ->orWhere('business_name', 'like', "%{$search}%")
                             ->orWhere('nib', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('application.businesses.legalDocuments', function ($lq) use ($search) {
+                        $lq->where('number', 'like', "%{$search}%");
                     });
             });
         }
@@ -128,7 +134,7 @@ class MemberController extends Controller
                 'membership_status' => $u->membership_status instanceof MembershipStatus ? $u->membership_status->value : (string) $u->membership_status,
                 'member_number' => $u->member_number,
                 'business_name' => $u->application?->businesses?->first()?->name ?? $u->business?->name ?? $u->business?->business_name ?? '-',
-                'nib' => $u->application?->businesses?->first()?->nib ?? $u->business?->nib ?? '-',
+                'nib' => $this->resolveMemberNib($u),
                 'province' => $u->application?->locations?->firstWhere('kind', 'business')?->province?->name ?? $u->application?->locations?->firstWhere('kind', 'domicile')?->province?->name ?? $u->business?->province?->name ?? '-',
                 'regency' => $u->application?->locations?->firstWhere('kind', 'business')?->regency?->name ?? $u->application?->locations?->firstWhere('kind', 'domicile')?->regency?->name ?? $u->business?->regency?->name ?? '-',
                 'membership_type' => $u->application?->membershipType?->name ?? $u->application?->membershipPlan?->name ?? '-',
@@ -543,7 +549,7 @@ class MemberController extends Controller
                 'business.regency',
                 'application.membershipPlan',
                 'application.membershipType',
-                'application.businesses',
+                'application.businesses.legalDocuments',
                 'application.locations.province',
                 'application.locations.regency',
             ]);
@@ -572,6 +578,9 @@ class MemberController extends Controller
                         $bq->where('name', 'like', "%{$search}%")
                             ->orWhere('business_name', 'like', "%{$search}%")
                             ->orWhere('nib', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('application.businesses.legalDocuments', function ($lq) use ($search) {
+                        $lq->where('number', 'like', "%{$search}%");
                     });
             });
         }
@@ -610,7 +619,7 @@ class MemberController extends Controller
                         $statusVal,
                         $m->application?->membershipPlan?->name ?? 'Anggota Reguler',
                         $m->business?->name ?? $m->business?->business_name ?? '-',
-                        $m->business?->nib ?? '-',
+                        $this->resolveMemberNib($m),
                         $m->business?->business_scale ?? '-',
                         $m->business?->province?->name ?? '-',
                         $m->business?->regency?->name ?? '-',
@@ -644,5 +653,296 @@ class MemberController extends Controller
         $member->delete();
 
         return redirect()->route('admin.members.index')->with('success', "Akun {$name} berhasil dihapus permanen.");
+    }
+
+    /**
+     * Tampilkan Data Anggota yang telah disetujui beserta permohonan perubahan data penting.
+     */
+    public function approvedIndex(Request $request): Response
+    {
+        Gate::authorize('verifyMember', User::class);
+
+        $query = User::query()
+            ->where('role', Role::User)
+            ->where('membership_status', MembershipStatus::Approved)
+            ->with([
+                'profile',
+                'business.province',
+                'business.regency',
+                'application.membershipPlan',
+                'application.membershipType',
+                'application.businesses.legalDocuments',
+                'application.locations.province',
+                'application.locations.regency',
+                'changeRequests' => fn ($q) => $q->latest(),
+            ]);
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('member_number', 'like', "%{$search}%")
+                    ->orWhereHas('business', function ($bq) use ($search) {
+                        $bq->where('name', 'like', "%{$search}%")
+                            ->orWhere('business_name', 'like', "%{$search}%")
+                            ->orWhere('nib', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('application.businesses.legalDocuments', function ($lq) use ($search) {
+                        $lq->where('number', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($provinceId = $request->input('province_id')) {
+            $query->where(function ($pq) use ($provinceId) {
+                $pq->whereHas('business', fn ($bq) => $bq->where('province_id', $provinceId))
+                    ->orWhereHas('application.locations', fn ($lq) => $lq->where('province_id', $provinceId));
+            });
+        }
+
+        if ($membershipType = $request->input('membership_type')) {
+            $query->whereHas('application', function ($aq) use ($membershipType) {
+                if (is_numeric($membershipType)) {
+                    $aq->where('membership_plan_id', $membershipType);
+                } else {
+                    $aq->whereHas('membershipPlan', fn ($pq) => $pq->where('slug', $membershipType));
+                }
+            });
+        }
+
+        $sort = $request->input('sort', 'newest');
+        match ($sort) {
+            'oldest' => $query->oldest(),
+            'name_asc' => $query->orderBy('name', 'asc'),
+            'name_desc' => $query->orderBy('name', 'desc'),
+            default => $query->latest(),
+        };
+
+        $members = $query->paginate(15)->withQueryString()->through(function (User $u) {
+            $pendingChanges = $u->changeRequests->where('status', 'pending')->count();
+
+            return [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'phone' => $u->phone,
+                'member_number' => $u->member_number,
+                'business_name' => $u->application?->businesses?->first()?->name ?? $u->business?->name ?? $u->business?->business_name ?? '-',
+                'nib' => $this->resolveMemberNib($u),
+                'province' => $u->application?->locations?->firstWhere('kind', 'business')?->province?->name ?? $u->application?->locations?->firstWhere('kind', 'domicile')?->province?->name ?? $u->business?->province?->name ?? '-',
+                'regency' => $u->application?->locations?->firstWhere('kind', 'business')?->regency?->name ?? $u->application?->locations?->firstWhere('kind', 'domicile')?->regency?->name ?? $u->business?->regency?->name ?? '-',
+                'membership_type' => $u->application?->membershipType?->name ?? $u->application?->membershipPlan?->name ?? '-',
+                'approved_at' => $u->application?->approved_at?->format('d/m/Y H:i') ?? $u->updated_at?->format('d/m/Y H:i'),
+                'pending_changes_count' => $pendingChanges,
+            ];
+        });
+
+        $changeRequests = MemberChangeRequest::query()
+            ->with(['user:id,name,email,member_number,membership_status', 'admin:id,name'])
+            ->whereHas('user', fn ($uq) => $uq->where('role', Role::User)->where('membership_status', MembershipStatus::Approved))
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest()
+            ->take(100)
+            ->get()
+            ->map(fn (MemberChangeRequest $cr) => [
+                'id' => $cr->id,
+                'user_id' => $cr->user_id,
+                'user_name' => $cr->user?->name ?? '-',
+                'user_email' => $cr->user?->email ?? '-',
+                'member_number' => $cr->user?->member_number ?? '-',
+                'field' => $cr->field,
+                'field_label' => $this->changeFieldLabel($cr->field),
+                'old_value' => $cr->old_value,
+                'new_value' => $cr->new_value,
+                'reason' => $cr->reason,
+                'status' => $cr->status,
+                'admin_name' => $cr->admin?->name,
+                'admin_note' => $cr->admin_note,
+                'created_at' => $cr->created_at?->format('d/m/Y H:i'),
+                'reviewed_at' => $cr->reviewed_at?->format('d/m/Y H:i'),
+            ]);
+
+        $pendingChangeCount = MemberChangeRequest::query()
+            ->where('status', 'pending')
+            ->whereHas('user', fn ($uq) => $uq->where('role', Role::User)->where('membership_status', MembershipStatus::Approved))
+            ->count();
+
+        $approvedCount = User::where('role', Role::User)
+            ->where('membership_status', MembershipStatus::Approved)
+            ->count();
+
+        return Inertia::render('Admin/Members/Approved', [
+            'members' => $members,
+            'changeRequests' => $changeRequests,
+            'approvedCount' => $approvedCount,
+            'pendingChangeCount' => $pendingChangeCount,
+            'filters' => [
+                'tab' => $request->input('tab', 'members'),
+                'search' => $request->input('search', ''),
+                'province_id' => $request->input('province_id', ''),
+                'membership_type' => $request->input('membership_type', ''),
+                'sort' => $sort,
+            ],
+            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'membershipPlans' => MembershipPlan::where('is_active', true)->orderBy('order')->get(['id', 'name', 'slug']),
+        ]);
+    }
+
+    /**
+     * Setujui permohonan perubahan data penting anggota dan terapkan ke data utama.
+     */
+    public function approveChangeRequest(Request $request, MemberChangeRequest $changeRequest): RedirectResponse
+    {
+        Gate::authorize('verifyMember', User::class);
+
+        if ($changeRequest->status !== 'pending') {
+            return back()->with('error', 'Permohonan perubahan data ini sudah diproses sebelumnya.');
+        }
+
+        $validated = $request->validate([
+            'admin_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $member = $changeRequest->user()->with(['profile', 'application.identity'])->firstOrFail();
+
+        DB::transaction(function () use ($changeRequest, $member, $validated, $request) {
+            $newValue = $changeRequest->new_value;
+
+            match ($changeRequest->field) {
+                'name' => (function () use ($member, $newValue) {
+                    $member->update(['name' => $newValue]);
+                    $member->application?->identity?->update(['full_name' => $newValue]);
+                })(),
+                'nationality' => $member->application?->identity?->update(['nationality' => strtolower($newValue)]),
+                'membership_category' => $member->application?->update(['membership_category' => $newValue]),
+                'nik' => (function () use ($member, $newValue) {
+                    $member->profile?->update(['nik' => $newValue]);
+                    $member->application?->identity?->update(['nik' => $newValue]);
+                })(),
+                'passport_number' => $member->application?->identity?->update(['passport_number' => $newValue]),
+                default => null,
+            };
+
+            $changeRequest->update([
+                'status' => 'approved',
+                'admin_id' => $request->user()->id,
+                'admin_note' => $validated['admin_note'] ?? null,
+                'reviewed_at' => now(),
+            ]);
+
+            $fieldLabel = $this->changeFieldLabel($changeRequest->field);
+            MemberReviewLog::create([
+                'user_id' => $member->id,
+                'admin_id' => $request->user()->id,
+                'action' => 'change_request_approved',
+                'note' => "Perubahan {$fieldLabel} disetujui: {$changeRequest->old_value} -> {$newValue}",
+            ]);
+
+            ActivityLog::log(
+                action: 'approve_member_change_request',
+                subject: "Menyetujui perubahan {$fieldLabel} untuk anggota #{$member->id} ({$member->name})",
+                meta: [
+                    'change_request_id' => $changeRequest->id,
+                    'field' => $changeRequest->field,
+                    'old_value' => $changeRequest->old_value,
+                    'new_value' => $newValue,
+                ],
+                userId: $request->user()->id,
+            );
+        });
+
+        return back()->with('success', 'Permohonan perubahan data berhasil disetujui dan diterapkan.');
+    }
+
+    /**
+     * Tolak permohonan perubahan data penting anggota.
+     */
+    public function rejectChangeRequest(Request $request, MemberChangeRequest $changeRequest): RedirectResponse
+    {
+        Gate::authorize('verifyMember', User::class);
+
+        if ($changeRequest->status !== 'pending') {
+            return back()->with('error', 'Permohonan perubahan data ini sudah diproses sebelumnya.');
+        }
+
+        $validated = $request->validate([
+            'admin_note' => ['required', 'string', 'min:3', 'max:500'],
+        ], [
+            'admin_note.required' => 'Alasan penolakan wajib diisi.',
+            'admin_note.min' => 'Alasan penolakan minimal 3 karakter.',
+        ]);
+
+        $member = $changeRequest->user()->firstOrFail();
+
+        DB::transaction(function () use ($changeRequest, $member, $validated, $request) {
+            $changeRequest->update([
+                'status' => 'rejected',
+                'admin_id' => $request->user()->id,
+                'admin_note' => $validated['admin_note'],
+                'reviewed_at' => now(),
+            ]);
+
+            $fieldLabel = $this->changeFieldLabel($changeRequest->field);
+            MemberReviewLog::create([
+                'user_id' => $member->id,
+                'admin_id' => $request->user()->id,
+                'action' => 'change_request_rejected',
+                'note' => "Perubahan {$fieldLabel} ditolak: {$validated['admin_note']}",
+            ]);
+
+            ActivityLog::log(
+                action: 'reject_member_change_request',
+                subject: "Menolak perubahan {$fieldLabel} untuk anggota #{$member->id} ({$member->name})",
+                meta: [
+                    'change_request_id' => $changeRequest->id,
+                    'field' => $changeRequest->field,
+                    'admin_note' => $validated['admin_note'],
+                ],
+                userId: $request->user()->id,
+            );
+        });
+
+        return back()->with('success', 'Permohonan perubahan data telah ditolak.');
+    }
+
+    /**
+     * Ambil NIB anggota dari profil usaha lama maupun dokumen legalitas pendaftaran.
+     */
+    private function resolveMemberNib(User $user): string
+    {
+        if (! empty($user->business?->nib)) {
+            return (string) $user->business->nib;
+        }
+
+        $businesses = $user->application?->businesses;
+        if ($businesses) {
+            foreach ($businesses as $business) {
+                $nibDoc = $business->legalDocuments?->first(function ($doc) {
+                    $type = strtolower((string) $doc->type);
+                    $label = strtolower((string) $doc->label);
+
+                    return $type === 'nib' || str_contains($label, 'nib');
+                });
+
+                if ($nibDoc && ! empty($nibDoc->number)) {
+                    return (string) $nibDoc->number;
+                }
+            }
+        }
+
+        return '-';
+    }
+
+    private function changeFieldLabel(string $field): string
+    {
+        return match ($field) {
+            'name' => 'Nama Lengkap',
+            'nationality' => 'Kewarganegaraan',
+            'membership_category' => 'Kategori Keanggotaan',
+            'nik' => 'Nomor Induk Kependudukan (NIK)',
+            'passport_number' => 'Nomor Paspor',
+            default => ucfirst($field),
+        };
     }
 }

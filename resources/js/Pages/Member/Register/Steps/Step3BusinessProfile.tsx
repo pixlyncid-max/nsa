@@ -6,7 +6,6 @@ import {
     Clock, 
     FileSpreadsheet, 
     ShieldCheck, 
-    HelpCircle, 
     CheckSquare, 
     Square, 
     Layers 
@@ -33,13 +32,6 @@ interface Step3Props {
     [key: string]: any;
 }
 
-const SCALE_DESCRIPTIONS: Record<string, string> = {
-    Mikro: 'Modal usaha / kekayaan bersih s.d. Rp 1 Miliar (di luar tanah & bangunan) atau hasil penjualan tahunan s.d. Rp 2 Miliar.',
-    Kecil: 'Modal usaha Rp 1 Miliar - Rp 5 Miliar atau hasil penjualan tahunan Rp 2 Miliar - Rp 15 Miliar.',
-    Menengah: 'Modal usaha Rp 5 Miliar - Rp 10 Miliar atau hasil penjualan tahunan Rp 15 Miliar - Rp 50 Miliar.',
-    Besar: 'Modal usaha lebih dari Rp 10 Miliar atau hasil penjualan tahunan lebih dari Rp 50 Miliar.',
-};
-
 export default function Step3BusinessProfile({
     data = {},
     onChange,
@@ -48,8 +40,6 @@ export default function Step3BusinessProfile({
     application = {},
     requiredLegalities = {},
 }: Step3Props) {
-    const [activeScaleTooltip, setActiveScaleTooltip] = useState<string | null>(null);
-
     const hasNoBusiness = Boolean(data.has_no_business);
     const selectedCategory = draft['kategori-keanggotaan']?.membership_category 
         || application?.membership_category 
@@ -251,17 +241,6 @@ export default function Step3BusinessProfile({
                                             <p className="text-xs text-danger mt-1">{errors.scale}</p>
                                         )}
                                     </div>
-                                </div>
-
-                                {/* Tooltip / Penjelasan Kriteria Skala */}
-                                <div className="p-3 rounded-xl bg-muted/40 border border-border/50 text-[11px] text-muted-foreground space-y-1">
-                                    <div className="flex items-center gap-1.5 font-medium text-foreground">
-                                        <HelpCircle className="w-3.5 h-3.5 text-primary" />
-                                        <span>Kriteria Skala ({data.scale || 'Mikro'}):</span>
-                                    </div>
-                                    <p className="leading-relaxed">
-                                        {SCALE_DESCRIPTIONS[data.scale || 'Mikro']}
-                                    </p>
                                 </div>
 
                                 {/* Informasi Dasar Operasional */}
