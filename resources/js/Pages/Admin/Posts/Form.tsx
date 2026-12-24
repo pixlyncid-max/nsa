@@ -54,6 +54,18 @@ export default function PostForm({ post, categories }: PostFormProps) {
     const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+            setErrors((prev) => ({
+                ...prev,
+                cover: 'Ukuran foto sampul maksimal 5MB.',
+            }));
+            e.target.value = '';
+            return;
+        }
+        setErrors((prev) => {
+            const { cover: _, ...rest } = prev;
+            return rest;
+        });
         setCoverFile(file);
         setCoverPreview(URL.createObjectURL(file));
     };
@@ -112,6 +124,20 @@ export default function PostForm({ post, categories }: PostFormProps) {
                     </Link>
                 </div>
 
+                {Object.keys(errors).length > 0 && (
+                    <div
+                        role="alert"
+                        className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+                    >
+                        <p className="font-semibold">Gagal menyimpan publikasi. Periksa kembali isian berikut:</p>
+                        <ul className="mt-1 list-disc pl-5 text-xs">
+                            {Object.entries(errors).map(([field, msg]) => (
+                                <li key={field}>{msg}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Kolom Kiri (2 Kolom): Isi Konten */}
                     <div className="space-y-6 lg:col-span-2">
@@ -130,6 +156,7 @@ export default function PostForm({ post, categories }: PostFormProps) {
                                 placeholder="Tulis 1-2 kalimat pengantar singkat untuk kartu daftar artikel..."
                                 value={excerpt}
                                 onChange={(e) => setExcerpt(e.target.value)}
+                                error={errors.excerpt}
                                 rows={2}
                             />
 
@@ -232,6 +259,7 @@ export default function PostForm({ post, categories }: PostFormProps) {
                                     type="datetime-local"
                                     value={publishedAt}
                                     onChange={(e) => setPublishedAt(e.target.value)}
+                                    error={errors.published_at}
                                 />
                             )}
 
@@ -268,6 +296,11 @@ export default function PostForm({ post, categories }: PostFormProps) {
                                     />
                                 </label>
                                 <p className="mt-1 text-[11px] text-slate">Maksimal 5MB (JPG, PNG, atau WebP)</p>
+                                {errors.cover && (
+                                    <p className="mt-1 text-xs font-medium text-danger" role="alert">
+                                        {errors.cover}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="pt-4 border-t border-line">
