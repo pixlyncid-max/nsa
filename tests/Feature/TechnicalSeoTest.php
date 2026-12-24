@@ -35,7 +35,7 @@ class TechnicalSeoTest extends TestCase
         // Versi Indonesia tetap index, follow dengan self-canonical dan tanpa hreflang="en"
         $idRes = $this->withoutVite()->get('https://nsa.or.id/berita/'.$news->slug.'?utm_source=wa&fbclid=xyz');
         $idRes->assertOk();
-        $idRes->assertSee('<meta name="robots" content="index, follow">', false);
+        $idRes->assertSee('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">', false);
         $idRes->assertSee('<link rel="canonical" href="https://nsa.or.id/berita/'.$news->slug.'">', false);
         $idRes->assertDontSee('hreflang="en"', false);
         $this->assertSame(1, substr_count($idRes->getContent(), 'rel="canonical"'));
@@ -97,7 +97,7 @@ class TechnicalSeoTest extends TestCase
         // Versi ID: index, follow + self-canonical + reciprocal hreflang
         $idRes = $this->withoutVite()->get('https://nsa.or.id/berita/'.$news->slug);
         $idRes->assertOk();
-        $idRes->assertSee('<meta name="robots" content="index, follow">', false);
+        $idRes->assertSee('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">', false);
         $idRes->assertSee('<link rel="canonical" href="https://nsa.or.id/berita/'.$news->slug.'">', false);
         $idRes->assertSee('<link rel="alternate" hreflang="id" href="https://nsa.or.id/berita/'.$news->slug.'">', false);
         $idRes->assertSee('<link rel="alternate" hreflang="en" href="https://nsa.or.id/en/berita/'.$news->slug.'">', false);
@@ -107,7 +107,7 @@ class TechnicalSeoTest extends TestCase
         $enRes = $this->withoutVite()->get('https://nsa.or.id/en/berita/'.$news->slug);
         $enRes->assertOk();
         $enRes->assertSee('<html lang="en">', false);
-        $enRes->assertSee('<meta name="robots" content="index, follow">', false);
+        $enRes->assertSee('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">', false);
         $enRes->assertSee('<link rel="canonical" href="https://nsa.or.id/en/berita/'.$news->slug.'">', false);
         $enRes->assertSee('<link rel="alternate" hreflang="id" href="https://nsa.or.id/berita/'.$news->slug.'">', false);
         $enRes->assertSee('<link rel="alternate" hreflang="en" href="https://nsa.or.id/en/berita/'.$news->slug.'">', false);
@@ -327,7 +327,7 @@ class TechnicalSeoTest extends TestCase
                     $this->assertStringNotContainsStringIgnoringCase('noindex', $xRobots);
 
                     $html = $pageRes->getContent();
-                    $this->assertStringContainsString('<meta name="robots" content="index, follow">', $html);
+                    $this->assertStringContainsString('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">', $html);
                     $this->assertStringContainsString('<link rel="canonical" href="'.$loc.'">', $html);
                     $this->assertStringNotContainsString('www.nsa.or.id', $html);
 

@@ -19,6 +19,118 @@ use Illuminate\Support\Carbon;
 
 class SitemapController extends Controller
 {
+    private const NEWS_SITEMAP_LIMIT = 1000;
+
+    private const NEWS_PUBLICATION_NAME = 'Nusantara Sustainable Aquatic';
+
+    /**
+     * Hasilkan Google News Sitemap (/news-sitemap.xml) untuk berita terbit 48 jam terakhir.
+     * Otomatis memecah menjadi sitemapindex (/news-sitemap-{page}.xml) jika entri melebihi 1.000.
+     */
+    public function newsSitemap(?int $page = null): Response
+    {
+        $baseUrl = $this->resolveBaseUrl();
+        $now = now();
+        $cutoff = $now->copy()->subHours(48);
+
+        $posts = Post::query()
+            ->where('type', PostType::News)
+            ->visiblePublicly()
+            ->whereNotNull('published_at')
+            ->where('published_at', '>=', $cutoff)
+            ->where('published_at', '<=', $now)
+            ->withLocale('en')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get(['id', 'slug', 'type', 'content_language', 'title', 'body', 'published_at', 'updated_at']);
+
+        $entries = [];
+        foreach ($posts as $post) {
+            if (! $post->published_at) {
+                continue;
+            }
+
+            $pubDate = $post->published_at->copy()->timezone('Asia/Makassar')->toAtomString();
+            $primaryLang = in_array($post->content_language, ['id', 'en'], true)
+                ? (string) $post->content_language
+                : 'id';
+
+            $entries[] = [
+                'loc' => $baseUrl.'/berita/'.$post->slug,
+                'language' => $primaryLang,
+                'publication_date' => $pubDate,
+                'title' => (string) $post->title,
+            ];
+
+            if ($primaryLang === 'id' && $post->hasCompleteTranslation('en', ['title', 'body'])) {
+                $enTitle = (string) ($post->tr('title', 'en') ?? '');
+                if (trim($enTitle) !== '') {
+                    $entries[] = [
+                        'loc' => $baseUrl.'/en/berita/'.$post->slug,
+                        'language' => 'en',
+                        'publication_date' => $pubDate,
+                        'title' => $enTitle,
+                    ];
+                }
+            }
+        }
+
+        $totalEntries = count($entries);
+        $totalPages = max(1, (int) ceil($totalEntries / self::NEWS_SITEMAP_LIMIT));
+
+        if ($page === null && $totalEntries > self::NEWS_SITEMAP_LIMIT) {
+            $xml = '<?xml version="1.0" encoding="UTF-8"?>';
+            $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            for ($i = 1; $i <= $totalPages; $i++) {
+                $slice = array_slice($entries, ($i - 1) * self::NEWS_SITEMAP_LIMIT, self::NEWS_SITEMAP_LIMIT);
+                $latestPub = $slice[0]['publication_date'] ?? null;
+                $xml .= '<sitemap>';
+                $xml .= '<loc>'.htmlspecialchars($baseUrl."/news-sitemap-{$i}.xml", ENT_XML1 | ENT_QUOTES, 'UTF-8').'</loc>';
+                if ($latestPub !== null) {
+                    $xml .= '<lastmod>'.$latestPub.'</lastmod>';
+                }
+                $xml .= '</sitemap>';
+            }
+            $xml .= '</sitemapindex>';
+
+            return response($xml, 200, [
+                'Content-Type' => 'application/xml; charset=UTF-8',
+                'Cache-Control' => 'no-cache, must-revalidate',
+            ]);
+        }
+
+        $targetPage = $page ?? 1;
+        if ($targetPage < 1 || ($page !== null && $targetPage > $totalPages)) {
+            abort(404);
+        }
+
+        $slice = array_slice($entries, ($targetPage - 1) * self::NEWS_SITEMAP_LIMIT, self::NEWS_SITEMAP_LIMIT);
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>';
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">';
+
+        foreach ($slice as $entry) {
+            $xml .= '<url>';
+            $xml .= '<loc>'.htmlspecialchars($entry['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8').'</loc>';
+            $xml .= '<news:news>';
+            $xml .= '<news:publication>';
+            $xml .= '<news:name>'.htmlspecialchars(self::NEWS_PUBLICATION_NAME, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</news:name>';
+            $xml .= '<news:language>'.htmlspecialchars($entry['language'], ENT_XML1 | ENT_QUOTES, 'UTF-8').'</news:language>';
+            $xml .= '</news:publication>';
+            $xml .= '<news:publication_date>'.$entry['publication_date'].'</news:publication_date>';
+            $xml .= '<news:title>'.htmlspecialchars($entry['title'], ENT_XML1 | ENT_QUOTES, 'UTF-8').'</news:title>';
+            $xml .= '</news:news>';
+            $xml .= '</url>';
+        }
+
+        $xml .= '</urlset>';
+
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'no-cache, must-revalidate',
+        ]);
+    }
+
     /**
      * Hasilkan sitemap_index.xml yang menunjuk ke sub-sitemap halaman, artikel/berita, dan produk.
      */

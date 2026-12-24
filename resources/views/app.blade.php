@@ -62,6 +62,12 @@
         'logo' => $siteOrigin.'/images/brand/logo-navbar@3x.png',
     ];
     $pageSchema = is_array($seoData['schema'] ?? null) ? $seoData['schema'] : null;
+    $pageSchemas = [];
+    if ($pageSchema !== null) {
+        $pageSchemas = array_is_list($pageSchema) ? $pageSchema : [$pageSchema];
+    }
+    $articleMeta = is_array($seoData['article_meta'] ?? null) ? $seoData['article_meta'] : null;
+    $seoImageAlt = (string) ($seoData['image_alt'] ?? $seoTitle);
     $noscriptArticle = is_array($seoData['noscript'] ?? null) ? $seoData['noscript'] : null;
     $ssrFallback = is_array($seoData['ssr'] ?? null) ? $seoData['ssr'] : null;
     $forceNoindex = (bool) ($seoData['noindex'] ?? false);
@@ -71,7 +77,7 @@
         ? 'noindex, nofollow'
         : ($forceNoindex
             ? ($forceNofollow ? 'noindex, nofollow' : 'noindex, follow')
-            : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow'));
+            : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}">
@@ -109,13 +115,33 @@
                 @endif
                 <meta property="og:image:width" content="{{ $seoImageWidth }}">
                 <meta property="og:image:height" content="{{ $seoImageHeight }}">
-                <meta property="og:image:alt" content="{{ $seoTitle }}">
+                <meta property="og:image:alt" content="{{ $seoImageAlt }}">
+            @endif
+            @if ($seoType === 'article' && $articleMeta)
+                @if (! empty($articleMeta['published_time']))
+                    <meta property="article:published_time" content="{{ $articleMeta['published_time'] }}">
+                @endif
+                @if (! empty($articleMeta['modified_time']))
+                    <meta property="article:modified_time" content="{{ $articleMeta['modified_time'] }}">
+                @endif
+                @if (! empty($articleMeta['author']))
+                    <meta property="article:author" content="{{ $articleMeta['author'] }}">
+                @endif
+                @if (! empty($articleMeta['section']))
+                    <meta property="article:section" content="{{ $articleMeta['section'] }}">
+                @endif
+                @if (! empty($articleMeta['tags']) && is_array($articleMeta['tags']))
+                    @foreach ($articleMeta['tags'] as $tagItem)
+                        <meta property="article:tag" content="{{ $tagItem }}">
+                    @endforeach
+                @endif
             @endif
             <meta name="twitter:card" content="{{ $seoImage ? 'summary_large_image' : 'summary' }}">
             <meta name="twitter:title" content="{{ $seoTitle }}">
             <meta name="twitter:description" content="{{ $seoDescription }}">
             @if ($seoImage)
                 <meta name="twitter:image" content="{{ $seoImage }}">
+                <meta name="twitter:image:alt" content="{{ $seoImageAlt }}">
             @endif
         @endif
 
@@ -135,9 +161,9 @@
 
         @if (! $isNonIndexableArea)
             <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-            @if ($pageSchema)
-                <script type="application/ld+json">{!! json_encode($pageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-            @endif
+            @foreach ($pageSchemas as $schemaItem)
+                <script type="application/ld+json">{!! json_encode($schemaItem, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+            @endforeach
         @endif
 
         <!-- Google Fonts: Bricolage Grotesque & Plus Jakarta Sans -->

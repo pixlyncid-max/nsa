@@ -134,12 +134,16 @@ Route::get('/tinjau-kami/laporan-keuangan/detail-unduh/{financialReport}', [Revi
     ->middleware(['auth', 'signed', 'throttle:30,1'])
     ->name('review.financial_reports.download_detail');
 
-// Sitemap XML (memuat sitemap_index.xml, sitemap.xml gabungan, dan sub-sitemap per kategori)
+// Sitemap XML (memuat sitemap_index.xml, sitemap.xml gabungan, sub-sitemap per kategori, dan news-sitemap.xml)
 Route::get('/sitemap_index.xml', [SitemapController::class, 'sitemapIndex'])->name('sitemap.index');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages'])->name('sitemap.pages');
 Route::get('/sitemap-posts.xml', [SitemapController::class, 'posts'])->name('sitemap.posts');
 Route::get('/sitemap-products.xml', [SitemapController::class, 'products'])->name('sitemap.products');
+Route::get('/news-sitemap.xml', [SitemapController::class, 'newsSitemap'])->name('sitemap.news');
+Route::get('/news-sitemap-{page}.xml', [SitemapController::class, 'newsSitemap'])
+    ->whereNumber('page')
+    ->name('sitemap.news.page');
 
 // API Wilayah Indonesia (Cascading)
 Route::get('/api/wilayah/{level}', [RegionController::class, 'wilayah'])

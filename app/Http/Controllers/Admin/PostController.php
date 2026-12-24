@@ -75,20 +75,34 @@ class PostController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
             'type' => ['required', 'in:news,article'],
+            'content_language' => ['nullable', 'in:id,en'],
             'category_id' => ['nullable', 'exists:post_categories,id'],
+            'tags' => ['nullable', 'string', 'max:500'],
             'publisher_name' => ['nullable', 'string', 'max:150'],
+            'source_name' => ['nullable', 'string', 'max:255'],
+            'source_url' => ['nullable', 'url', 'max:500'],
             'excerpt' => ['nullable', 'string', 'max:500'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
             'cover' => ['nullable', 'image', 'max:5120'],
+            'cover_alt' => ['nullable', 'string', 'max:255'],
+            'cover_caption' => ['nullable', 'string', 'max:500'],
+            'cover_credit' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['nullable', 'date'],
         ]);
 
-        $slug = Str::slug($validated['title']);
+        $baseSlug = Str::slug(filled($validated['slug'] ?? null) ? (string) $validated['slug'] : $validated['title']);
+        if ($baseSlug === '') {
+            $baseSlug = 'pos-'.time();
+        }
+        $slug = $baseSlug;
         $counter = 1;
         while (Post::where('slug', $slug)->exists()) {
-            $slug = Str::slug($validated['title']).'-'.$counter++;
+            $slug = $baseSlug.'-'.$counter++;
         }
 
         $coverPath = null;
@@ -104,14 +118,23 @@ class PostController extends Controller
 
         $post = Post::create([
             'title' => $validated['title'],
+            'seo_title' => filled($validated['seo_title'] ?? null) ? trim((string) $validated['seo_title']) : null,
             'slug' => $slug,
             'type' => $validated['type'],
+            'content_language' => $validated['content_language'] ?? 'id',
             'category_id' => $validated['category_id'] ?? null,
+            'tags' => filled($validated['tags'] ?? null) ? trim((string) $validated['tags']) : null,
             'author_id' => $request->user()->id,
             'publisher_name' => filled($validated['publisher_name'] ?? null) ? trim((string) $validated['publisher_name']) : null,
+            'source_name' => filled($validated['source_name'] ?? null) ? trim((string) $validated['source_name']) : null,
+            'source_url' => filled($validated['source_url'] ?? null) ? trim((string) $validated['source_url']) : null,
             'excerpt' => $validated['excerpt'] ?? null,
+            'meta_description' => filled($validated['meta_description'] ?? null) ? trim((string) $validated['meta_description']) : null,
             'body' => $validated['body'],
             'cover' => $coverPath,
+            'cover_alt' => filled($validated['cover_alt'] ?? null) ? trim((string) $validated['cover_alt']) : null,
+            'cover_caption' => filled($validated['cover_caption'] ?? null) ? trim((string) $validated['cover_caption']) : null,
+            'cover_credit' => filled($validated['cover_credit'] ?? null) ? trim((string) $validated['cover_credit']) : null,
             'status' => $validated['status'],
             'published_at' => $publishedAt,
         ]);
@@ -138,13 +161,22 @@ class PostController extends Controller
             'post' => [
                 'id' => $post->id,
                 'title' => $post->title,
+                'seo_title' => $post->seo_title,
                 'slug' => $post->slug,
                 'type' => $post->type instanceof PostType ? $post->type->value : (string) $post->type,
+                'content_language' => $post->content_language ?: 'id',
                 'category_id' => $post->category_id,
+                'tags' => $post->tags,
                 'publisher_name' => $post->publisher_name,
+                'source_name' => $post->source_name,
+                'source_url' => $post->source_url,
                 'excerpt' => $post->excerpt,
+                'meta_description' => $post->meta_description,
                 'body' => $post->body,
                 'cover_url' => $post->coverUrl(),
+                'cover_alt' => $post->cover_alt,
+                'cover_caption' => $post->cover_caption,
+                'cover_credit' => $post->cover_credit,
                 'status' => $post->status,
                 'published_at' => $post->published_at?->format('Y-m-d\TH:i'),
             ],
@@ -156,15 +188,38 @@ class PostController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
             'type' => ['required', 'in:news,article'],
+            'content_language' => ['nullable', 'in:id,en'],
             'category_id' => ['nullable', 'exists:post_categories,id'],
+            'tags' => ['nullable', 'string', 'max:500'],
             'publisher_name' => ['nullable', 'string', 'max:150'],
+            'source_name' => ['nullable', 'string', 'max:255'],
+            'source_url' => ['nullable', 'url', 'max:500'],
             'excerpt' => ['nullable', 'string', 'max:500'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
             'cover' => ['nullable', 'image', 'max:5120'],
+            'cover_alt' => ['nullable', 'string', 'max:255'],
+            'cover_caption' => ['nullable', 'string', 'max:500'],
+            'cover_credit' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['nullable', 'date'],
         ]);
+
+        $slug = $post->slug;
+        if (filled($validated['slug'] ?? null)) {
+            $requestedSlug = Str::slug((string) $validated['slug']);
+            if ($requestedSlug !== '' && $requestedSlug !== $post->slug) {
+                $candidate = $requestedSlug;
+                $counter = 1;
+                while (Post::where('slug', $candidate)->where('id', '!=', $post->id)->exists()) {
+                    $candidate = $requestedSlug.'-'.$counter++;
+                }
+                $slug = $candidate;
+            }
+        }
 
         $coverPath = $post->cover;
         if ($request->hasFile('cover')) {
@@ -184,12 +239,22 @@ class PostController extends Controller
 
         $post->update([
             'title' => $validated['title'],
+            'seo_title' => filled($validated['seo_title'] ?? null) ? trim((string) $validated['seo_title']) : null,
+            'slug' => $slug,
             'type' => $validated['type'],
+            'content_language' => $validated['content_language'] ?? ($post->content_language ?: 'id'),
             'category_id' => $validated['category_id'] ?? null,
+            'tags' => filled($validated['tags'] ?? null) ? trim((string) $validated['tags']) : null,
             'publisher_name' => filled($validated['publisher_name'] ?? null) ? trim((string) $validated['publisher_name']) : null,
+            'source_name' => filled($validated['source_name'] ?? null) ? trim((string) $validated['source_name']) : null,
+            'source_url' => filled($validated['source_url'] ?? null) ? trim((string) $validated['source_url']) : null,
             'excerpt' => $validated['excerpt'] ?? null,
+            'meta_description' => filled($validated['meta_description'] ?? null) ? trim((string) $validated['meta_description']) : null,
             'body' => $validated['body'],
             'cover' => $coverPath,
+            'cover_alt' => filled($validated['cover_alt'] ?? null) ? trim((string) $validated['cover_alt']) : null,
+            'cover_caption' => filled($validated['cover_caption'] ?? null) ? trim((string) $validated['cover_caption']) : null,
+            'cover_credit' => filled($validated['cover_credit'] ?? null) ? trim((string) $validated['cover_credit']) : null,
             'status' => $validated['status'],
             'published_at' => $publishedAt,
         ]);

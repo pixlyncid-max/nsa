@@ -252,8 +252,15 @@ class PostController extends Controller
 
         $localizedTitle = (string) ($post->tr('title', $locale) ?? $post->title);
         $localizedExcerpt = (string) ($post->tr('excerpt', $locale) ?? '');
+        $rawSeoTitle = trim((string) ($post->seo_title ?? ''));
+        $seoTitle = ($rawSeoTitle !== '' ? $rawSeoTitle : $localizedTitle).' | '.Brand::shortName();
+
+        $rawMetaDesc = trim((string) ($post->meta_description ?? ''));
+        $descSource = $rawMetaDesc !== ''
+            ? $rawMetaDesc
+            : ($localizedExcerpt !== '' ? $localizedExcerpt : $localizedBody);
         $seoDescription = Str::limit(
-            trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($localizedExcerpt !== '' ? $localizedExcerpt : $localizedBody), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+            trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($descSource), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
             160
         );
 
@@ -270,21 +277,60 @@ class PostController extends Controller
                 ? $post->coverUrl()
                 : $siteOrigin.'/'.ltrim((string) $post->coverUrl(), '/'))
             : null;
+        $preparedOg = $post->coverUrl()
+            ? app(\App\Services\OpenGraphImageService::class)->prepare($post->coverUrl())
+            : null;
+        $ogImageUrl = $preparedOg
+            ? (preg_match('/^https?:\/\//i', $preparedOg['url'])
+                ? $preparedOg['url']
+                : $siteOrigin.'/'.ltrim($preparedOg['url'], '/'))
+            : null;
+        $schemaImages = array_values(array_unique(array_filter([$ogImageUrl, $absoluteCover])));
+
         $brandName = Brand::name();
-        $authorName = $post->publisher_name ?: $brandName;
+        $publisherName = trim((string) ($post->publisher_name ?? ''));
+        $isEditorialTeam = $publisherName === '' || (bool) preg_match('/^(tim\s+)?redaksi/i', $publisherName);
+        $authorSchema = $isEditorialTeam
+            ? [
+                '@type' => 'Organization',
+                'name' => $publisherName !== '' ? $publisherName : $brandName,
+                'url' => $siteOrigin,
+            ]
+            : [
+                '@type' => 'Person',
+                'name' => $publisherName,
+                'url' => $canonicalUrl,
+            ];
+        $authorName = $publisherName !== '' ? $publisherName : $brandName;
+
+        $publishedIso = ($post->published_at ?? $post->created_at)?->copy()->timezone('Asia/Makassar')->toAtomString();
+        $modifiedIso = $post->updated_at?->copy()->timezone('Asia/Makassar')->toAtomString();
+        $articleSection = $post->category?->tr('name', $locale)
+            ?? ($postType === PostType::News ? ($locale === 'en' ? 'News' : 'Berita') : ($locale === 'en' ? 'Articles' : 'Artikel'));
+        $tagList = array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) ($post->tags ?? ''))
+        ), fn (string $t) => $t !== ''));
+
+        $contentLang = ($locale === 'en' && $hasEnTranslation)
+            ? 'en'
+            : (in_array($post->content_language, ['id', 'en'], true) ? $post->content_language : 'id');
+        $inLanguage = $contentLang === 'en' ? 'en-US' : 'id-ID';
 
         $articleSchema = array_filter([
             '@context' => 'https://schema.org',
             '@type' => $postType === PostType::News ? 'NewsArticle' : 'Article',
+            '@id' => $canonicalUrl.'#article',
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => $canonicalUrl,
+            ],
             'headline' => $localizedTitle,
             'description' => $seoDescription,
-            'image' => $absoluteCover ? [$absoluteCover] : null,
-            'datePublished' => ($post->published_at ?? $post->created_at)?->toAtomString(),
-            'dateModified' => $post->updated_at?->toAtomString(),
-            'author' => [
-                '@type' => $post->publisher_name ? 'Person' : 'Organization',
-                'name' => $authorName,
-            ],
+            'image' => $schemaImages !== [] ? $schemaImages : null,
+            'datePublished' => $publishedIso,
+            'dateModified' => $modifiedIso ?? $publishedIso,
+            'author' => $authorSchema,
             'publisher' => [
                 '@type' => 'Organization',
                 'name' => $brandName,
@@ -292,14 +338,43 @@ class PostController extends Controller
                 'logo' => [
                     '@type' => 'ImageObject',
                     'url' => $siteOrigin.'/images/brand/logo-navbar@3x.png',
+                    'width' => 318,
+                    'height' => 120,
                 ],
             ],
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id' => $canonicalUrl,
-            ],
+            'articleSection' => $articleSection,
+            'keywords' => $tagList !== [] ? $tagList : null,
+            'inLanguage' => $inLanguage,
+            'isAccessibleForFree' => true,
             'articleBody' => Str::limit($plainArticleBody, 5000),
         ], fn ($v) => $v !== null);
+
+        $breadcrumbItems = [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => $locale === 'en' ? 'Home' : 'Beranda',
+                'item' => LocaleUrl::toCanonicalUrl(LocaleUrl::route('home', [], true, $locale), $request),
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => $postType === PostType::News ? ($locale === 'en' ? 'News' : 'Berita') : ($locale === 'en' ? 'Articles' : 'Artikel'),
+                'item' => LocaleUrl::toCanonicalUrl(LocaleUrl::route($postType === PostType::News ? 'news.index' : 'article.index', [], true, $locale), $request),
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $localizedTitle,
+                'item' => $canonicalUrl,
+            ],
+        ];
+
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $breadcrumbItems,
+        ];
 
         return Inertia::render('Public/Post/Show', [
             'type' => $type,
@@ -309,11 +384,24 @@ class PostController extends Controller
             'post' => [
                 'id' => $post->id,
                 'title' => $localizedTitle,
+                'seo_title' => $rawSeoTitle !== '' ? $rawSeoTitle : null,
                 'slug' => $post->slug,
                 'excerpt' => $localizedExcerpt,
                 'body' => $localizedBody,
                 'cover' => $post->coverUrl(),
-                'published_at' => $post->published_at?->translatedFormat('d F Y') ?? '',
+                'cover_alt' => $post->cover_alt,
+                'cover_caption' => $post->cover_caption,
+                'cover_credit' => $post->cover_credit,
+                'source_name' => $post->source_name,
+                'source_url' => $post->source_url,
+                'tags' => $tagList,
+                'content_language' => $contentLang,
+                'published_at' => $post->published_at?->copy()->timezone('Asia/Makassar')->translatedFormat('d F Y, H:i').($post->published_at ? ' WITA' : ''),
+                'published_at_iso' => $publishedIso,
+                'updated_at' => $post->updated_at && $post->published_at && $post->updated_at->gt($post->published_at->copy()->addMinutes(5))
+                    ? $post->updated_at->copy()->timezone('Asia/Makassar')->translatedFormat('d F Y, H:i').' WITA'
+                    : null,
+                'updated_at_iso' => $modifiedIso,
                 'category' => $post->category ? [
                     'id' => $post->category->id,
                     'name' => $post->category->tr('name', $locale),
@@ -328,22 +416,30 @@ class PostController extends Controller
             'relatedPosts' => $relatedPosts,
         ])->withViewData('seo', [
             'type' => 'article',
-            'title' => $localizedTitle.' | '.Brand::shortName(),
+            'title' => $seoTitle,
             'description' => $seoDescription,
             'image' => $post->coverUrl(),
+            'image_alt' => $post->cover_alt ?: $localizedTitle,
             'url' => $canonicalUrl,
             'has_en_translation' => $hasEnTranslation,
-            'schema' => $articleSchema,
+            'article_meta' => [
+                'published_time' => $publishedIso,
+                'modified_time' => $modifiedIso,
+                'author' => $authorName,
+                'section' => $articleSection,
+                'tags' => $tagList,
+            ],
+            'schema' => [$articleSchema, $breadcrumbSchema],
             'noscript' => [
                 'title' => $localizedTitle,
-                'date' => $post->published_at?->translatedFormat('d F Y') ?? '',
-                'author' => $post->publisher_name,
+                'date' => $post->published_at?->copy()->timezone('Asia/Makassar')->translatedFormat('d F Y, H:i').($post->published_at ? ' WITA' : ''),
+                'author' => $authorName,
                 'excerpt' => $localizedExcerpt,
                 'body' => $plainArticleBody,
             ],
             'ssr' => [
                 'h1' => $localizedTitle,
-                'description' => $localizedExcerpt,
+                'description' => $localizedExcerpt !== '' ? $localizedExcerpt : $seoDescription,
                 'links' => collect($relatedPosts)->map(fn (array $rel) => [
                     'href' => LocaleUrl::route($postType === PostType::News ? 'news.show' : 'article.show', ['slug' => $rel['slug']], false, $locale),
                     'label' => (string) $rel['title'],

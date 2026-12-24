@@ -3,7 +3,6 @@ import Button from '@/Components/ui/Button';
 import RichText, {
     prepareRichTextWithHeadings,
 } from '@/Components/ui/RichText';
-import { ArticleSchema } from '@/Components/ui/StructuredData';
 import { useCopy } from '@/hooks/useCopy';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cx } from '@/lib/cx';
@@ -31,11 +30,21 @@ interface PostDetailProps {
     post: {
         id: number;
         title: string;
+        seo_title?: string | null;
         slug: string;
         excerpt?: string;
         body: string;
         cover?: string | null;
+        cover_alt?: string | null;
+        cover_caption?: string | null;
+        cover_credit?: string | null;
+        source_name?: string | null;
+        source_url?: string | null;
+        tags?: string[];
         published_at: string;
+        published_at_iso?: string | null;
+        updated_at?: string | null;
+        updated_at_iso?: string | null;
         reading_time: number;
         category?: {
             id: number;
@@ -196,43 +205,7 @@ export default function Show({
 
     return (
         <PublicLayout>
-            <ArticleSchema
-                type={type === 'news' ? 'NewsArticle' : 'Article'}
-                title={post.title}
-                description={post.excerpt || post.title}
-                url={currentUrl}
-                datePublished={post.published_at}
-                authorName={post.author?.name || 'Redaksi NSA'}
-                imageUrl={post.cover ?? undefined}
-            />
-            <Head title={`${post.title} | ${typeLabel} NSA`}>
-                <meta name="description" content={post.excerpt || post.title} />
-
-                <meta property="og:type" content="article" />
-                <meta
-                    property="og:title"
-                    content={`${post.title} | ${typeLabel} NSA`}
-                />
-                <meta
-                    property="og:description"
-                    content={post.excerpt || post.title}
-                />
-                <meta property="og:url" content={currentUrl} />
-                {post.cover ? (
-                    <meta property="og:image" content={post.cover} />
-                ) : null}
-                <meta property="og:site_name" content="NSA Indonesia" />
-
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={post.title} />
-                <meta
-                    name="twitter:description"
-                    content={post.excerpt || post.title}
-                />
-                {post.cover ? (
-                    <meta name="twitter:image" content={post.cover} />
-                ) : null}
-            </Head>
+            <Head title={post.seo_title ? `${post.seo_title} | ${brandShort}` : `${post.title} | ${typeLabel} ${brandShort}`} />
 
             {/* Bilah Progres Baca Tipis di Bawah Header */}
             <div
@@ -329,13 +302,29 @@ export default function Show({
 
                             {/* Foto Sampul Artikel di Atas Judul — sejajar penuh dengan judul & isi teks */}
                             {post.cover ? (
-                                <div className="aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-card border border-line bg-mist shadow-soft">
-                                    <img
-                                        src={post.cover}
-                                        alt={post.title}
-                                        className="h-full w-full object-cover"
-                                    />
-                                </div>
+                                <figure>
+                                    <div className="aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-card border border-line bg-mist shadow-soft">
+                                        <img
+                                            src={post.cover}
+                                            alt={post.cover_alt || post.title}
+                                            width={1200}
+                                            height={675}
+                                            fetchPriority="high"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </div>
+                                    {(post.cover_caption || post.cover_credit) ? (
+                                        <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate">
+                                            <span>{post.cover_caption}</span>
+                                            {post.cover_credit ? (
+                                                <span className="font-medium">
+                                                    {isEn ? 'Photo credit:' : 'Kredit foto:'} {post.cover_credit}
+                                                </span>
+                                            ) : null}
+                                        </figcaption>
+                                    ) : null}
+                                </figure>
                             ) : null}
 
                             <div
@@ -354,8 +343,21 @@ export default function Show({
                                 ) : null}
                                 <span className="inline-flex items-center gap-1.5">
                                     <Calendar className="h-3.5 w-3.5 text-ocean" />
-                                    {post.published_at}
+                                    <time dateTime={post.published_at_iso || undefined}>
+                                        {post.published_at}
+                                    </time>
                                 </span>
+                                {post.updated_at ? (
+                                    <>
+                                        <span>·</span>
+                                        <span className="text-slate/80">
+                                            {isEn ? 'Updated:' : 'Diperbarui:'}{' '}
+                                            <time dateTime={post.updated_at_iso || undefined}>
+                                                {post.updated_at}
+                                            </time>
+                                        </span>
+                                    </>
+                                ) : null}
                                 <span>·</span>
                                 <span className="inline-flex items-center gap-1.5">
                                     <Clock className="h-3.5 w-3.5 text-ocean" />
@@ -434,6 +436,43 @@ export default function Show({
                                 ) : null}
 
                                 <RichText content={post.body} />
+
+                                {(post.source_name || (post.tags && post.tags.length > 0)) ? (
+                                    <div className="mt-10 space-y-3 border-t border-line pt-6 text-xs text-slate">
+                                        {post.source_name ? (
+                                            <p>
+                                                <span className="font-bold text-navy">
+                                                    {isEn ? 'Source / Reference:' : 'Sumber / Referensi:'}
+                                                </span>{' '}
+                                                {post.source_url ? (
+                                                    <a
+                                                        href={post.source_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-ocean underline underline-offset-2 hover:text-navy"
+                                                    >
+                                                        {post.source_name}
+                                                    </a>
+                                                ) : (
+                                                    <span>{post.source_name}</span>
+                                                )}
+                                            </p>
+                                        ) : null}
+                                        {post.tags && post.tags.length > 0 ? (
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="font-bold text-navy">Tag:</span>
+                                                {post.tags.map((tag) => (
+                                                    <span
+                                                        key={tag}
+                                                        className="rounded-full border border-line bg-mist/60 px-2.5 py-0.5 text-[11px] font-medium text-navy"
+                                                    >
+                                                        #{tag}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                ) : null}
                             </div>
                         </div>
                     </div>

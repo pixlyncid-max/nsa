@@ -21,14 +21,23 @@ class Post extends Model
 
     protected $fillable = [
         'type',
+        'content_language',
         'category_id',
+        'tags',
         'author_id',
         'publisher_name',
+        'source_name',
+        'source_url',
         'title',
+        'seo_title',
         'slug',
         'excerpt',
+        'meta_description',
         'body',
         'cover',
+        'cover_alt',
+        'cover_caption',
+        'cover_credit',
         'status',
         'published_at',
     ];

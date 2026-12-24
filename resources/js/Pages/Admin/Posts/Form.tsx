@@ -1,3 +1,4 @@
+import PostSeoPanel from '@/Components/admin/PostSeoPanel';
 import AdminLayout from '@/Layouts/AdminLayout';
 import Card from '@/Components/ui/Card';
 import Button from '@/Components/ui/Button';
@@ -21,13 +22,22 @@ interface PostFormProps {
     post: {
         id: number;
         title: string;
+        seo_title?: string | null;
         slug: string;
         type: string;
+        content_language?: string;
         category_id: number | null;
+        tags?: string | null;
         publisher_name?: string | null;
+        source_name?: string | null;
+        source_url?: string | null;
         excerpt: string | null;
+        meta_description?: string | null;
         body: string;
         cover_url: string | null;
+        cover_alt?: string | null;
+        cover_caption?: string | null;
+        cover_credit?: string | null;
         status: string;
         published_at: string | null;
     } | null;
@@ -38,16 +48,27 @@ export default function PostForm({ post, categories }: PostFormProps) {
     const isEdit = !!post;
 
     const [title, setTitle] = useState(post?.title || '');
+    const [seoTitle, setSeoTitle] = useState(post?.seo_title || '');
+    const [slug, setSlug] = useState(post?.slug || '');
     const [type, setType] = useState(post?.type || 'article');
+    const [contentLanguage, setContentLanguage] = useState(post?.content_language || 'id');
     const [categoryId, setCategoryId] = useState(post?.category_id ? String(post.category_id) : '');
+    const [tags, setTags] = useState(post?.tags || '');
     const [publisherName, setPublisherName] = useState(post?.publisher_name || '');
+    const [sourceName, setSourceName] = useState(post?.source_name || '');
+    const [sourceUrl, setSourceUrl] = useState(post?.source_url || '');
     const [excerpt, setExcerpt] = useState(post?.excerpt || '');
+    const [metaDescription, setMetaDescription] = useState(post?.meta_description || '');
     const [body, setBody] = useState(post?.body || '');
     const [status, setStatus] = useState(post?.status || 'published');
     const [publishedAt, setPublishedAt] = useState(post?.published_at || '');
 
     const [coverFile, setCoverFile] = useState<File | null>(null);
     const [coverPreview, setCoverPreview] = useState<string | null>(post?.cover_url || null);
+    const [coverDimensions, setCoverDimensions] = useState<{ width: number; height: number } | null>(null);
+    const [coverAlt, setCoverAlt] = useState(post?.cover_alt || '');
+    const [coverCaption, setCoverCaption] = useState(post?.cover_caption || '');
+    const [coverCredit, setCoverCredit] = useState(post?.cover_credit || '');
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [submitting, setSubmitting] = useState(false);
 
@@ -66,8 +87,15 @@ export default function PostForm({ post, categories }: PostFormProps) {
             const { cover: _, ...rest } = prev;
             return rest;
         });
+        const objectUrl = URL.createObjectURL(file);
         setCoverFile(file);
-        setCoverPreview(URL.createObjectURL(file));
+        setCoverPreview(objectUrl);
+
+        const img = new Image();
+        img.onload = () => {
+            setCoverDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.src = objectUrl;
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -82,14 +110,24 @@ export default function PostForm({ post, categories }: PostFormProps) {
 
         const formData = new FormData();
         formData.append('title', title);
+        if (seoTitle.trim()) formData.append('seo_title', seoTitle.trim());
+        if (slug.trim()) formData.append('slug', slug.trim());
         formData.append('type', type);
+        formData.append('content_language', contentLanguage);
         if (categoryId) formData.append('category_id', categoryId);
+        if (tags.trim()) formData.append('tags', tags.trim());
         formData.append('publisher_name', publisherName.trim());
+        if (sourceName.trim()) formData.append('source_name', sourceName.trim());
+        if (sourceUrl.trim()) formData.append('source_url', sourceUrl.trim());
         if (excerpt) formData.append('excerpt', excerpt);
+        if (metaDescription.trim()) formData.append('meta_description', metaDescription.trim());
         formData.append('body', body);
         formData.append('status', status);
         if (publishedAt) formData.append('published_at', publishedAt);
         if (coverFile) formData.append('cover', coverFile);
+        if (coverAlt.trim()) formData.append('cover_alt', coverAlt.trim());
+        if (coverCaption.trim()) formData.append('cover_caption', coverCaption.trim());
+        if (coverCredit.trim()) formData.append('cover_credit', coverCredit.trim());
 
         if (isEdit) {
             formData.append('_method', 'PUT');
@@ -177,6 +215,40 @@ export default function PostForm({ post, categories }: PostFormProps) {
                                 />
                             </div>
                         </Card>
+
+                        <PostSeoPanel
+                            isEdit={isEdit}
+                            type={type}
+                            title={title}
+                            seoTitle={seoTitle}
+                            onSeoTitleChange={setSeoTitle}
+                            slug={slug}
+                            onSlugChange={setSlug}
+                            excerpt={excerpt}
+                            metaDescription={metaDescription}
+                            onMetaDescriptionChange={setMetaDescription}
+                            body={body}
+                            tags={tags}
+                            onTagsChange={setTags}
+                            contentLanguage={contentLanguage}
+                            onContentLanguageChange={setContentLanguage}
+                            publisherName={publisherName}
+                            sourceName={sourceName}
+                            onSourceNameChange={setSourceName}
+                            sourceUrl={sourceUrl}
+                            onSourceUrlChange={setSourceUrl}
+                            coverPreview={coverPreview}
+                            coverDimensions={coverDimensions}
+                            coverAlt={coverAlt}
+                            onCoverAltChange={setCoverAlt}
+                            coverCaption={coverCaption}
+                            onCoverCaptionChange={setCoverCaption}
+                            coverCredit={coverCredit}
+                            onCoverCreditChange={setCoverCredit}
+                            status={status}
+                            publishedAt={publishedAt}
+                            errors={errors}
+                        />
                     </div>
 
                     {/* Kolom Kanan (1 Kolom): Pengaturan Publikasi */}
