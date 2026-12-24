@@ -141,10 +141,10 @@ return [
         'placeholders' => [],
     ],
     'global.nav.review' => [
-        'label' => 'Menu Tinjau Kami',
-        'hint' => 'Navbar & Mobile Drawer → Dropdown Tinjau Kami',
+        'label' => 'Menu Kinerja',
+        'hint' => 'Navbar & Mobile Drawer → Dropdown Kinerja',
         'type' => 'link',
-        'default' => 'Tinjau Kami',
+        'default' => 'Kinerja',
         'max' => 40,
         'placeholders' => [],
     ],

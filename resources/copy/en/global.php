@@ -18,7 +18,7 @@ return [
     'global.nav.articles' => 'Articles',
     'global.nav.news' => 'News',
     'global.nav.contact' => 'Contact',
-    'global.nav.review' => 'Review Us',
+    'global.nav.review' => 'Performance',
     'global.nav.review_programs_label' => 'Work Programs',
     'global.nav.review_programs_desc' => 'Training, mentoring, and ecosystem development initiatives',
     'global.nav.review_coached_areas_label' => 'Coached Areas',
