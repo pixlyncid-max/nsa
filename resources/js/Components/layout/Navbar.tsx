@@ -157,9 +157,9 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
             <div className="w-full lg:pointer-events-none lg:px-4 lg:pt-3">
                 <div
                     className={cx(
-                        'relative w-full border-b border-line bg-white transition-[height,box-shadow] duration-200 lg:pointer-events-auto lg:mx-auto lg:max-w-[1280px] lg:rounded-full lg:border lg:border-line/90 lg:px-6 lg:shadow-lift',
+                        'relative w-full border-b border-white/50 bg-white/75 backdrop-blur-md backdrop-saturate-150 transition-[height,box-shadow,background-color] duration-200 lg:pointer-events-auto lg:mx-auto lg:max-w-[1280px] lg:rounded-full lg:border lg:border-white/60 lg:px-6 lg:shadow-lift',
                         scrolled
-                            ? 'h-[60px] shadow-soft lg:h-[60px]'
+                            ? 'h-[60px] bg-white/85 shadow-soft lg:h-[60px]'
                             : 'h-[64px] lg:h-[68px]'
                     )}
                 >
@@ -373,7 +373,7 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                            className="fixed inset-x-0 bottom-16 z-50 max-h-[75vh] overflow-y-auto rounded-t-2xl border-t border-line bg-white px-5 pb-6 pt-4 shadow-lift"
+                            className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 max-h-[75vh] overflow-y-auto rounded-2xl border border-line bg-white px-5 pb-6 pt-4 shadow-lift"
                         >
                             <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
                                 <span className="font-display text-base font-bold text-navy">
@@ -494,10 +494,10 @@ export default function Navbar({ scrolled: parentScrolled }: NavbarProps = {}) {
                 ) : null}
             </AnimatePresence>
 
-            {/* Bottom Tab Navbar Khusus Mobile */}
+            {/* Floating Glassmorphism Bottom Tab Navbar Khusus Mobile */}
             <nav
                 aria-label={t('global.nav.aria_main')}
-                className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(1,41,84,0.08)] lg:hidden"
+                className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md backdrop-saturate-150 shadow-[0_8px_28px_rgba(1,41,84,0.12)] lg:hidden"
             >
                 <div className="grid h-16 grid-cols-4 items-center">
                     <Link
