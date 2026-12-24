@@ -21,7 +21,9 @@
         : true;
     $isUntranslatedEnPage = ! $isNonIndexableArea && $currentLocale === 'en' && ! $hasEnTranslation;
     $seoCanonical = ! $isNonIndexableArea
-        ? \App\Support\LocaleUrl::canonical(request(), $isUntranslatedEnPage ? 'id' : null)
+        ? (filled($seoData['canonical_override'] ?? null)
+            ? trim((string) $seoData['canonical_override'])
+            : \App\Support\LocaleUrl::canonical(request(), $isUntranslatedEnPage ? 'id' : null))
         : null;
     $seoAlternates = ! $isNonIndexableArea && $hasEnTranslation && \App\Support\LocaleUrl::isLocalizedRoute(request())
         ? \App\Support\LocaleUrl::alternates(request())
@@ -29,6 +31,10 @@
     $seoSiteName = \App\Support\Brand::shortName();
     $seoTitle = (string) ($seoData['title'] ?? \App\Support\Brand::name());
     $seoDescription = (string) ($seoData['description'] ?? \App\Support\Brand::tagline());
+    $ogTitle = (string) ($seoData['og_title'] ?? $seoTitle);
+    $ogDescription = (string) ($seoData['og_description'] ?? $seoDescription);
+    $twitterTitle = (string) ($seoData['twitter_title'] ?? $ogTitle);
+    $twitterDescription = (string) ($seoData['twitter_description'] ?? $ogDescription);
     $seoType = (string) ($seoData['type'] ?? 'website');
     $siteOrigin = \App\Support\LocaleUrl::canonicalOrigin(request());
     $seoUrl = (string) ($seoData['url'] ?? ($seoCanonical ?? \App\Support\LocaleUrl::toCanonicalUrl(request()->url(), request())));
@@ -72,12 +78,18 @@
     $ssrFallback = is_array($seoData['ssr'] ?? null) ? $seoData['ssr'] : null;
     $forceNoindex = (bool) ($seoData['noindex'] ?? false);
     $forceNofollow = (bool) ($seoData['nofollow'] ?? false);
+    $robotsAdvanced = trim((string) ($seoData['robots_advanced'] ?? ''));
+    if ($robotsAdvanced === '') {
+        $robotsAdvanced = 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    }
     $googleSiteVerification = (string) env('GOOGLE_SITE_VERIFICATION', '');
     $robotsDirective = $isNonIndexableArea
         ? 'noindex, nofollow'
         : ($forceNoindex
             ? ($forceNofollow ? 'noindex, nofollow' : 'noindex, follow')
-            : ($isUntranslatedEnPage ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'));
+            : ($isUntranslatedEnPage
+                ? 'noindex, follow'
+                : ($forceNofollow ? "index, nofollow, {$robotsAdvanced}" : "index, follow, {$robotsAdvanced}")));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}">
@@ -104,8 +116,8 @@
             <meta name="description" content="{{ $seoDescription }}">
             <meta property="og:site_name" content="{{ $seoSiteName }}">
             <meta property="og:type" content="{{ $seoType }}">
-            <meta property="og:title" content="{{ $seoTitle }}">
-            <meta property="og:description" content="{{ $seoDescription }}">
+            <meta property="og:title" content="{{ $ogTitle }}">
+            <meta property="og:description" content="{{ $ogDescription }}">
             <meta property="og:url" content="{{ $seoUrl }}">
             @if ($seoImage)
                 <meta property="og:image" content="{{ $seoImage }}">
@@ -137,10 +149,16 @@
                 @endif
             @endif
             <meta name="twitter:card" content="{{ $seoImage ? 'summary_large_image' : 'summary' }}">
-            <meta name="twitter:title" content="{{ $seoTitle }}">
-            <meta name="twitter:description" content="{{ $seoDescription }}">
+            <meta name="twitter:title" content="{{ $twitterTitle }}">
+            <meta name="twitter:description" content="{{ $twitterDescription }}">
             @if ($seoImage)
-                <meta name="twitter:image" content="{{ $seoImage }}">
+                @php
+                    $rawTwitterImg = $seoData['twitter_image'] ?? null;
+                    $twitterImgUrl = is_string($rawTwitterImg) && trim($rawTwitterImg) !== ''
+                        ? (preg_match('/^https?:\/\//i', trim($rawTwitterImg)) ? trim($rawTwitterImg) : $siteOrigin.'/'.ltrim(trim($rawTwitterImg), '/'))
+                        : $seoImage;
+                @endphp
+                <meta name="twitter:image" content="{{ $twitterImgUrl }}">
                 <meta name="twitter:image:alt" content="{{ $seoImageAlt }}">
             @endif
         @endif

@@ -36,6 +36,7 @@ class SitemapController extends Controller
         $posts = Post::query()
             ->where('type', PostType::News)
             ->visiblePublicly()
+            ->indexable()
             ->whereNotNull('published_at')
             ->where('published_at', '>=', $cutoff)
             ->withLocale('en')
@@ -148,6 +149,7 @@ class SitemapController extends Controller
 
         $postStats = Post::query()
             ->visiblePublicly()
+            ->indexable()
             ->selectRaw('COUNT(*) as total, MAX(updated_at) as latest_at')
             ->first();
 
@@ -206,6 +208,7 @@ class SitemapController extends Controller
 
         $posts = Post::query()
             ->visiblePublicly()
+            ->indexable()
             ->withLocale('en')
             ->latest('updated_at')
             ->get(['id', 'slug', 'type', 'title', 'body', 'updated_at']);
@@ -330,6 +333,7 @@ class SitemapController extends Controller
 
         $posts = Post::query()
             ->visiblePublicly()
+            ->indexable()
             ->withLocale('en')
             ->latest('updated_at')
             ->get(['id', 'slug', 'type', 'title', 'body', 'updated_at']);

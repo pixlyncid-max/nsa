@@ -140,6 +140,8 @@ Route::resource('laporan-keuangan', FinancialReportController::class)
 // ========================================================
 // Modul Berita & Artikel
 // ========================================================
+Route::post('pos/cek-keyphrase', [PostController::class, 'checkKeyphrase'])
+    ->name('posts.checkKeyphrase');
 Route::resource('pos', PostController::class)
     ->parameters(['pos' => 'post'])
     ->names('posts');

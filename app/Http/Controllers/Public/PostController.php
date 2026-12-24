@@ -266,19 +266,22 @@ class PostController extends Controller
 
         $hasEnTranslation = $post->hasCompleteTranslation('en', ['title', 'body']);
         $siteOrigin = LocaleUrl::canonicalOrigin($request);
-        $canonicalUrl = LocaleUrl::canonical(
-            $request,
-            ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
-        );
+        $canonicalUrl = filled($post->canonical_url)
+            ? trim((string) $post->canonical_url)
+            : LocaleUrl::canonical(
+                $request,
+                ($locale === 'en' && ! $hasEnTranslation) ? 'id' : $locale
+            );
 
         $plainArticleBody = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($localizedBody), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-        $absoluteCover = $post->coverUrl()
-            ? (preg_match('/^https?:\/\//i', (string) $post->coverUrl())
-                ? $post->coverUrl()
-                : $siteOrigin.'/'.ltrim((string) $post->coverUrl(), '/'))
+        $primaryImage = $post->ogImageUrl() ?? $post->coverUrl();
+        $absoluteCover = $primaryImage
+            ? (preg_match('/^https?:\/\//i', (string) $primaryImage)
+                ? $primaryImage
+                : $siteOrigin.'/'.ltrim((string) $primaryImage, '/'))
             : null;
-        $preparedOg = $post->coverUrl()
-            ? app(\App\Services\OpenGraphImageService::class)->prepare($post->coverUrl())
+        $preparedOg = $primaryImage
+            ? app(\App\Services\OpenGraphImageService::class)->prepare($primaryImage)
             : null;
         $ogImageUrl = $preparedOg
             ? (preg_match('/^https?:\/\//i', $preparedOg['url'])
@@ -319,7 +322,7 @@ class PostController extends Controller
 
         $articleSchema = array_filter([
             '@context' => 'https://schema.org',
-            '@type' => $postType === PostType::News ? 'NewsArticle' : 'Article',
+            '@type' => $post->resolvedSchemaType(),
             '@id' => $canonicalUrl.'#article',
             'mainEntityOfPage' => [
                 '@type' => 'WebPage',
@@ -365,7 +368,7 @@ class PostController extends Controller
             [
                 '@type' => 'ListItem',
                 'position' => 3,
-                'name' => $localizedTitle,
+                'name' => filled($post->breadcrumb_title) ? trim((string) $post->breadcrumb_title) : $localizedTitle,
                 'item' => $canonicalUrl,
             ],
         ];
@@ -375,6 +378,12 @@ class PostController extends Controller
             '@type' => 'BreadcrumbList',
             'itemListElement' => $breadcrumbItems,
         ];
+
+        $resolvedOgTitle = filled($post->og_title) ? trim((string) $post->og_title) : $seoTitle;
+        $resolvedOgDesc = filled($post->og_description) ? trim((string) $post->og_description) : $seoDescription;
+        $resolvedTwitterTitle = filled($post->twitter_title) ? trim((string) $post->twitter_title) : $resolvedOgTitle;
+        $resolvedTwitterDesc = filled($post->twitter_description) ? trim((string) $post->twitter_description) : $resolvedOgDesc;
+        $resolvedTwitterImage = $post->twitterImageUrl() ?? $primaryImage;
 
         return Inertia::render('Public/Post/Show', [
             'type' => $type,
@@ -418,9 +427,18 @@ class PostController extends Controller
             'type' => 'article',
             'title' => $seoTitle,
             'description' => $seoDescription,
-            'image' => $post->coverUrl(),
+            'og_title' => $resolvedOgTitle,
+            'og_description' => $resolvedOgDesc,
+            'twitter_title' => $resolvedTwitterTitle,
+            'twitter_description' => $resolvedTwitterDesc,
+            'twitter_image' => $resolvedTwitterImage,
+            'image' => $primaryImage,
             'image_alt' => $post->cover_alt ?: $localizedTitle,
             'url' => $canonicalUrl,
+            'canonical_override' => filled($post->canonical_url) ? trim((string) $post->canonical_url) : null,
+            'noindex' => $post->robots_index === false,
+            'nofollow' => $post->robots_follow === false,
+            'robots_advanced' => $post->robots_advanced,
             'has_en_translation' => $hasEnTranslation,
             'article_meta' => [
                 'published_time' => $publishedIso,
