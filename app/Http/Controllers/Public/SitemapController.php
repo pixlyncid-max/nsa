@@ -38,7 +38,6 @@ class SitemapController extends Controller
             ->visiblePublicly()
             ->whereNotNull('published_at')
             ->where('published_at', '>=', $cutoff)
-            ->where('published_at', '<=', $now)
             ->withLocale('en')
             ->orderByDesc('published_at')
             ->orderByDesc('id')
@@ -95,7 +94,8 @@ class SitemapController extends Controller
 
             return response($xml, 200, [
                 'Content-Type' => 'application/xml; charset=UTF-8',
-                'Cache-Control' => 'no-cache, must-revalidate',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+                'X-LiteSpeed-Cache-Control' => 'no-cache',
             ]);
         }
 
@@ -127,7 +127,8 @@ class SitemapController extends Controller
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'no-cache, must-revalidate',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'X-LiteSpeed-Cache-Control' => 'no-cache',
         ]);
     }
 
