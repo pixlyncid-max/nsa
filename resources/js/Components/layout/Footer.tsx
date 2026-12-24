@@ -41,7 +41,9 @@ export default function Footer() {
     ].filter((s) => s.href && s.href.trim() !== '');
 
     const navLinks = [
+        { href: lp('/'), label: t('global.nav.home') },
         { href: lp('/tentang-kami'), label: t('global.nav.about') },
+        { href: lp('/produk'), label: t('footer.nav.shop') },
         ...(props.features?.partnership_enabled
             ? [{ href: lp('/kemitraan'), label: t('global.nav.partnership') }]
             : []),
@@ -53,15 +55,15 @@ export default function Footer() {
     const orgFooterLinks = [
         {
             href: lp('/organisasi/dpp'),
-            label: `${t('global.nav.org_dpp_label')} (${t('global.nav.org_dpp_desc').split(' ')[0]})`,
+            label: `${t('global.nav.org_dpp_label')} (${isEn ? 'Central' : 'Pusat'})`,
         },
         {
             href: lp('/organisasi/dpw'),
-            label: `${t('global.nav.org_dpw_label')} (${t('global.nav.org_dpw_desc').split(' ')[0]})`,
+            label: `${t('global.nav.org_dpw_label')} (${isEn ? 'Regional' : 'Wilayah'})`,
         },
         {
             href: lp('/organisasi/dpc'),
-            label: `${t('global.nav.org_dpc_label')} (${t('global.nav.org_dpc_desc').split(' ')[0]})`,
+            label: `${t('global.nav.org_dpc_label')} (${isEn ? 'Branch' : 'Cabang'})`,
         },
     ];
 
@@ -119,16 +121,6 @@ export default function Footer() {
                                 {t('footer.nav.heading')}
                             </h4>
                             <ul className="space-y-2">
-                                <li>
-                                    <Link href={lp('/')} className={footerLink}>
-                                        {t('global.nav.home')}
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href={lp('/produk')} className={footerLink}>
-                                        {t('footer.nav.shop')}
-                                    </Link>
-                                </li>
                                 {navLinks.map((item) => (
                                     <li key={item.href}>
                                         <Link href={item.href} className={footerLink}>
