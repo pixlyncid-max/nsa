@@ -1,4 +1,5 @@
 import Container from '@/Components/layout/Container';
+import PostCoverSlider from '@/Components/post/PostCoverSlider';
 import Button from '@/Components/ui/Button';
 import RichText, {
     prepareRichTextWithHeadings,
@@ -35,6 +36,7 @@ interface PostDetailProps {
         excerpt?: string;
         body: string;
         cover?: string | null;
+        covers?: string[];
         cover_alt?: string | null;
         cover_caption?: string | null;
         cover_credit?: string | null;
@@ -95,6 +97,13 @@ export default function Show({
     const promo = props.membershipPromo;
     const brandShort = props.brand?.short_name || 'NSA';
     const cta = resolveMembershipCta(user, promo, brandShort, t);
+
+    const coverImages = useMemo(() => {
+        if (post.covers && post.covers.length > 0) {
+            return post.covers;
+        }
+        return post.cover ? [post.cover] : [];
+    }, [post.covers, post.cover]);
 
     const [copied, setCopied] = useState(false);
     const [readProgress, setReadProgress] = useState(0);
@@ -301,19 +310,13 @@ export default function Show({
                             </div>
 
                             {/* Foto Sampul Artikel di Atas Judul — sejajar penuh dengan judul & isi teks */}
-                            {post.cover ? (
+                            {coverImages.length > 0 ? (
                                 <figure>
-                                    <div className="aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-card border border-line bg-mist shadow-soft">
-                                        <img
-                                            src={post.cover}
-                                            alt={post.cover_alt || post.title}
-                                            width={1200}
-                                            height={675}
-                                            fetchPriority="high"
-                                            decoding="async"
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
+                                    <PostCoverSlider
+                                        images={coverImages}
+                                        alt={post.cover_alt || post.title}
+                                        isEn={isEn}
+                                    />
                                     {(post.cover_caption || post.cover_credit) ? (
                                         <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate">
                                             <span>{post.cover_caption}</span>
@@ -330,7 +333,7 @@ export default function Show({
                             <div
                                 className={cx(
                                     'flex flex-wrap items-center gap-3 text-xs text-slate',
-                                    post.cover ? 'mt-8' : ''
+                                    coverImages.length > 0 ? 'mt-8' : ''
                                 )}
                             >
                                 {post.category ? (

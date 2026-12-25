@@ -43,6 +43,7 @@ class Post extends Model
         'meta_description',
         'body',
         'cover',
+        'cover_gallery',
         'cover_alt',
         'cover_caption',
         'cover_credit',
@@ -74,6 +75,7 @@ class Post extends Model
             'type' => PostType::class,
             'published_at' => 'datetime',
             'related_keyphrases' => 'array',
+            'cover_gallery' => 'array',
             'robots_index' => 'boolean',
             'robots_follow' => 'boolean',
             'seo_score' => 'integer',
@@ -104,6 +106,35 @@ class Post extends Model
     public function coverUrl(): ?string
     {
         return self::resolveMediaUrl($this->cover);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function coverGalleryPaths(): array
+    {
+        $gallery = is_array($this->cover_gallery) ? $this->cover_gallery : [];
+        $paths = array_values(array_unique(array_filter(
+            array_map(fn ($item) => is_string($item) ? trim($item) : '', $gallery),
+            fn (string $path) => $path !== ''
+        )));
+
+        if ($paths === [] && is_string($this->cover) && trim($this->cover) !== '') {
+            $paths[] = trim($this->cover);
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function coverGalleryUrls(): array
+    {
+        return array_values(array_filter(
+            array_map(fn (string $path) => self::resolveMediaUrl($path), $this->coverGalleryPaths()),
+            fn (?string $url) => $url !== null
+        ));
     }
 
     public function seoImageUrl(): ?string

@@ -398,6 +398,7 @@ class PostController extends Controller
                 'excerpt' => $localizedExcerpt,
                 'body' => $localizedBody,
                 'cover' => $post->coverUrl(),
+                'covers' => $post->coverGalleryUrls(),
                 'cover_alt' => $post->cover_alt,
                 'cover_caption' => $post->cover_caption,
                 'cover_credit' => $post->cover_credit,

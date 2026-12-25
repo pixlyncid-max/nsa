@@ -105,10 +105,7 @@ class PostController extends Controller
             $slug = $baseSlug.'-'.$counter++;
         }
 
-        $coverPath = null;
-        if ($request->hasFile('cover')) {
-            $coverPath = $request->file('cover')->store('posts', 'public');
-        }
+        [$coverPath, $coverGallery] = $this->syncCoverGallery($request, []);
 
         $ogImagePath = $this->resolveUploadedOrStringImage($request, 'og_image_file', $validated['og_image'] ?? null);
         $twitterImagePath = $this->resolveUploadedOrStringImage($request, 'twitter_image_file', $validated['twitter_image'] ?? null);
@@ -140,6 +137,7 @@ class PostController extends Controller
             'meta_description' => $this->nullableTrim($validated['meta_description'] ?? null),
             'body' => $validated['body'],
             'cover' => $coverPath,
+            'cover_gallery' => $coverGallery,
             'cover_alt' => $this->nullableTrim($validated['cover_alt'] ?? null),
             'cover_caption' => $this->nullableTrim($validated['cover_caption'] ?? null),
             'cover_credit' => $this->nullableTrim($validated['cover_credit'] ?? null),
@@ -205,6 +203,14 @@ class PostController extends Controller
                 'meta_description' => $post->meta_description,
                 'body' => $post->body,
                 'cover_url' => $post->coverUrl(),
+                'cover_gallery' => collect($post->coverGalleryPaths())
+                    ->map(fn (string $path) => [
+                        'path' => $path,
+                        'url' => Post::resolveMediaUrl($path),
+                    ])
+                    ->filter(fn (array $item) => $item['url'] !== null)
+                    ->values()
+                    ->all(),
                 'cover_alt' => $post->cover_alt,
                 'cover_caption' => $post->cover_caption,
                 'cover_credit' => $post->cover_credit,
@@ -251,13 +257,7 @@ class PostController extends Controller
             }
         }
 
-        $coverPath = $post->cover;
-        if ($request->hasFile('cover')) {
-            if ($post->cover) {
-                Storage::disk('public')->delete($post->cover);
-            }
-            $coverPath = $request->file('cover')->store('posts', 'public');
-        }
+        [$coverPath, $coverGallery] = $this->syncCoverGallery($request, $post->coverGalleryPaths());
 
         $ogImagePath = $this->resolveUploadedOrStringImage($request, 'og_image_file', $validated['og_image'] ?? null, $post->og_image);
         $twitterImagePath = $this->resolveUploadedOrStringImage($request, 'twitter_image_file', $validated['twitter_image'] ?? null, $post->twitter_image);
@@ -289,6 +289,7 @@ class PostController extends Controller
             'meta_description' => $this->nullableTrim($validated['meta_description'] ?? null),
             'body' => $validated['body'],
             'cover' => $coverPath,
+            'cover_gallery' => $coverGallery,
             'cover_alt' => $this->nullableTrim($validated['cover_alt'] ?? null),
             'cover_caption' => $this->nullableTrim($validated['cover_caption'] ?? null),
             'cover_credit' => $this->nullableTrim($validated['cover_credit'] ?? null),
@@ -335,8 +336,10 @@ class PostController extends Controller
     public function destroy(Post $post, Request $request): RedirectResponse
     {
         $title = $post->title;
-        if ($post->cover) {
-            Storage::disk('public')->delete($post->cover);
+        foreach ($post->coverGalleryPaths() as $path) {
+            if (! str_starts_with($path, 'http') && ! str_starts_with($path, '/')) {
+                Storage::disk('public')->delete($path);
+            }
         }
 
         ActivityLog::log(
@@ -413,6 +416,10 @@ class PostController extends Controller
             'meta_description' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
             'cover' => ['nullable', 'image', 'max:5120'],
+            'cover_order' => ['nullable', 'array', 'max:15'],
+            'cover_order.*' => ['string', 'max:500'],
+            'cover_files' => ['nullable', 'array', 'max:15'],
+            'cover_files.*' => ['image', 'max:5120'],
             'cover_alt' => ['nullable', 'string', 'max:255'],
             'cover_caption' => ['nullable', 'string', 'max:500'],
             'cover_credit' => ['nullable', 'string', 'max:255'],
@@ -438,6 +445,63 @@ class PostController extends Controller
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['nullable', 'date'],
         ]);
+    }
+
+    /**
+     * Sinkronisasi urutan foto sampul (existing + upload baru) dan hapus file lama yang dibuang.
+     *
+     * @param  list<string>  $currentGallery
+     * @return array{0: ?string, 1: ?list<string>}
+     */
+    private function syncCoverGallery(Request $request, array $currentGallery): array
+    {
+        if ($request->has('cover_order') || $request->boolean('cover_cleared')) {
+            $order = $request->input('cover_order', []);
+            $finalGallery = [];
+
+            if (is_array($order)) {
+                foreach ($order as $token) {
+                    if (! is_string($token)) {
+                        continue;
+                    }
+                    if (str_starts_with($token, 'existing:')) {
+                        $path = substr($token, strlen('existing:'));
+                        if ($path !== '' && in_array($path, $currentGallery, true) && ! in_array($path, $finalGallery, true)) {
+                            $finalGallery[] = $path;
+                        }
+                    } elseif (str_starts_with($token, 'new:')) {
+                        $idx = substr($token, strlen('new:'));
+                        if ($idx !== '' && $request->hasFile("cover_files.{$idx}")) {
+                            $stored = $request->file("cover_files.{$idx}")->store('posts', 'public');
+                            if ($stored) {
+                                $finalGallery[] = $stored;
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach ($currentGallery as $oldPath) {
+                if (! in_array($oldPath, $finalGallery, true) && ! str_starts_with($oldPath, 'http') && ! str_starts_with($oldPath, '/')) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+
+            return [$finalGallery[0] ?? null, $finalGallery !== [] ? $finalGallery : null];
+        }
+
+        if ($request->hasFile('cover')) {
+            foreach ($currentGallery as $oldPath) {
+                if (! str_starts_with($oldPath, 'http') && ! str_starts_with($oldPath, '/')) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+            $stored = $request->file('cover')->store('posts', 'public');
+
+            return [$stored, $stored ? [$stored] : null];
+        }
+
+        return [$currentGallery[0] ?? null, $currentGallery !== [] ? $currentGallery : null];
     }
 
     private function nullableTrim(mixed $value): ?string

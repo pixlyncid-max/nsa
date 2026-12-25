@@ -6,8 +6,8 @@ import RichTextEditor from '@/Components/ui/RichTextEditor';
 import Textarea from '@/Components/ui/Textarea';
 import type { SeoAnalysisReport } from '@/services/seo/types';
 import { Link, router } from '@inertiajs/react';
-import { ArrowLeft, Save, UploadCloud } from 'lucide-react';
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Save, Trash2, UploadCloud } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const SeoPanel = lazy(() => import('@/Components/seo/SeoPanel'));
 
@@ -15,6 +15,15 @@ interface CategoryItem {
     id: number;
     name: string;
 }
+
+interface CoverGalleryItem {
+    path: string;
+    url: string;
+}
+
+type CoverDraftItem =
+    | { id: string; kind: 'existing'; path: string; url: string }
+    | { id: string; kind: 'new'; file: File; url: string };
 
 interface PostFormProps {
     canManageAdvancedSeo?: boolean;
@@ -37,6 +46,7 @@ interface PostFormProps {
         meta_description?: string | null;
         body: string;
         cover_url: string | null;
+        cover_gallery?: CoverGalleryItem[];
         cover_alt?: string | null;
         cover_caption?: string | null;
         cover_credit?: string | null;
@@ -85,12 +95,54 @@ export default function PostForm({
     const [status, setStatus] = useState(post?.status || 'published');
     const [publishedAt, setPublishedAt] = useState(post?.published_at || '');
 
-    const [coverFile, setCoverFile] = useState<File | null>(null);
-    const [coverPreview, setCoverPreview] = useState<string | null>(post?.cover_url || null);
+    const initialCovers = useMemo<CoverDraftItem[]>(() => {
+        if (post?.cover_gallery && post.cover_gallery.length > 0) {
+            return post.cover_gallery.map((item, idx) => ({
+                id: `existing-${idx}-${item.path}`,
+                kind: 'existing',
+                path: item.path,
+                url: item.url,
+            }));
+        }
+        if (post?.cover_url) {
+            return [
+                {
+                    id: `existing-0-${post.cover_url}`,
+                    kind: 'existing',
+                    path: post.cover_url,
+                    url: post.cover_url,
+                },
+            ];
+        }
+        return [];
+    }, [post]);
+
+    const [coverItems, setCoverItems] = useState<CoverDraftItem[]>(initialCovers);
+    const createdObjectUrlsRef = useRef<string[]>([]);
+    const coverPreview = coverItems[0]?.url ?? null;
     const [coverDimensions, setCoverDimensions] = useState<{ width: number; height: number } | null>(null);
     const [coverAlt, setCoverAlt] = useState(post?.cover_alt || '');
     const [coverCaption, setCoverCaption] = useState(post?.cover_caption || '');
     const [coverCredit, setCoverCredit] = useState(post?.cover_credit || '');
+
+    useEffect(() => {
+        const urls = createdObjectUrlsRef.current;
+        return () => {
+            urls.forEach((url) => URL.revokeObjectURL(url));
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!coverPreview) {
+            setCoverDimensions(null);
+            return;
+        }
+        const img = new Image();
+        img.onload = () => {
+            setCoverDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.src = coverPreview;
+    }, [coverPreview]);
 
     const [ogTitle, setOgTitle] = useState(post?.og_title || '');
     const [ogDescription, setOgDescription] = useState(post?.og_description || '');
@@ -138,29 +190,62 @@ export default function PostForm({
 
     const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
-        const file = e.target.files[0];
-        if (file.size > 5 * 1024 * 1024) {
+        const selectedFiles = Array.from(e.target.files);
+        const remainingSlots = Math.max(0, 15 - coverItems.length);
+        const validItems: CoverDraftItem[] = [];
+        let oversizedCount = 0;
+
+        for (const file of selectedFiles.slice(0, remainingSlots)) {
+            if (file.size > 5 * 1024 * 1024) {
+                oversizedCount += 1;
+                continue;
+            }
+            const objectUrl = URL.createObjectURL(file);
+            createdObjectUrlsRef.current.push(objectUrl);
+            validItems.push({
+                id: `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                kind: 'new',
+                file,
+                url: objectUrl,
+            });
+        }
+
+        if (oversizedCount > 0) {
             setErrors((prev) => ({
                 ...prev,
-                cover: 'Ukuran foto sampul maksimal 5MB.',
+                cover: `${oversizedCount} foto melewati batas ukuran maksimal 5MB dan tidak ditambahkan.`,
             }));
-            e.target.value = '';
-            return;
+        } else if (selectedFiles.length > remainingSlots) {
+            setErrors((prev) => ({
+                ...prev,
+                cover: 'Maksimal 15 foto sampul per artikel.',
+            }));
+        } else {
+            setErrors((prev) => {
+                const next = { ...prev };
+                delete next.cover;
+                return next;
+            });
         }
-        setErrors((prev) => {
-            const next = { ...prev };
-            delete next.cover;
+
+        if (validItems.length > 0) {
+            setCoverItems((prev) => [...prev, ...validItems]);
+        }
+        e.target.value = '';
+    };
+
+    const handleMoveCover = (index: number, direction: -1 | 1) => {
+        const target = index + direction;
+        setCoverItems((prev) => {
+            if (target < 0 || target >= prev.length) return prev;
+            const next = [...prev];
+            [next[index], next[target]] = [next[target], next[index]];
             return next;
         });
-        const objectUrl = URL.createObjectURL(file);
-        setCoverFile(file);
-        setCoverPreview(objectUrl);
+    };
 
-        const img = new Image();
-        img.onload = () => {
-            setCoverDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-        };
-        img.src = objectUrl;
+    const handleRemoveCover = (index: number) => {
+        setCoverItems((prev) => prev.filter((_, idx) => idx !== index));
     };
 
     const handleReportChange = useCallback((report: SeoAnalysisReport) => {
@@ -198,7 +283,19 @@ export default function PostForm({
         formData.append('body', body);
         formData.append('status', status);
         if (publishedAt) formData.append('published_at', publishedAt);
-        if (coverFile) formData.append('cover', coverFile);
+        let newFileIndex = 0;
+        coverItems.forEach((item) => {
+            if (item.kind === 'existing') {
+                formData.append('cover_order[]', `existing:${item.path}`);
+            } else {
+                formData.append('cover_order[]', `new:${newFileIndex}`);
+                formData.append(`cover_files[${newFileIndex}]`, item.file);
+                newFileIndex += 1;
+            }
+        });
+        if (coverItems.length === 0) {
+            formData.append('cover_cleared', '1');
+        }
         formData.append('cover_alt', coverAlt.trim());
         formData.append('cover_caption', coverCaption.trim());
         formData.append('cover_credit', coverCredit.trim());
@@ -497,43 +594,101 @@ export default function PostForm({
                             )}
 
                             <div>
-                                <label
-                                    htmlFor="post-cover-upload"
-                                    className="mb-1 block text-xs font-semibold text-ink"
-                                >
-                                    Foto Sampul
-                                </label>
-                                {coverPreview && (
-                                    <img
-                                        src={coverPreview}
-                                        alt="Pratinjau foto sampul artikel"
-                                        width={400}
-                                        height={144}
-                                        className="mb-2 h-36 w-full rounded-lg border border-line object-cover"
-                                    />
+                                <div className="mb-1.5 flex items-center justify-between">
+                                    <label
+                                        htmlFor="post-cover-upload"
+                                        className="block text-xs font-semibold text-ink"
+                                    >
+                                        Foto Sampul {coverItems.length > 0 ? `(${coverItems.length})` : ''}
+                                    </label>
+                                    {coverItems.length > 1 && (
+                                        <span className="text-[11px] text-slate">
+                                            Urutan slide #1 - #{coverItems.length}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {coverItems.length > 0 && (
+                                    <div className="mb-2.5 grid grid-cols-2 gap-2">
+                                        {coverItems.map((item, idx) => (
+                                            <div
+                                                key={item.id}
+                                                className="group relative overflow-hidden rounded-lg border border-line bg-mist"
+                                            >
+                                                <img
+                                                    src={item.url}
+                                                    alt={`Pratinjau foto sampul ${idx + 1}`}
+                                                    width={200}
+                                                    height={112}
+                                                    className="h-24 w-full object-cover"
+                                                />
+                                                <span
+                                                    className={
+                                                        idx === 0
+                                                            ? 'absolute left-1.5 top-1.5 rounded bg-navy px-1.5 py-0.5 text-[10px] font-bold text-white'
+                                                            : 'absolute left-1.5 top-1.5 rounded bg-navy/80 px-1.5 py-0.5 text-[10px] font-semibold text-white'
+                                                    }
+                                                >
+                                                    {idx === 0 ? 'Utama' : `#${idx + 1}`}
+                                                </span>
+                                                <div className="flex items-center justify-between border-t border-line bg-white px-1.5 py-1">
+                                                    <div className="flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMoveCover(idx, -1)}
+                                                            disabled={idx === 0}
+                                                            aria-label={`Geser foto ${idx + 1} ke kiri`}
+                                                            className="grid h-7 w-7 place-items-center rounded border border-line text-slate transition hover:border-ocean hover:text-ocean disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMoveCover(idx, 1)}
+                                                            disabled={idx === coverItems.length - 1}
+                                                            aria-label={`Geser foto ${idx + 1} ke kanan`}
+                                                            className="grid h-7 w-7 place-items-center rounded border border-line text-slate transition hover:border-ocean hover:text-ocean disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        </button>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRemoveCover(idx)}
+                                                        aria-label={`Hapus foto sampul ${idx + 1}`}
+                                                        className="grid h-7 w-7 place-items-center rounded border border-line text-danger transition hover:border-danger hover:bg-danger/10"
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
                                 )}
+
                                 <label
                                     htmlFor="post-cover-upload"
                                     className="flex h-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-line bg-mist/50 transition hover:border-ocean hover:bg-mist"
                                 >
                                     <UploadCloud className="h-5 w-5 text-slate" aria-hidden="true" />
                                     <span className="mt-1 text-xs font-semibold text-slate">
-                                        Pilih Foto Sampul
+                                        {coverItems.length > 0 ? 'Tambah Foto Sampul' : 'Pilih Foto Sampul'}
                                     </span>
                                     <input
                                         id="post-cover-upload"
                                         type="file"
                                         accept="image/*"
+                                        multiple
                                         className="hidden"
                                         onChange={handleCoverChange}
                                     />
                                 </label>
                                 <p className="mt-1 text-[11px] text-slate">
-                                    Maksimal 5MB (JPG, PNG, atau WebP)
+                                    Maksimal 5MB per foto (JPG, PNG, atau WebP). Bisa pilih beberapa foto untuk slide artikel.
                                 </p>
-                                {errors.cover && (
+                                {(errors.cover || errors.cover_files || errors['cover_files.0']) && (
                                     <p className="mt-1 text-xs font-medium text-danger" role="alert">
-                                        {errors.cover}
+                                        {errors.cover || errors.cover_files || errors['cover_files.0']}
                                     </p>
                                 )}
                             </div>
