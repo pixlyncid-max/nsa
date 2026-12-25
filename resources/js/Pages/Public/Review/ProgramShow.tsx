@@ -220,44 +220,6 @@ export default function ProgramShow({
                                     </div>
                                 )}
                             </Card>
-
-                            <Card className="space-y-3 border-line bg-white p-5 text-xs shadow-soft">
-                                <h4 className="text-[11px] font-bold uppercase tracking-wider text-navy">
-                                    {isEn ? 'Schedule & Category Summary' : 'Ringkasan Jadwal & Kategori'}
-                                </h4>
-                                <div className="divide-y divide-line pt-1">
-                                    <div className="flex justify-between py-2">
-                                        <span className="text-slate">{isEn ? 'Category' : 'Kategori'}</span>
-                                        <span className="font-semibold text-navy">
-                                            {program.category_label}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between py-2">
-                                        <span className="text-slate">{isEn ? 'Access' : 'Target Akses'}</span>
-                                        <span className="font-semibold text-navy">
-                                            {program.is_public
-                                                ? (isEn ? 'Public & Members' : 'Umum & Anggota')
-                                                : (isEn ? 'Members Only' : 'Khusus Anggota')}
-                                        </span>
-                                    </div>
-                                    {program.starts_at ? (
-                                        <div className="flex justify-between py-2">
-                                            <span className="text-slate">{isEn ? 'Starts' : 'Mulai'}</span>
-                                            <span className="font-semibold text-navy">
-                                                {program.starts_at}
-                                            </span>
-                                        </div>
-                                    ) : null}
-                                    {program.ends_at ? (
-                                        <div className="flex justify-between py-2">
-                                            <span className="text-slate">{isEn ? 'Ends' : 'Selesai'}</span>
-                                            <span className="font-semibold text-navy">
-                                                {program.ends_at}
-                                            </span>
-                                        </div>
-                                    ) : null}
-                                </div>
-                            </Card>
                         </aside>
                     </div>
                 </Container>

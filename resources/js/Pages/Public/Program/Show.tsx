@@ -204,34 +204,6 @@ export default function ProgramShow({
                                 </div>
                             )}
                         </Card>
-
-                        <Card className="space-y-3 border-line bg-white p-5 text-xs shadow-soft">
-                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-navy">
-                                Ringkasan Jadwal &amp; Kategori
-                            </h4>
-                            <div className="divide-y divide-line pt-1">
-                                <div className="flex justify-between py-2">
-                                    <span className="text-slate">Kategori</span>
-                                    <span className="font-semibold text-navy">
-                                        {program.category_label}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between py-2">
-                                    <span className="text-slate">Target Akses</span>
-                                    <span className="font-semibold text-navy">
-                                        {program.is_public ? 'Umum & Anggota' : 'Khusus Anggota'}
-                                    </span>
-                                </div>
-                                {program.starts_at ? (
-                                    <div className="flex justify-between py-2">
-                                        <span className="text-slate">Mulai</span>
-                                        <span className="font-semibold text-navy">
-                                            {program.starts_at}
-                                        </span>
-                                    </div>
-                                ) : null}
-                            </div>
-                        </Card>
                     </aside>
                 </div>
             </Section>
