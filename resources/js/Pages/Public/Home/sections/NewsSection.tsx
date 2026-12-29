@@ -6,7 +6,7 @@ import Carousel from '@/Components/ui/Carousel';
 import { useCopy } from '@/hooks/useCopy';
 import { useLocale } from '@/lib/lroute';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Calendar, Clock, Newspaper } from 'lucide-react';
+import { ArrowRight, Calendar, Newspaper } from 'lucide-react';
 
 export interface PostItem {
     id: number;
@@ -144,14 +144,14 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
                 </Carousel>
             </div>
 
-            {/* Desktop Magazine Layout (Asymmetrical 5/4/3 Grid) */}
+            {/* Desktop Magazine Layout (Asymmetrical 7/5 Grid) */}
             <GsapStaggerCascade
                 stagger={0.09}
                 className="mt-12 hidden md:grid md:grid-cols-12 gap-8 items-stretch"
             >
-                {/* 1. Berita Utama Besar (Foto Lengkung Atas ArchImage) - 5 Kolom */}
+                {/* 1. Berita Utama Besar (Foto Lengkung Atas ArchImage) - 7 Kolom */}
                 {mainPost ? (
-                    <article className="md:col-span-5 flex flex-col group">
+                    <article className="md:col-span-7 flex flex-col group">
                         <Link href={postHref(mainPost)} className="block relative overflow-hidden">
                             <ArchImage
                                 src={mainPost.cover}
@@ -193,8 +193,8 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
                     </article>
                 ) : null}
 
-                {/* 2. Dua Berita Sedang - 4 Kolom */}
-                <div className="md:col-span-4 space-y-6">
+                {/* 2. Dua Berita Sedang - 5 Kolom */}
+                <div className="md:col-span-5 space-y-6">
                     {mediumPosts.map((post) => {
                         const dateInfo = formatDate(post.published_at, isEn);
                         return (
@@ -234,51 +234,6 @@ export default function NewsSection({ posts = [] }: NewsSectionProps) {
                             </article>
                         );
                     })}
-                </div>
-
-                {/* 3. Daftar Kilas Warta setinggi section Warta Perikanan dengan semua artikel */}
-                <div className="md:col-span-3 md:relative">
-                    <div className="flex h-full flex-col rounded-card border border-line bg-mist/60 p-5 shadow-xs md:absolute md:inset-0">
-                        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
-                            <div className="flex items-center gap-2">
-                                <Clock className="h-4 w-4 text-ocean" />
-                                <h4 className="font-display text-sm font-bold uppercase tracking-wider text-navy">
-                                    {isEn ? 'News Briefs' : 'Kilas Warta'}
-                                </h4>
-                            </div>
-                            <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-slate border border-line">
-                                {posts.length}
-                            </span>
-                        </div>
-
-                        <div className="mt-4 flex-1 overflow-y-auto pr-1.5">
-                            <div className="relative ml-1.5 border-l-2 border-ocean/30 pl-4 space-y-5 pb-2">
-                                {posts.map((post) => {
-                                    const dateInfo = formatDate(post.published_at, isEn);
-                                    return (
-                                        <div key={post.id} className="relative group">
-                                            {/* Titik rel */}
-                                            <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-ocean" />
-
-                                            <span className="font-mono text-[11px] font-bold text-ocean">
-                                                {dateInfo.dayMonth}
-                                            </span>
-
-                                            <h5 className="mt-1 font-display text-xs font-bold text-navy leading-snug transition-colors group-hover:text-ocean line-clamp-2">
-                                                <Link href={postHref(post)}>
-                                                    {post.title}
-                                                </Link>
-                                            </h5>
-
-                                            <span className="mt-1 block text-[10px] font-medium text-slate uppercase tracking-wider">
-                                                {post.category}
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </GsapStaggerCascade>
         </Section>
