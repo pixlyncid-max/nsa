@@ -149,7 +149,7 @@ export default function WhyJoinSection({ ktaPreview = null }: WhyJoinSectionProp
                     {/* Right Column (5 cols): Pratinjau KTA Resmi NSA */}
                     <div className="lg:col-span-5 flex justify-center">
                         <GsapReveal variant="flip-3d" delay={0.12} className="relative w-full max-w-md">
-                            <OfficialKtaCard data={cardData} isEn={isEn} tilted qrSize={46} />
+                            <OfficialKtaCard data={cardData} isEn={isEn} tilted flippable qrSize={46} />
                         </GsapReveal>
                     </div>
                 </div>

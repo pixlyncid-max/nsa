@@ -67,11 +67,20 @@ return [
         ],
         'home_why_kta_bg' => [
             'group' => 'why_join',
-            'label' => 'Latar Kartu KTA Digital (Beranda)',
-            'hint' => 'Gambar latar opsional untuk Kartu Tanda Anggota Digital di Beranda.',
+            'label' => 'Latar Kartu KTA Digital (Beranda & Dashboard)',
+            'hint' => 'Gambar latar depan Kartu Tanda Anggota Digital.',
             'recommended' => '1000 × 640 px (WebP / JPG)',
             'aspect' => 'aspect-[16/10]',
             'dark_preview' => true,
+            'default' => null,
+        ],
+        'home_why_kta_back_bg' => [
+            'group' => 'why_join',
+            'label' => 'Latar Kartu KTA Digital Belakang (Beranda)',
+            'hint' => 'Gambar bagian belakang Kartu Tanda Anggota Digital saat dibalik (flip).',
+            'recommended' => '1000 × 640 px (WebP / JPG)',
+            'aspect' => 'aspect-[16/10]',
+            'dark_preview' => false,
             'default' => null,
         ],
 
