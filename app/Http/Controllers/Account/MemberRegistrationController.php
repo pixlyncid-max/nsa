@@ -39,6 +39,7 @@ use App\Models\Province;
 use App\Models\Setting;
 use App\Support\ActivityFormRules;
 use App\Support\Brand;
+use App\Support\LegalContent;
 use App\Support\PublicMediaUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -627,14 +628,31 @@ class MemberRegistrationController extends Controller
             ]),
             'isAnggotaMuda' => $isAnggotaMuda,
             'requireInitialVerification' => $requireInitialVerification,
-            'termsModalContent' => Setting::get(
-                'membership_terms_content',
-                "Ketentuan Keanggotaan NSA:\n\n1. Mematuhi Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) NSA.\n2. Berkomitmen menjaga kelestarian ekosistem dan budidaya perikanan berkelanjutan.\n3. Menjunjung tinggi nama baik, integritas, dan etika asosiasi."
-            ),
-            'privacyModalContent' => Setting::get(
-                'membership_privacy_content',
-                "Kebijakan Privasi NSA:\n\n1. Seluruh data identitas dan dokumen perizinan Anda disimpan secara aman dan terenkripsi.\n2. Data Anda hanya digunakan untuk verifikasi keanggotaan, sensus statistik perikanan, serta layanan keanggotaan NSA.\n3. NSA tidak pernah menjual atau mendistribusikan data pribadi Anda ke pihak ketiga tanpa persetujuan."
-            ),
+            'termsModalContent' => (static function () use ($locale): string {
+                $brandName = Brand::name();
+                $brandShort = Brand::shortName();
+                $saved = $locale === 'en'
+                    ? Setting::get('terms_content_en')
+                    : Setting::get('terms_content');
+
+                return is_string($saved) && trim($saved) !== ''
+                    ? $saved
+                    : ($locale === 'en'
+                        ? LegalContent::defaultTermsEnHtml($brandName, $brandShort)
+                        : LegalContent::defaultTermsHtml($brandName, $brandShort));
+            })(),
+            'privacyModalContent' => (static function () use ($locale): string {
+                $brandShort = Brand::shortName();
+                $saved = $locale === 'en'
+                    ? Setting::get('privacy_policy_content_en')
+                    : Setting::get('privacy_policy_content');
+
+                return is_string($saved) && trim($saved) !== ''
+                    ? $saved
+                    : ($locale === 'en'
+                        ? LegalContent::defaultPrivacyEnHtml($brandShort)
+                        : LegalContent::defaultPrivacyHtml($brandShort));
+            })(),
             'suggestedDpc' => $suggestedDpc,
             'statementTemplate' => $statementText,
             'statementCity' => $statementCity,

@@ -610,29 +610,38 @@ export default function Step9Review({
 
             {/* MODAL KETENTUAN KEANGGOTAAN / KEBIJAKAN PRIVASI */}
             {activeModal && (
-                <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
-                    <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-lift">
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"
+                    onClick={() => setActiveModal(null)}
+                >
+                    <div
+                        className="bg-card border border-border rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-lift"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <div className="flex items-center justify-between pb-3 border-b border-border">
                             <h3 className="font-semibold text-foreground text-base">
-                                {activeModal === 'terms' ? 'Ketentuan & AD/ART NSA' : 'Kebijakan Privasi NSA'}
+                                {activeModal === 'terms' ? 'Syarat & Ketentuan NSA' : 'Kebijakan Privasi NSA'}
                             </h3>
                             <button
                                 type="button"
+                                aria-label="Tutup"
                                 onClick={() => setActiveModal(null)}
-                                className="p-1 rounded-lg text-muted-foreground hover:bg-muted transition"
+                                className="p-1 rounded-lg text-muted-foreground hover:bg-muted transition cursor-pointer"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
 
-                        <div className="max-h-72 overflow-y-auto pr-2">
+                        <div className="max-h-[60vh] overflow-y-auto pr-2">
                             <RichText
                                 content={
                                     activeModal === 'terms'
                                         ? termsModalContent
                                         : privacyModalContent
                                 }
-                                className="text-xs md:text-sm [&_ol]:list-decimal [&_ol]:space-y-3 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+                                className="text-xs md:text-sm [&_ol]:list-decimal [&_ol]:space-y-4 [&_ol]:pl-5 [&_ol>li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_strong]:font-display [&_strong]:text-navy"
                             />
                         </div>
 
@@ -640,7 +649,7 @@ export default function Step9Review({
                             <button
                                 type="button"
                                 onClick={() => setActiveModal(null)}
-                                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition"
+                                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition cursor-pointer"
                             >
                                 Tutup
                             </button>
