@@ -209,6 +209,7 @@ export default function Step8Administration({
                                                     type="radio"
                                                     name="membership_package_choice"
                                                     checked={item.selected}
+                                                    onClick={(e) => e.stopPropagation()}
                                                     onChange={() => selectPackage(item.fee_item_id)}
                                                     className="w-4 h-4 text-primary focus:ring-primary cursor-pointer"
                                                 />
@@ -296,6 +297,7 @@ export default function Step8Administration({
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
+                                            onClick={(e) => e.stopPropagation()}
                                             className="mt-4 pt-3.5 border-t border-dashed border-border/80 flex flex-wrap items-center justify-between gap-3 text-xs"
                                         >
                                             <div className="flex items-center gap-3">
@@ -308,8 +310,11 @@ export default function Step8Administration({
                                                         <button
                                                             key={sz}
                                                             type="button"
-                                                            onClick={() => handleSizeChange(item.fee_item_id, sz)}
-                                                            className={`px-2.5 py-1 rounded-lg border font-semibold transition ${
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleSizeChange(item.fee_item_id, sz);
+                                                            }}
+                                                            className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer transition ${
                                                                 item.size === sz
                                                                     ? 'bg-primary text-primary-foreground border-primary'
                                                                     : 'bg-background hover:bg-muted text-muted-foreground border-input'
@@ -328,7 +333,10 @@ export default function Step8Administration({
                                                     <div className="inline-flex items-center border border-input rounded-lg overflow-hidden bg-background">
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleQtyChange(item.fee_item_id, -1)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleQtyChange(item.fee_item_id, -1);
+                                                            }}
                                                             disabled={item.qty <= 1}
                                                             className="p-1 hover:bg-muted text-muted-foreground disabled:opacity-40 transition"
                                                         >
@@ -339,7 +347,10 @@ export default function Step8Administration({
                                                         </span>
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleQtyChange(item.fee_item_id, 1)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleQtyChange(item.fee_item_id, 1);
+                                                            }}
                                                             disabled={item.qty >= 10}
                                                             className="p-1 hover:bg-muted text-muted-foreground disabled:opacity-40 transition"
                                                         >
