@@ -9,7 +9,9 @@ import ProgramsTeaserSection, {
     type ProgramTeaserItem,
 } from '@/Pages/Public/Home/sections/ProgramsTeaserSection';
 import StoriesPartnersSection from '@/Pages/Public/Home/sections/StoriesPartnersSection';
-import WhyJoinSection from '@/Pages/Public/Home/sections/WhyJoinSection';
+import WhyJoinSection, {
+    type HomeKtaPreview,
+} from '@/Pages/Public/Home/sections/WhyJoinSection';
 import { useLocale } from '@/lib/lroute';
 import { Head } from '@inertiajs/react';
 
@@ -93,6 +95,7 @@ interface HomeProps {
     }>;
     featuredPrograms?: ProgramTeaserItem[];
     heroConfig?: HeroConfig;
+    ktaPreview?: HomeKtaPreview | null;
 }
 
 export default function Home({
@@ -105,6 +108,7 @@ export default function Home({
     fisheryFacts,
     featuredPrograms = [],
     heroConfig,
+    ktaPreview = null,
 }: HomeProps) {
     const { isEn } = useLocale();
 
@@ -152,7 +156,7 @@ export default function Home({
             <ProductExploreSection products={featuredProducts} />
 
             {/* 05 KENAPA BERGABUNG (Bab Kontras Navy Tunggal) */}
-            <WhyJoinSection />
+            <WhyJoinSection ktaPreview={ktaPreview} />
 
             {/* 06 PROGRAM KERJA (Teaser) */}
             <ProgramsTeaserSection programs={featuredPrograms} />

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Services\PublicProgramService;
 use App\Services\SiteMediaService;
 use App\Services\StatisticService;
 use App\Support\Brand;
 use App\Support\LocaleUrl;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,12 +24,13 @@ class HomeController extends Controller
     /**
      * Tampilkan halaman Beranda utama NSA.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $locale = app()->getLocale();
         $homeData = $this->statisticService->getHomeData($locale);
         $homeData['heroConfig'] = $this->resolveHeroConfig();
         $homeData['featuredPrograms'] = $this->programService->featuredPreview($locale, 3)->values()->all();
+        $homeData['ktaPreview'] = $this->resolveUserKtaPreview($request->user());
 
         $brandName = Brand::name();
         $brandShort = Brand::shortName();
@@ -87,6 +90,85 @@ class HomeController extends Controller
                     'links' => $ssrLinks,
                 ],
             ]);
+    }
+
+    /**
+     * Bangun data pratinjau KTA dinamis jika pengguna sedang login.
+     *
+     * @return array<string, string>|null
+     */
+    private function resolveUserKtaPreview(?User $user): ?array
+    {
+        if (! $user) {
+            return null;
+        }
+
+        $user->loadMissing([
+            'profile.province',
+            'profile.regency',
+            'profile.district',
+            'profile.domicileProvince',
+            'profile.domicileRegency',
+            'profile.domicileDistrict',
+            'application.dpc.dpw',
+            'application.membershipType',
+            'application.membershipPlan',
+            'application.locations.province',
+            'application.locations.regency',
+            'application.locations.district',
+        ]);
+
+        $profile = $user->profile;
+        $app = $user->application;
+        $location = $app?->locations?->first();
+
+        $provinceName = $app?->dpc?->dpw?->province?->name
+            ?? ($profile?->is_domicile_same === false ? $profile?->domicileProvince?->name : null)
+            ?? $profile?->province?->name
+            ?? $location?->province?->name;
+
+        $regencyName = ($profile?->is_domicile_same === false ? $profile?->domicileRegency?->name : null)
+            ?? $profile?->regency?->name
+            ?? $location?->regency?->name;
+
+        $districtName = ($profile?->is_domicile_same === false ? $profile?->domicileDistrict?->name : null)
+            ?? $profile?->district?->name
+            ?? $location?->district?->name;
+
+        $dpwLabel = $app?->dpc?->dpw?->name
+            ? strtoupper((string) $app->dpc->dpw->name)
+            : ($provinceName ? 'DPW '.strtoupper((string) $provinceName) : 'DPW KALIMANTAN TIMUR');
+
+        $dpcLabel = $app?->dpc?->name
+            ? strtoupper((string) $app->dpc->name)
+            : ($regencyName ? 'DPC '.strtoupper((string) preg_replace('/^(KABUPATEN|KAB\.|KOTA)\s+/i', '', (string) $regencyName)) : 'DPC SAMARINDA');
+
+        $rawAddress = ($profile?->is_domicile_same === false ? $profile?->domicile_address : null)
+            ?? $profile?->address
+            ?? $location?->address;
+
+        $regionLine = collect([$districtName, $regencyName, $provinceName])
+            ->filter(fn ($v) => is_string($v) && trim($v) !== '')
+            ->implode(', ');
+
+        $token = $user->ensureVerificationToken();
+        $registeredAt = ($app?->approved_at ?? $user->created_at ?? now())->format('d/m/Y');
+
+        return [
+            'member_number' => $user->member_number ?: $app?->member_number ?: 'NSA-6472-AB-2026-0001',
+            'name' => strtoupper((string) $user->name),
+            'membership_type' => $app?->membershipType?->name
+                ?? $app?->membershipPlan?->name
+                ?? 'Jenis Keanggotaan',
+            'dpw' => $dpwLabel,
+            'dpc' => $dpcLabel,
+            'address_line_1' => is_string($rawAddress) && trim($rawAddress) !== ''
+                ? trim($rawAddress)
+                : 'Alamat anggota belum dilengkapi',
+            'address_line_2' => $regionLine !== '' ? $regionLine : 'Indonesia',
+            'registered_at' => $registeredAt,
+            'qr_value' => LocaleUrl::canonicalOrigin().'/verifikasi/'.$token,
+        ];
     }
 
     /**
