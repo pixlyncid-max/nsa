@@ -1,7 +1,6 @@
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { useSiteMedia } from '@/hooks/useSiteMedia';
 import { cx } from '@/lib/cx';
-import { RotateCw } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 
@@ -242,25 +241,6 @@ export default function OfficialKtaCard({
                         }}
                     />
                 </div>
-            </div>
-
-            <div className="mt-3 flex justify-center">
-                <button
-                    type="button"
-                    onClick={() => setFlipped((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-mist transition-colors hover:bg-white/20 hover:text-white"
-                >
-                    <RotateCw className="h-3 w-3" aria-hidden="true" />
-                    <span>
-                        {flipped
-                            ? isEn
-                                ? 'View front side'
-                                : 'Lihat sisi depan'
-                            : isEn
-                              ? 'Flip card to view back'
-                              : 'Arahkan kursor atau klik untuk balik kartu'}
-                    </span>
-                </button>
             </div>
         </div>
     );
