@@ -233,32 +233,14 @@ export default function OfficialKtaCard({
 
                     {/* Sisi Belakang */}
                     <div
-                        className="absolute inset-0 h-full w-full overflow-hidden rounded-2xl border border-line bg-white bg-cover bg-center text-navy shadow-lift select-none"
+                        className="absolute inset-0 h-full w-full overflow-hidden rounded-2xl border border-line bg-white bg-cover bg-center shadow-lift select-none"
                         style={{
                             backfaceVisibility: 'hidden',
                             WebkitBackfaceVisibility: 'hidden',
                             transform: 'rotateY(180deg)',
                             ...(ktaBackBg ? { backgroundImage: `url(${ktaBackBg})` } : undefined),
                         }}
-                    >
-                        {!ktaBackBg && (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-white via-mist/40 to-ocean/10 p-6 text-center">
-                                <img
-                                    src="/images/brand/logo-navbar@2x.png"
-                                    alt="Nusantara Sustainable Aquatic"
-                                    width={160}
-                                    height={44}
-                                    className="h-10 w-auto object-contain"
-                                />
-                                <p className="mt-3 text-xs font-bold uppercase tracking-wider text-navy">
-                                    {isEn ? 'Official Membership Card' : 'Kartu Tanda Anggota Resmi'}
-                                </p>
-                                <p className="mt-1 text-[11px] text-slate">
-                                    nsa.or.id/verifikasi
-                                </p>
-                            </div>
-                        )}
-                    </div>
+                    />
                 </div>
             </div>
 
