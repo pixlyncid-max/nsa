@@ -1,3 +1,4 @@
+import { useSiteMedia } from '@/hooks/useSiteMedia';
 import { cx } from '@/lib/cx';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -28,21 +29,26 @@ export default function OfficialKtaCard({
     qrSize = 50,
     className,
 }: OfficialKtaCardProps) {
+    const { media } = useSiteMedia();
+    const ktaBg = media('home_why_kta_bg');
+
     return (
         <div
             className={cx(
-                'relative aspect-[1.586] w-full overflow-hidden rounded-2xl border border-line bg-white text-navy shadow-lift select-none',
+                'relative aspect-[1.586] w-full overflow-hidden rounded-2xl border border-line bg-white bg-cover bg-center text-navy shadow-lift select-none',
                 tilted && 'transform rotate-1 hover:rotate-0 transition-transform duration-300 ease-out',
                 className
             )}
+            style={ktaBg ? { backgroundImage: `url(${ktaBg})` } : undefined}
         >
-            {/* Dekorasi Gelombang Hijau Atas & Ikan Biru Bawah Kanan */}
-            <svg
-                viewBox="0 0 600 378"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-            >
+            {/* Fallback dekorasi SVG jika gambar latar KTA di CMS belum diunggah */}
+            {!ktaBg && (
+                <svg
+                    viewBox="0 0 600 378"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                >
                 <defs>
                     <linearGradient id="nsa-kta-green" x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="#39b54a" stopOpacity="1" />
@@ -99,6 +105,7 @@ export default function OfficialKtaCard({
                 />
                 <circle cx="534" cy="296" r="10" fill="#ffffff" />
             </svg>
+            )}
 
             {/* Konten Kartu */}
             <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-5">
