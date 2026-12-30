@@ -1,22 +1,15 @@
-import React, { useRef } from 'react';
-import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import PageBanner from '@/Components/layout/PageBanner';
-import Card from '@/Components/ui/Card';
+import OfficialKtaCard from '@/Components/member/OfficialKtaCard';
 import Button from '@/Components/ui/Button';
-import ContourPattern from '@/Components/motion/ContourPattern';
-import { QRCodeSVG } from 'qrcode.react';
+import Card from '@/Components/ui/Card';
+import PortalLayout, { defaultMemberMenuItems } from '@/Layouts/PortalLayout';
 import {
-    Award,
-    CheckCircle2,
     Download,
     ExternalLink,
-    IdCard,
     Printer,
     QrCode as QrCodeIcon,
-    Shield,
-    ShieldCheck,
-    Sparkles,
 } from 'lucide-react';
+import { useRef } from 'react';
 
 interface CardProps {
     cardData: {
@@ -25,6 +18,11 @@ interface CardProps {
         avatar: string | null;
         membership_type: string;
         membership_category: string;
+        dpw: string;
+        dpc: string;
+        address_line_1: string;
+        address_line_2: string;
+        registered_at: string;
         approved_at: string;
         valid_until: string;
         verification_url: string;
@@ -70,141 +68,55 @@ export default function MemberCard({ cardData }: CardProps) {
                     />
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* Visual KTA Card (Debit Card Dimension 85.6mm x 53.98mm ratio approx 1.586) */}
-                    <div className="lg:col-span-7 flex flex-col items-center">
-                        <div
-                            ref={cardRef}
-                            className="relative w-full max-w-lg aspect-[1.586] rounded-2xl overflow-hidden p-6 text-white shadow-lift border border-white/20 bg-navy select-none transition-transform hover:scale-[1.01]"
-                        >
-                            {/* Contour background */}
-                            <ContourPattern
-                                tone="white"
-                                opacity={0.12}
-                                seed={7}
-                                rings={12}
-                                animate={false}
-                                className="absolute inset-0 pointer-events-none"
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+                    {/* Visual KTA Card */}
+                    <div className="flex flex-col items-center lg:col-span-7">
+                        <div ref={cardRef} className="w-full max-w-lg">
+                            <OfficialKtaCard
+                                data={{
+                                    member_number: cardData.member_number || 'NSA-MEMBER',
+                                    name: cardData.name,
+                                    membership_type: cardData.membership_type,
+                                    dpw: cardData.dpw,
+                                    dpc: cardData.dpc,
+                                    address_line_1: cardData.address_line_1,
+                                    address_line_2: cardData.address_line_2,
+                                    registered_at: cardData.registered_at,
+                                    qr_value: cardData.verification_url,
+                                }}
+                                qrSize={54}
+                                className="transition-transform hover:scale-[1.01]"
                             />
-
-                            {/* Decorative security foil / chip pattern */}
-                            <div className="relative z-10 flex flex-col justify-between h-full">
-                                {/* Header KTA: Brand Logo & Chip */}
-                                <div className="flex items-start justify-between">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-soft">
-                                            <span className="font-display font-extrabold text-navy text-sm tracking-tighter">
-                                                {cardData.brand_short}
-                                            </span>
-                                        </div>
-                                        <div>
-                                            <h3 className="font-display text-sm font-extrabold tracking-wide text-white uppercase">
-                                                {cardData.brand_short}
-                                            </h3>
-                                            <p className="text-[10px] text-aqua/90 tracking-wider font-semibold">
-                                                KARTU TANDA ANGGOTA
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Smart Hologram Badge */}
-                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-aqua">
-                                        <ShieldCheck className="w-3.5 h-3.5 text-aqua" />
-                                        <span>RESMI</span>
-                                    </div>
-                                </div>
-
-                                {/* Body KTA: Photo, Name, and Member Number */}
-                                <div className="flex items-center gap-4 my-auto">
-                                    <div className="w-18 h-22 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden border-2 border-white/40 shadow-soft bg-white/10">
-                                        {cardData.avatar ? (
-                                            <img
-                                                src={cardData.avatar}
-                                                alt={cardData.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full grid place-items-center bg-navy-900 font-display font-bold text-2xl text-white">
-                                                {cardData.name.slice(0, 1).toUpperCase()}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="min-w-0 flex-1">
-                                        <p className="font-display font-bold text-lg sm:text-xl text-white truncate drop-shadow-sm">
-                                            {cardData.name}
-                                        </p>
-                                        <p className="font-mono font-bold text-aqua text-sm sm:text-base tracking-wider mt-0.5">
-                                            {cardData.member_number || 'NSA-MEMBER'}
-                                        </p>
-                                        <div className="mt-1 flex flex-wrap items-center gap-2">
-                                            <span className="text-[11px] font-semibold text-white/90">
-                                                {cardData.membership_type}
-                                            </span>
-                                            <span className="text-white/40">•</span>
-                                            <span className="text-[11px] font-medium text-white/75 capitalize">
-                                                {cardData.membership_category}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Footer KTA: Validity & QR Code */}
-                                <div className="flex items-end justify-between pt-2 border-t border-white/15">
-                                    <div className="text-[11px] text-white/80">
-                                        <span className="text-[9px] uppercase tracking-wider text-white/60 block font-bold">
-                                            Masa Berlaku
-                                        </span>
-                                        <span className="font-semibold text-white">
-                                            Hingga {cardData.valid_until}
-                                        </span>
-                                    </div>
-
-                                    {/* QR Code */}
-                                    {cardData.verification_url && (
-                                        <div className="bg-white p-1.5 rounded-lg shadow-soft shrink-0">
-                                            <QRCodeSVG
-                                                value={cardData.verification_url}
-                                                size={52}
-                                                bgColor="#FFFFFF"
-                                                fgColor="#014081"
-                                                level="M"
-                                                title="QR Verifikasi KTA"
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
                         </div>
 
-                        <p className="text-xs text-slate mt-3 text-center print:hidden">
+                        <p className="mt-3 text-center text-xs text-slate print:hidden">
                             Pindai QR code pada kartu untuk verifikasi publik identitas keanggotaan resmi.
                         </p>
                     </div>
 
                     {/* Informasi Validitas & Tautan Publik */}
-                    <div className="lg:col-span-5 space-y-6 print:hidden">
-                        <Card className="p-6 border-line shadow-soft space-y-4">
-                            <h3 className="font-display text-base font-bold text-navy flex items-center gap-2">
-                                <QrCodeIcon className="w-5 h-5 text-ocean" />
+                    <div className="space-y-6 lg:col-span-5 print:hidden">
+                        <Card className="space-y-4 border-line p-6 shadow-soft">
+                            <h3 className="flex items-center gap-2 font-display text-base font-bold text-navy">
+                                <QrCodeIcon className="h-5 w-5 text-ocean" />
                                 Verifikasi Keaslian KTA
                             </h3>
-                            <p className="text-xs text-slate leading-relaxed">
+                            <p className="text-xs leading-relaxed text-slate">
                                 Setiap KTA digital NSA dilengkapi kode identifikasi terenkripsi yang dapat dipindai oleh mitra perbankan, dinas kelautan dan perikanan, serta asosiasi perdagangan resmi.
                             </p>
 
-                            <div className="p-3.5 rounded-xl bg-mist/50 border border-line">
-                                <span className="text-xs font-semibold text-slate block mb-1">
+                            <div className="rounded-xl border border-line bg-mist/50 p-3.5">
+                                <span className="mb-1 block text-xs font-semibold text-slate">
                                     Tautan Verifikasi Publik:
                                 </span>
                                 <a
                                     href={cardData.verification_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="font-mono text-xs text-ocean hover:text-navy underline font-bold break-all flex items-center gap-1.5"
+                                    className="flex items-center gap-1.5 break-all font-mono text-xs font-bold text-ocean underline hover:text-navy"
                                 >
                                     {cardData.verification_url}
-                                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                                 </a>
                             </div>
 
